@@ -76,8 +76,8 @@ that show them.
   native, Go, and Node.js images, and the image of this documentation site, are built with
   [Cloud Native Buildpacks](https://buildpacks.io/) and the [Paketo](https://paketo.io/)
   buildpacks, as a non-root user, and carry a software bill of materials. The few images
-  that keep a Dockerfile (the CI runner image, test tooling, and the Python RAG query
-  service until the Go query service replaces it) are built by [Buildah](https://buildah.io/) in a pod with its own
+  that keep a Dockerfile (the CI runner image, the test runner, and the Python RAG query
+  service, an option beside the default Go query service) are built by [Buildah](https://buildah.io/) in a pod with its own
   user namespace, so the build is root only inside that namespace. The builder images are pinned by digest. Images go to
   the project's own registry first, and **Publish Release** copies the tested image to
   GHCR by digest, never rebuilding it (see the
