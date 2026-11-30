@@ -481,14 +481,14 @@ buildpacks. The lifecycle runs as a non-root user with no daemon in a short-live
 inside the project's own cluster, writes a software bill of materials into every image,
 and uses builder and run images pinned by digest.
 
-The few images that keep a Dockerfile (the CI runner image, test tooling, and the
+The few images that keep a Dockerfile (the CI runner image, the test runner, and the
 Python RAG query service) are built with [Buildah](https://buildah.io/) in the same kind of pod.
 The pod runs in its own user namespace, so the build is root only inside it, with no
 privileged container and the Buildah image pinned by digest. No image build uses Kaniko.
-The dashboard, the code sandbox and the test runner are built with buildpacks.
+The dashboard and the code sandbox are built with buildpacks.
 
-**Direction:** the Python RAG query service leaves when the Go query service replaces it, and
-the Dockerfile images that remain are the ones whose operating-system contents are the product.
+**Direction:** the Go query service is the default and the Python one an option; the
+Dockerfile images that remain are the ones whose operating-system contents are the product.
 Signing by digest and the provenance on every
 release stay as they are.
 
