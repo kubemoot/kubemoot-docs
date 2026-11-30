@@ -263,16 +263,18 @@ declares who reviews: `review.convene` is `all` or `domain`, and `fallback` says
 when no analyst matches. Agents declare the subject areas they work in with `spec.domains`
 ([Agent reference](../../reference/agent/#specdomains)). An archetype can also have the moot
 review the draft answer before it is released (`spec.ratify`, experimental and off by
-default). Turn order, objection handling, and when a discussion settles are still fixed in
-code and in prompts.
+default). Reviewers see the working behind each finding, a concern starts a recheck, and a
+concern that touches a domain whose owner stood aside re-convenes that owner. Turn order,
+objection handling, and when a discussion settles are still fixed in code and in prompts.
 
 **Direction:** the whole orchestration declared in the archetype manifest associated
 with a crew: convening rules, turn order, objection handling, settlement criteria, and
 the coordination pattern (consent, debate, expert panel, an orchestrator with workers
 and a planning phase). Changing how a crew deliberates becomes a manifest edit, the
 way changing what an agent believes is already a `PromptModule` edit. Within any of these
-patterns, agents at the table trust each other's findings but verify them: a finding that
-does not match the evidence it cites is challenged before it reaches the answer.
+patterns, agents at the table trust each other's findings but verify them. Reviewers
+already check a finding against its working; the direction is to declare that checking, and
+the other ways a table can verify, in the archetype.
 
 ## Crews that evolve
 
@@ -479,15 +481,15 @@ buildpacks. The lifecycle runs as a non-root user with no daemon in a short-live
 inside the project's own cluster, writes a software bill of materials into every image,
 and uses builder and run images pinned by digest.
 
-Images whose operating-system contents are the product (the code sandbox, the test
-runner, and the CI runner image), and for now the dashboard and the RAG query service,
-are built from a Dockerfile with [Buildah](https://buildah.io/) in the same kind of pod.
+The few images that keep a Dockerfile (the CI runner image, test tooling, and the
+Python RAG query service) are built with [Buildah](https://buildah.io/) in the same kind of pod.
 The pod runs in its own user namespace, so the build is root only inside it, with no
 privileged container and the Buildah image pinned by digest. No image build uses Kaniko.
+The dashboard, the code sandbox and the test runner are built with buildpacks.
 
-**Direction:** move the dashboard to the Node.js buildpack and the RAG query service to
-the Python buildpack. The Node.js move waits on the Paketo run images, which lack
-`libatomic`, a library Node 26 needs. Signing by digest and the provenance on every
+**Direction:** the Python RAG query service leaves when the Go query service replaces it, and
+the Dockerfile images that remain are the ones whose operating-system contents are the product.
+Signing by digest and the provenance on every
 release stay as they are.
 
 ## Images for arm64
