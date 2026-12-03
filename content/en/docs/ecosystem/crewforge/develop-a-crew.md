@@ -283,7 +283,7 @@ run. See [Fitness from the editor](../fitness/).
   and the operator's finalizers clean up the rest. The Moot and its namespace stay; see
   [Crew](../../../reference/crew/).
 - **Delete Moot...** (in a Moot's menu in the Moots view) removes the whole project. It
-  names the Moot's crews and says that their data and the namespace the Moot created go
+  names the Moot's crews and says that their data and the namespace the Moot created (or adopted) go
   with it, and offers **Export Memory First...**, which opens each crew's memory page and
   deletes nothing. There is no way back; the operator's finalizer does the deleting, and
   CrewForge sends one delete of the Moot.

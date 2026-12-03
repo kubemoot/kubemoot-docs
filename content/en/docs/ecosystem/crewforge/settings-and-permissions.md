@@ -123,7 +123,7 @@ CrewForge: the crew erases its own stores.
 CrewForge's own writes to the API server are Kubemoot custom resources only: the
 annotations on a Crew, the fitness runs it starts, deleting a crew's Kubemoot objects
 when you undeploy one, and creating or deleting a Moot (**New Moot...**, **Delete
-Moot...**, which needs `create` on `moots`, or `delete` on that one Moot). Deploying otherwise runs your own `helm` and `kubectl`.
+Moot...**, which needs `create` on `moots`, or `delete` on that one Moot, the right the operator chart's "Moot owner" ClusterRole (`mootOwners` in the chart values) grants for a named Moot). Deploying otherwise runs your own `helm` and `kubectl`.
 
 CrewForge never creates, changes or deletes a namespace, manages Jobs, touches resources that are not
 Kubemoot's, or implements cleanup or lifecycle logic. The
