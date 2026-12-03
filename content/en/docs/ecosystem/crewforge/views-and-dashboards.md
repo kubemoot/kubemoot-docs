@@ -58,10 +58,11 @@ Kubernetes name) and an optional namespace pattern, in which one `*` stands for 
 (empty uses the install's default, normally the name itself), and creates the Moot with the
 secure defaults: identity required, no memory about people. The operator creates the
 namespace, and the view shows it when the operator has. **Delete Moot...** (in a Moot's
-menu) names the Moot's crews and says that its data and the namespace it created go with
+menu) names the Moot's crews and says that its data and the namespace it created (or was told to adopt) go with
 it, then offers **Export Memory First...**, which opens each crew's memory page and deletes
 nothing, or **Delete Moot and Its Data**, which sends one delete of the Moot. The operator's
-finalizer then deletes the crews, their data and the namespace. You need `delete` on that
+finalizer then deletes the crews, their data and that namespace; a namespace the operator
+only used, for the default Moot it makes for a namespace that already had crews, is kept. You need `delete` on that
 Moot, and there is no way back.
 
 Expand a crew to see every part of it, read from the cluster, in this order. A group with
@@ -135,7 +136,7 @@ with one XLSX, and the fitness dashboard opens on it. See
 [Fitness from the editor](../fitness/).
 
 Click any item for its live YAML in a read-only editor. The title bar has **Create Crew**,
-**Open Crews Overview**, **Refresh Moots**, **Continue a Conversation**, and
+**Open Crews Overview**, **Refresh Moots**, **Continue a Saved Conversation**, and
 **Select Kubernetes Context**.
 
 A crew's row has an **Ask** button, and its menu holds **Open Crew Memory**, **Open Dashboard**, **Open Fitness
@@ -363,7 +364,7 @@ menu button.
 - **Conversations.** A conversation is named after its first question. The buttons in a
   chat's header **Rename** it, **Delete** it from this computer (after asking; the crew is
   not changed), copy the whole conversation as Markdown, and save it as Markdown.
-  **CrewForge: Continue a Conversation** reopens a saved one, and **CrewForge: Open
+  **CrewForge: Continue a Saved Conversation** reopens a saved one, and **CrewForge: Open
   Conversations Folder** shows where they are kept.
 - **Stop, Pause, Resume and Delete from the crew.** Once the crew has answered, the chat
   header and each saved conversation in the list (on hover or keyboard focus) offer four
@@ -449,14 +450,14 @@ port-forward permissions and the token settings. The same export is available as
 | **Create Crew** / **New Kubemoot Crew Here** | Start a new crew | A new chart folder on disk, written by `kmctl create --display-name ... --chart`: the starter crew, a read-only guide to its namespace, with 1 to 5 specialists as you choose. Nothing on the cluster. |
 | **Deploy to a Moot...** | Deploy a crew, here or to one more Moot | `helm upgrade --install` (a bundle: `kubectl apply --server-side`) into the namespace of the Moot you pick, which is the Moot's `status.namespace`. The Moots you may view are listed by name, with **New Moot...**, which makes a Moot (starting from `crew-<name>`) and waits for the operator to make its namespace. The last Moot is offered, and Redeploy then uses it. Records the source on the Crew and waits until it is ready. |
 | **New Moot...** | Start a project for crews | One create of a cluster-scoped Moot with the secure defaults (identity required, no memory about people), from a name and an optional namespace pattern. CrewForge creates no namespace: the operator makes it. |
-| **Delete Moot...** | Remove a project | After a confirmation that names the Moot's crews and says its data and the namespace it created go with it (and offers **Export Memory First...**, which deletes nothing), one delete of the Moot. The operator's finalizer deletes the crews, their data and the namespace. |
+| **Delete Moot...** | Remove a project | After a confirmation that names the Moot's crews and says its data and the namespace it created go with it (and offers **Export Memory First...**, which deletes nothing), one delete of the Moot. The operator's finalizer deletes the crews, their data and the namespace the Moot created or adopted (one it only used is kept). |
 | **Redeploy** (on a source) | After editing a deployed crew | The same release in the Moot you last deployed to, upgraded from the source. Waits for the agents again. |
 | **Redeploy** (on a deployment or a deployed crew) | A deployment is behind its source | That deployment, through the channel it came by. A bundle applies only the objects that differ. |
 | **Deploy with a Channel...** | Pick the channel too, such as Flux | A Helm release or bundle in the namespace of a Moot you pick. For Flux, nothing: it tells you to commit and push. A Moot where Flux or a bundle already owns the crew is refused. |
 | **Apply Only This Object (kubectl apply)** | One changed or missing object of a bundle | That one Kubemoot object. |
 | **Deploy a Git Revision (Roll Back or Forward)** | Go back to, or forward to, a committed version | The deployment, rendered from that commit. Your working tree is not touched. |
 | **Follow Flux Rollout (GitOps channel)** | A crew Flux manages, after you push | Nothing. It follows the HelmRelease until it settles. |
-| **Undeploy** | Take a crew out of a Moot | `helm uninstall` of its release, or deletes the Kubemoot objects the bundle renders. The operator's finalizers clean up the rest. The Moot and its namespace stay: **Delete Moot...** removes them. |
+| **Undeploy** | Take a crew out of a Moot | `helm uninstall` of its release, or deletes the Kubemoot objects the bundle renders. The operator's finalizers clean up the rest. The Moot and its namespace stay: **Delete Moot...** removes the Moot, and with it a namespace the Moot created. |
 | **Delete Source... (move folder to trash)** | Throw away a crew you no longer want | The source folder moves to your trash after a confirmation that names it. If the crew is deployed, it offers to undeploy first. A workspace folder, or a folder holding another crew source, is refused. The cluster does not change otherwise. |
 | **Rename...** > **Change the Display Name** | Change the name people read | The `kubemoot.ai/display-name` annotation in the source (and `Chart.yaml` for a chart), and on each deployed copy right away, with no redeploy. A copy Flux deploys takes it from git: commit and push. |
 | **Rename...** > **Change the Kubernetes Name...** | Give a crew a new Kubernetes name | The chart name, the Crew, every name built on the crew's (agents, PromptModules, policy, fitness suites) and the references to them, and the folder when it carries the crew's name. Other keys, prompt text, and `.tpl` helpers stay as they are. A deployed crew keeps its old name: redeploy to deploy the new one, and undeploy the old one. |
