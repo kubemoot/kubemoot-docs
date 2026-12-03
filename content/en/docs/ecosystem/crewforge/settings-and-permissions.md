@@ -12,7 +12,7 @@ Open **Settings** in VS Code and search for `crewforge`.
 |---|---|---|
 | `crewforge.kubeconfig` | empty | Path to a kubeconfig file. Empty uses `KUBECONFIG`, then `~/.kube/config`. |
 | `crewforge.context` | empty | Kubernetes context to use. Empty uses the kubeconfig's current context. |
-| `crewforge.namespaces` | `[]` | Show crews only in these namespaces. Empty reads the namespace of the kubeconfig context, and falls back to every namespace when the context sets none or that namespace holds no crews. A list you set wins, and `*` shows every namespace you can read. |
+| `crewforge.namespaces` | `[]` | Show crews, and the Moots that own these namespaces, only in these namespaces. Empty reads the namespace of the kubeconfig context, and falls back to every namespace when the context sets none or that namespace holds no crews. A list you set wins, and `*` shows every namespace you can read. |
 | `crewforge.streamTimeoutSeconds` | `600` | Longest a single turn may stream before CrewForge gives up on it. The minimum is 60. |
 | `crewforge.operatorNamespace` | `kubemoot` | Namespace of the Kubemoot operator, whose report service `kubemoot-operator-report` serves a crew's memory export to the memory view. |
 | `crewforge.tokenServiceAccount` | empty | `NAMESPACE/NAME` of a ServiceAccount to mint a ten-minute token for when you ask a crew or open its memory, for a kubeconfig that signs in with a client certificate and so has no bearer token. You need `create` on `serviceaccounts/token` for it; the crew then sees that ServiceAccount as the caller. Empty sends the kubeconfig's own token. Only a crew that sets `spec.discussion.access` uses it. |
@@ -32,6 +32,10 @@ cannot be read says so instead of failing the whole view.
 
 **Browse crews and chat**
 
+- To list the Moots: `list` on `moots` in the `reports.kubemoot.ai` group, which the
+  operator chart grants to signed-in users. The operator then lists as you only the Moots
+  whose namespace you may view (`get` on crews there), so you need no cluster-wide right
+  on `moots`. Where that API is not installed, CrewForge needs `list` on `moots.kubemoot.ai`.
 - `list` on `crews.kubemoot.ai`, in the context's namespace, in each namespace of
   `crewforge.namespaces`, or cluster-wide when the setting is `*` or the fallback to every
   namespace applies.
@@ -117,10 +121,11 @@ Deleting a conversation is a request to the crew's discussion gateway, not a wri
 CrewForge: the crew erases its own stores.
 
 CrewForge's own writes to the API server are Kubemoot custom resources only: the
-annotations on a Crew, the fitness runs it starts, and deleting a crew's Kubemoot objects
-when you undeploy one. Deploying otherwise runs your own `helm` and `kubectl`.
+annotations on a Crew, the fitness runs it starts, deleting a crew's Kubemoot objects
+when you undeploy one, and creating or deleting a Moot (**New Moot...**, **Delete
+Moot...**, which needs `create` on `moots`, or `delete` on that one Moot). Deploying otherwise runs your own `helm` and `kubectl`.
 
-CrewForge never deletes namespaces, manages Jobs, touches resources that are not
+CrewForge never creates, changes or deletes a namespace, manages Jobs, touches resources that are not
 Kubemoot's, or implements cleanup or lifecycle logic. The
 [operator](../../kubemoot-controller/) owns namespace lifecycle, garbage collection, Job
 management, and cascading cleanup, through finalizers and owner references, even when

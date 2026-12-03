@@ -10,8 +10,10 @@ This page is the reference. For a guided tour, see
 ## What CrewForge changes
 
 CrewForge applies only Kubemoot custom resources and Helm releases of them. It never
-deletes a namespace or any other kind of object; the operator owns cleanup through
-finalizers and owner references. **Add <Kind>...** and **Remove from Source...** change
+creates, changes or deletes a namespace, or any other kind of object that is not
+Kubemoot's: a Moot is cluster scoped and owns one namespace, which the operator creates
+with it and deletes with it, and the operator owns cleanup through finalizers and owner
+references. **Add <Kind>...** and **Remove from Source...** change
 only files of a source. Anything that deletes files, such as **Delete Source...**,
 moves them to your trash. Actions that only read are marked "nothing" in the
 [action reference](#action-reference) below.
@@ -20,27 +22,47 @@ moves them to your trash. Actions that only read are marked "nothing" in the
 
 Click the Kubemoot mark in the activity bar. Two views share the side bar.
 
-![The Kubemoot view in VS Code's side bar. Deployed Crews lists the helpdesk crew expanded to its groups, with Models open: three Models and the shared ollama ModelServer. Crew Sources lists the helpdesk chart, deployed in crew-helpdesk and in sync, expanded to the same groups.](../views.png)
+![The Kubemoot view in VS Code's side bar. The Moots view lists the helpdesk crew expanded to its groups, with Models open: three Models and the shared ollama ModelServer. Crew Sources lists the helpdesk chart, deployed in crew-helpdesk and in sync, expanded to the same groups.](../views.png)
 
-### Deployed Crews
+### Moots
 
-The crews running on the cluster. The first items say what CrewForge is connected to and
+The Moots you may view, and the crews running in them. A Moot is a project's durable layer:
+cluster scoped, named for the project, owning one namespace. CrewForge lists Moots through
+the operator's reports API as you, so you see the Moots whose namespace you may view and
+need no cluster-wide right on `moots` (only where that API is not installed does it read
+the cluster's own list of Moots). A Moot shows by its own name, with how it stands, and
+the namespace it owns when that differs from its name. A crew's Moot is the Moot whose
+`status.namespace` is the crew's namespace.
+
+The first items say what CrewForge is connected to and
 open the **Crews Overview**; that row stays first. A green mark means the crew can
 answer: it is reconciled as declared, in phase `Ready`, and has an accelerator model to run
 on. A reconciled crew whose models are away shows a warning instead, and its tooltip gives
 the model catalog's reason, "waiting for an accelerator: ...". The crew answers once a model
 returns; nothing needs to be deployed again.
 
-By default the view is a flat list: one row per crew, sorted by namespace and then name.
-A row is labeled with the crew's display name and reads
+By default the crews are nested under their Moots, which show first and open. **Show as a
+Flat List** (the list icon on the title bar) lists the Moots, then one row per crew, sorted
+by namespace and then name.
+A row in the flat list is labeled with the crew's display name and reads
 `<namespace>[/<kubernetes name when different>] · <phase>, <N> agents[, vX] · source open|no local source`.
 The Kubernetes name appears only when it differs from the display name. Hover for its
 namespace, labels, creation time, archetype, and status conditions.
 
-**Group by Namespace** (the list-tree icon on the title bar) nests the crews under their
-namespaces. **Show as a Flat List** switches back. CrewForge remembers the choice for each
-workspace. A namespace that cannot be read shows as an error row, "Cannot read namespace
-`<ns>`: `<reason>`", in both modes.
+**Group by Moot** (the list-tree icon on the title bar) nests the crews under their Moots
+again. CrewForge remembers the choice for each workspace. A namespace that cannot be read
+shows as an error row, "Cannot read namespace `<ns>`: `<reason>`", in both modes.
+
+**New Moot...** (on the title bar) asks for the Moot's name (the project's, a valid
+Kubernetes name) and an optional namespace pattern, in which one `*` stands for the name
+(empty uses the install's default, normally the name itself), and creates the Moot with the
+secure defaults: identity required, no memory about people. The operator creates the
+namespace, and the view shows it when the operator has. **Delete Moot...** (in a Moot's
+menu) names the Moot's crews and says that its data and the namespace it created go with
+it, then offers **Export Memory First...**, which opens each crew's memory page and deletes
+nothing, or **Delete Moot and Its Data**, which sends one delete of the Moot. The operator's
+finalizer then deletes the crews, their data and the namespace. You need `delete` on that
+Moot, and there is no way back.
 
 Expand a crew to see every part of it, read from the cluster, in this order. A group with
 nothing in it says *none*; hover a group for the rule that puts an object in it.
@@ -83,7 +105,7 @@ CrewForge only shows it.
 
 #### Live Fitness group
 
-![The Deployed Crews view with the Help Desk crew expanded. Its Fitness group reads "4 scenarios, 2 runs" and lists four scenario rows and a past run.](../live-fitness.png)
+![The Moots view with the Help Desk crew expanded. Its Fitness group reads "4 scenarios, 2 runs" and lists four scenario rows and a past run.](../live-fitness.png)
 
 The **Fitness** group lists the scenarios deployed with the crew, then its past runs.
 Scenarios come from the ConfigMaps labeled `kubemoot.ai/crew=<crew>` and
@@ -113,7 +135,7 @@ with one XLSX, and the fitness dashboard opens on it. See
 [Fitness from the editor](../fitness/).
 
 Click any item for its live YAML in a read-only editor. The title bar has **Create Crew**,
-**Open Crews Overview**, **Refresh Deployed Crews**, **Continue a Conversation**, and
+**Open Crews Overview**, **Refresh Moots**, **Continue a Conversation**, and
 **Select Kubernetes Context**.
 
 A crew's row has an **Ask** button, and its menu holds **Open Crew Memory**, **Open Dashboard**, **Open Fitness
@@ -131,7 +153,7 @@ folders of plain manifests that include one (a bundle). Each source reads as its
 display name, with where it stands on its line: *deployed in crew-helpdesk, changed*, *deployed in
 crew-helpdesk, in sync*, or *not deployed*.
 
-Each source expands to what it declares, in the same groups as Deployed Crews: the Crew,
+Each source expands to what it declares, in the same groups as Moots: the Crew,
 **Agents**, **Prompts**, **Skills**, **Models**, **RAG Sources**, **MCP Servers**,
 **Tools**, **Policies**, **Notifications**, and **Fitness Scenarios**. Click an object to
 open its file at that object. Something the source names but does not declare, such as
@@ -210,8 +232,8 @@ buttons.
 
 ### Crews Overview
 
-Open it from the dashboard icon on Deployed Crews, **CrewForge: Open Crews Overview**, or
-the first item of Deployed Crews. It is a table of every deployed crew your kubeconfig
+Open it from the dashboard icon on Moots, **CrewForge: Open Crews Overview**, or
+the first item of Moots. It is a table of every deployed crew your kubeconfig
 can see: name, namespace, phase and readiness, agents ready out of total, chart version,
 channel (helm, bundle, flux), last deploy time, the turn answering now, recent problems,
 and whether a local source is open. Click a crew for its dashboard. The header says what
@@ -219,7 +241,7 @@ CrewForge is connected to. The Kubernetes name sits beside the display name.
 
 ### Where the display name shows
 
-A crew's display name is the name people read. It appears in the Deployed Crews and Crew
+A crew's display name is the name people read. It appears in the Moots and Crew
 Sources labels, the crew dashboard's heading and tab title (with the Kubernetes name beside
 where it runs), the fitness dashboard's tab (`<display name> fitness`) and heading, the
 chat's tab title and heading (the Kubernetes name shows on hover and beside the namespace),
@@ -227,9 +249,9 @@ and the Crews Overview table. A crew without a display name shows its Kubernetes
 
 ### Crew dashboard
 
-Click a crew in Crew Sources or Deployed Crews. The tab is titled with the crew's display
+Click a crew in Crew Sources or Moots. The tab is titled with the crew's display
 name.
-Its buttons are **Deploy to Namespace...**, **Redeploy**, **Undeploy**, **Ask**, **Run
+Its buttons are **Deploy to a Moot...**, **Redeploy**, **Undeploy**, **Ask**, **Run
 Fitness**, **Fitness Runs**, **Lint**, **Show YAML**, and **Refresh**. A button that does
 not apply is disabled, with the reason in its tooltip. Four tabs sit under the buttons.
 
@@ -268,7 +290,7 @@ source only. **Open in Diff Editor** opens the same comparison in VS Code's diff
 ![The Diff tab for the helpdesk crew: one of 15 objects differs, with the description line in red for live and green for source.](../crew-diff.png)
 
 A tab whose side is missing says why and offers the way to it: **Open the Crew's Source
-Folder...** when no source is open, **Deploy to Namespace...** when the crew is not
+Folder...** when no source is open, **Deploy to a Moot...** when the crew is not
 deployed, and **Select Kubernetes Context** when the cluster cannot be reached.
 
 ### Fitness dashboard
@@ -386,10 +408,10 @@ menu button.
 
   | The crew is | The menu offers |
   |---|---|
-  | Not deployed | Deploy to Namespace..., Lint, Change the Namespace Redeploy Uses... |
+  | Not deployed | Deploy to a Moot..., Lint, Change the Moot Redeploy Uses... |
   | Deployed, changed since deploy | Redeploy, Lint, Ask, Run Fitness, Change the Namespace Redeploy Uses... |
-  | Deployed and in sync | Ask, Run Fitness, Show in the Deployed Crews view, Lint, Change the Namespace Redeploy Uses... |
-  | State unknown | Check the state again, Deploy to Namespace..., Lint, Change the Namespace Redeploy Uses... |
+  | Deployed and in sync | Ask, Run Fitness, Show in the Moots view, Lint, Change the Moot Redeploy Uses... |
+  | State unknown | Check the state again, Deploy to a Moot..., Lint, Change the Moot Redeploy Uses... |
 
   Each pick runs the same action as its button elsewhere. The command needs a crew
   source: with a file of a source open it acts on that crew, otherwise it asks which
@@ -425,14 +447,16 @@ port-forward permissions and the token settings. The same export is available as
 | Action | When to use it | What it changes |
 |---|---|---|
 | **Create Crew** / **New Kubemoot Crew Here** | Start a new crew | A new chart folder on disk, written by `kmctl create --display-name ... --chart`: the starter crew, a read-only guide to its namespace, with 1 to 5 specialists as you choose. Nothing on the cluster. |
-| **Deploy to Namespace...** | Deploy a crew, here or to one more namespace | `helm upgrade --install` (a bundle: `kubectl apply --server-side`) into the namespace you pick. The last one, else `crew-<name>`, is offered, and Redeploy then uses it. Records the source on the Crew and waits until it is ready. |
-| **Redeploy** (on a source) | After editing a deployed crew | The same release in the namespace you last deployed to, upgraded from the source. Waits for the agents again. |
+| **Deploy to a Moot...** | Deploy a crew, here or to one more Moot | `helm upgrade --install` (a bundle: `kubectl apply --server-side`) into the namespace of the Moot you pick, which is the Moot's `status.namespace`. The Moots you may view are listed by name, with **New Moot...**, which makes a Moot (starting from `crew-<name>`) and waits for the operator to make its namespace. The last Moot is offered, and Redeploy then uses it. Records the source on the Crew and waits until it is ready. |
+| **New Moot...** | Start a project for crews | One create of a cluster-scoped Moot with the secure defaults (identity required, no memory about people), from a name and an optional namespace pattern. CrewForge creates no namespace: the operator makes it. |
+| **Delete Moot...** | Remove a project | After a confirmation that names the Moot's crews and says its data and the namespace it created go with it (and offers **Export Memory First...**, which deletes nothing), one delete of the Moot. The operator's finalizer deletes the crews, their data and the namespace. |
+| **Redeploy** (on a source) | After editing a deployed crew | The same release in the Moot you last deployed to, upgraded from the source. Waits for the agents again. |
 | **Redeploy** (on a deployment or a deployed crew) | A deployment is behind its source | That deployment, through the channel it came by. A bundle applies only the objects that differ. |
-| **Deploy with a Channel...** | Pick the channel too, such as Flux | A Helm release or bundle in the namespace you name. For Flux, nothing: it tells you to commit and push. A namespace where Flux or a bundle already owns the crew is refused. |
+| **Deploy with a Channel...** | Pick the channel too, such as Flux | A Helm release or bundle in the namespace of a Moot you pick. For Flux, nothing: it tells you to commit and push. A Moot where Flux or a bundle already owns the crew is refused. |
 | **Apply Only This Object (kubectl apply)** | One changed or missing object of a bundle | That one Kubemoot object. |
 | **Deploy a Git Revision (Roll Back or Forward)** | Go back to, or forward to, a committed version | The deployment, rendered from that commit. Your working tree is not touched. |
 | **Follow Flux Rollout (GitOps channel)** | A crew Flux manages, after you push | Nothing. It follows the HelmRelease until it settles. |
-| **Undeploy** | Take a crew out of a namespace | `helm uninstall` of its release, or deletes the Kubemoot objects the bundle renders. The operator's finalizers clean up the rest. The namespace stays unless the Crew and the namespace opt in to its deletion. |
+| **Undeploy** | Take a crew out of a Moot | `helm uninstall` of its release, or deletes the Kubemoot objects the bundle renders. The operator's finalizers clean up the rest. The Moot and its namespace stay: **Delete Moot...** removes them. |
 | **Delete Source... (move folder to trash)** | Throw away a crew you no longer want | The source folder moves to your trash after a confirmation that names it. If the crew is deployed, it offers to undeploy first. A workspace folder, or a folder holding another crew source, is refused. The cluster does not change otherwise. |
 | **Rename...** > **Change the Display Name** | Change the name people read | The `kubemoot.ai/display-name` annotation in the source (and `Chart.yaml` for a chart), and on each deployed copy right away, with no redeploy. A copy Flux deploys takes it from git: commit and push. |
 | **Rename...** > **Change the Kubernetes Name...** | Give a crew a new Kubernetes name | The chart name, the Crew, every name built on the crew's (agents, PromptModules, policy, fitness suites) and the references to them, and the folder when it carries the crew's name. Other keys, prompt text, and `.tpl` helpers stay as they are. A deployed crew keeps its old name: redeploy to deploy the new one, and undeploy the old one. |

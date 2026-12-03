@@ -62,7 +62,7 @@ It uses the kubeconfig's current context unless the `crewforge.context` setting 
 another.
 
 - **CrewForge: Select Kubeconfig File** points CrewForge at a different file.
-- **CrewForge: Select Kubernetes Context** (the server icon on the Deployed Crews view,
+- **CrewForge: Select Kubernetes Context** (the server icon on the Moots view,
   or the connection item in the status bar) switches cluster.
 
 By default CrewForge reads the namespace your kubeconfig context sets, and every
@@ -90,7 +90,7 @@ tried. The trees, the status bar, the dashboards, Show Connection Info, and erro
 notifications all offer **Select Kubernetes Context**. The raw error stays in the
 tooltip or under Details.
 
-![The Deployed Crews view showing "No response from context kind-staging at http://127.0.0.1:1." with a Select Kubernetes Context item below it.](../unreachable.png)
+![The Moots view showing "No response from context kind-staging at http://127.0.0.1:1." with a Select Kubernetes Context item below it.](../unreachable.png)
 
 | CrewForge says | What it means |
 |---|---|

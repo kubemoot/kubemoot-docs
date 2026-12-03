@@ -28,11 +28,11 @@ These three change local files only.
 ## Scenarios on a live crew
 
 A crew made by `kmctl create` deploys its scenarios in a ConfigMap, so a running crew
-carries them. In **Deployed Crews**, the crew's **Fitness** group lists them with its past
+carries them. In **Moots**, the crew's **Fitness** group lists them with its past
 runs, for example `4 scenarios · 2 runs`, and adds *changed since deploy* when an open
 source's scenarios differ. It works with no local source open.
 
-![The Deployed Crews view with the Help Desk crew expanded: its Fitness group reads "4 scenarios, 2 runs", with four scenario rows and a past run.](../live-fitness.png)
+![The Moots view with the Help Desk crew expanded: its Fitness group reads "4 scenarios, 2 runs", with four scenario rows and a past run.](../live-fitness.png)
 
 Scenarios come from ConfigMaps labeled `kubemoot.ai/crew=<crew>` and
 `kubemoot.ai/fitness-kind=scenarios`. A key ending in `.yaml` holds CrewFitness or
