@@ -68,7 +68,7 @@ when no model can call tools; scaffolding itself needs no cluster. See the model
 cluster offers with `kmctl model list`.
 
 What you see: the new crew is selected in **Crew Sources**, its `README.md` opens with
-`templates/crew.yaml` beside it, and a notification offers **Deploy to Namespace...**.
+`templates/crew.yaml` beside it, and a notification offers **Deploy to a Moot...**.
 The chart holds:
 
 ```text
@@ -187,12 +187,16 @@ clean chart reports **Lint: helpdesk has no problems.**
 
 ## 5. Deploy it
 
-Choose **Deploy to Namespace...** (the rocket on a source). CrewForge asks for a
-namespace on the current context. It offers the last one you picked for this source,
-and `crew-helpdesk` the first time. Then it runs:
+Choose **Deploy to a Moot...** (the rocket on a source). CrewForge asks which Moot the
+crew goes to, and lists the Moots you may view by name, the last one you picked for this
+source first. A crew names no Moot, so the same crew runs in any of them. Choose **New
+Moot...** to make one: CrewForge asks for a name (starting from `crew-helpdesk`) and an
+optional namespace pattern, creates the cluster-scoped Moot, and waits until the operator
+reports the namespace it made. CrewForge never creates a namespace itself. Then it runs,
+in the Moot's namespace (here `crew-helpdesk`):
 
 ```bash
-helm upgrade --install helpdesk <chart folder> --namespace crew-helpdesk --create-namespace
+helm upgrade --install helpdesk <chart folder> --namespace crew-helpdesk
 ```
 
 A bundle of plain manifests deploys with `kubectl apply --server-side` instead.
@@ -200,7 +204,7 @@ A bundle of plain manifests deploys with `kubectl apply --server-side` instead.
 What you see: a progress notification that follows the crew until the operator has seen
 the deploy and the Crew and all its agents report ready. Cancel the notification to stop
 following; the deploy itself is already done. Then CrewForge selects the crew in
-**Deployed Crews**, and the source's line reads **deployed in crew-helpdesk, in sync**. A
+the **Moots** view, and the source's line reads **deployed in crew-helpdesk, in sync**. A
 crew or agent that fails says so.
 
 Click the crew for its dashboard.
@@ -209,7 +213,7 @@ Click the crew for its dashboard.
 
 The **Overview** shows the source, where it is deployed, each agent and whether it is
 ready, the crew's phase, and your conversations with it. CrewForge remembers the
-namespace for **Redeploy**. A crew can also go to more namespaces; each deployment shows
+Moot for **Redeploy**. A crew can also go to more Moots; each deployment shows
 under its source.
 
 ## 6. Ask it something
@@ -275,10 +279,14 @@ run. See [Fitness from the editor](../fitness/).
 
 ## 10. Finish
 
-- **Undeploy** removes the crew from a namespace. For a Helm crew it runs `helm uninstall`
-  and the operator's finalizers clean up the rest. The namespace stays unless the crew and
-  namespace opt in to its deletion; see
+- **Undeploy** removes the crew from a Moot. For a Helm crew it runs `helm uninstall`
+  and the operator's finalizers clean up the rest. The Moot and its namespace stay; see
   [Crew](../../../reference/crew/).
+- **Delete Moot...** (in a Moot's menu in the Moots view) removes the whole project. It
+  names the Moot's crews and says that their data and the namespace the Moot created go
+  with it, and offers **Export Memory First...**, which opens each crew's memory page and
+  deletes nothing. There is no way back; the operator's finalizer does the deleting, and
+  CrewForge sends one delete of the Moot.
 - **Delete Source...** moves the crew's folder to your trash, after a confirmation that
   names it. If the crew is deployed, it offers to undeploy first.
 - To roll the crew out through GitOps, commit it to the repository your cluster watches.

@@ -49,17 +49,21 @@ Every one of those messages offers **Select Kubernetes Context**. Common fixes:
   [what your account needs](../settings-and-permissions/#what-your-account-needs), and set
   `crewforge.namespaces` if you may read only some namespaces.
 
-## Deployed Crews is empty
+## Moots is empty
 
-The context is reachable but shows no crews. Check in this order:
+The context is reachable but shows no Moots or crews. Check in this order:
 
 1. The status bar's context is the one you mean.
 2. The Kubemoot operator is installed on that cluster (`kubectl get crds | grep kubemoot`).
-3. The namespace you are looking for is read. With `crewforge.namespaces` empty,
-   CrewForge reads the context's namespace, and every namespace only when the context
-   sets none or that namespace holds no crews. Add the namespace to
+3. The namespace of the Moot you are looking for is read. With `crewforge.namespaces`
+   empty, CrewForge reads the context's namespace, and every namespace only when the
+   context sets none or that namespace holds no crews. Add the namespace the Moot owns to
    `crewforge.namespaces`, or set it to `*`.
-4. Your account may `list` `crews.kubemoot.ai` there.
+4. Your account may `list` `crews.kubemoot.ai` there. CrewForge lists Moots through the
+   operator's reports API as you, and that API lists a Moot only when you may view its
+   namespace, so a Moot whose namespace you cannot read is absent, not refused. Check it
+   with `kubectl get --raw /apis/reports.kubemoot.ai/v1alpha1/moots`. A Moot that has no
+   namespace yet (still starting, or refused) is not listed either.
 
 ## Crew Sources is empty
 
@@ -113,8 +117,8 @@ supports, see the [reference pages](../../../reference/crew/).
   or undeploy it first. A Flux-managed crew changes only through git.
 - **CrewForge warns that the crew came from another source or developer.** The Crew's
   recorded source or owner differs from yours. Confirm only if you mean to replace it.
-- **Redeploy goes to the wrong namespace.** Choose **Change the Namespace Redeploy
-  Uses...** from the status bar menu, or deploy again with **Deploy to Namespace...**.
+- **Redeploy goes to the wrong Moot.** Choose **Change the Moot Redeploy Uses...** from
+  the status bar menu, or deploy again with **Deploy to a Moot...**.
 - **The deploy finished but the crew never becomes ready.** Cancel the progress
   notification and open the crew dashboard's **Overview** for its phase and conditions. A
   new crew also needs a model in the cluster's catalog that satisfies its scheduling policy
