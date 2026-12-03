@@ -40,8 +40,8 @@ to receive it, move to that release.
 
 These checks run on the public repositories without anyone starting them:
 
-- **CodeQL** code scanning, for every language in each repository, on every pull
-  request, every push to `main`, and weekly.
+- **CodeQL** code scanning, for every language in each repository, before each
+  release (the Staging workflow that Publish Release requires) and weekly.
 - **Dependabot** security updates and version updates for each repository's
   dependencies and GitHub Actions.
 - **Secret scanning** with push protection, which blocks a push that contains a known

@@ -20,7 +20,7 @@ that show them.
   [Governance](../governance/#how-public-issues-and-pull-requests-are-handled).
 - **Maintainers use pull requests too.** Every change to a public repository reaches
   `main` through a pull request that merges only after its required checks pass: the DCO
-  sign-off, CodeQL, and a gate that waits for every other check, including the tests.
+  sign-off and a gate that waits for every other check, including the tests.
 - **Conventional Commits.** Every commit message carries a prefix such as `fix:` or
   `feat:`, and the prefix decides the version bump. See
   [Contributing](../contributing/#commit-messages).
@@ -105,8 +105,10 @@ that show them.
   scripts, with a cyclomatic complexity limit of 10. A false positive is suppressed on
   its line with the reason. See
   [Linters and warnings](../contributing/#linters-and-warnings).
-- **CodeQL** scans every repository on every pull request, every push to `main`, and
-  weekly. Every alert it has raised was fixed.
+- **CodeQL** scans every repository before each release and weekly. It runs in the
+  Staging workflow, which Publish Release requires to have passed on the commit it
+  publishes, so a release is never cut from code CodeQL has not scanned. Pull requests
+  run only the short checks. Every alert it has raised was fixed.
 - **SonarQube** applies a quality gate on every push to `main` in the code repositories
   ([workflow](https://github.com/kubemoot/kubemoot/blob/main/.github/workflows/quality.yaml)).
 - **Fuzz tests.** Every Go native fuzz target in the operator runs on each operator

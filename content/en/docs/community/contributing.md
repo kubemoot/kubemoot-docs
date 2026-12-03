@@ -94,7 +94,7 @@ Run the linter of the component you touched before you open a pull request; the
 | `tsc`, ESLint, and `svelte-check` | CrewForge on every pull request; the dashboard in its image build |
 | ruff | The Python code in `kubemoot` and `crews` |
 | ShellCheck | The release scripts in `kubemoot`, `crews`, `kmctl`, and `vscode-crewforge` |
-| CodeQL | Every repository, on every pull request, every push to `main`, and weekly |
+| CodeQL | Every repository, in the Staging workflow before each release, and weekly |
 | SonarQube quality gate | Every push to `main` in `kubemoot`, `kmctl`, `vscode-crewforge`, and `crews` |
 
 Each of these blocks the build on any finding, and every repository is at zero.

@@ -42,6 +42,7 @@ jobs:
     runs-on: homelab-runners
     permissions:
       contents: write
+      statuses: read # the Staging verdict recorded on the candidate's commit
     outputs:
       commit: ${{ steps.tag.outputs.commit }}
       kubemoot_ref: ${{ steps.kubemoot.outputs.ref }}
@@ -55,6 +56,22 @@ jobs:
 
       - name: Set up the release helpers
         uses: kubemoot/release-actions/setup@46be10555367466d5add34c0f37dc2ae86c40af6 # v0.12.0
+
+      # Pull requests and pushes to main run only the short tests; CodeQL runs in the Staging
+      # workflow. A public release comes only from a commit where a full Staging run passed. This
+      # also runs in a dry run, so the approval to publish comes with the verdict.
+      - name: Require a green Staging run on the candidate commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RC_TAG: ${{ inputs.rc_tag }}
+        run: |
+          # shellcheck source=/dev/null
+          source "${RELEASE_LIB}"
+          plan="$(DRY_RUN=true rl_promote_single docs-v "Kubemoot docs" "$(mktemp -d)")"
+          commit="$(sed -n 's/^commit=//p' <<<"${plan}")"
+          [ -n "${commit}" ] || { echo "::error::could not plan the release: ${plan}"; exit 1; }
+          bash .github/scripts/require-staging.sh "${commit}"
 
       - name: Install crane
         run: |
