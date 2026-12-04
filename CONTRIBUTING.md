@@ -7,6 +7,15 @@ Kubemoot is an independent open-source project under the Apache License 2.0. Con
 Every commit carries a Developer Certificate of Origin sign-off. Add it with
 `git commit -s`; the DCO check on each pull request enforces it. There is no CLA.
 
+## Verify before you push
+
+`make verify` runs what CI's short gate runs: the brand copies, the script pinning test, the
+recording tapes, the release rules, the site build and the nginx checks (they need the
+`kubemoot` checkout beside this one for the component docs, and nginx with passwordless
+sudo; without them the build and serve checks are skipped with a note). A pre-push hook runs
+it for you; enable it once per clone with `pre-commit install --hook-type pre-push` (install
+[pre-commit](https://pre-commit.com) with `pipx install pre-commit`). CI stays the authority.
+
 ## Contributing to the docs site
 
 Documentation for each component lives in that component's repo. To change the

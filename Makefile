@@ -1,3 +1,53 @@
+# The one local command: `make verify` runs what CI's short gate runs (ci-docs.yaml calls
+# these same targets), so local and CI cannot drift. The pre-push hook
+# (.pre-commit-config.yaml) calls it too.
+#
+#   verify-checks  brand copies, the script pinning test, the release rules, the recording tapes
+#   build-site     the Hugo build and the check that it rendered (the build-site action calls it)
+#   verify-serve   nginx serves the built site with the image's nginx.conf (needs nginx; a
+#                  developer host without passwordless sudo for nginx skips it)
+# hugo.toml mounts the component docs from ../kubemoot/docs; without that checkout beside this
+# one `make build-site` fails and a developer's `make verify` skips the build and the serve
+# checks; in CI (CI is set) the serve checks fail rather than skip.
+SITE_URL ?= https://kubemoot.org/
+TAPE_BIN ?= $(CURDIR)/.tools/bin
+
+.PHONY: verify verify-checks build-site verify-serve
+
+# verify runs its steps in order (verify-serve reads the built public/), and a bare `make` keeps
+# running the recordings target as before.
+.NOTPARALLEL:
+.DEFAULT_GOAL := recordings
+
+verify: verify-checks
+	@if [ -d ../kubemoot/docs ]; then $(MAKE) build-site && $(MAKE) verify-serve; \
+	else echo "verify: ../kubemoot/docs not found, skipping the site build and the serve checks"; fi
+
+verify-checks:
+	scripts/brand-sync.sh check && scripts/brand-sync.test.sh
+	scripts/check-site.test.sh
+	scripts/install-tape-tools.sh "$(TAPE_BIN)"
+	PATH="$(TAPE_BIN):$$PATH" scripts/check-tapes.sh --validate
+	scripts/release.test.sh
+
+build-site:
+	npm ci
+	@# No `hugo mod get`: it upgrades Docsy past the go.mod pin; the build downloads the pinned
+	@# module versions itself.
+	hugo --gc --minify --baseURL "$(SITE_URL)"
+	@pages=$$(find public -name index.html | wc -l); echo "pages=$$pages"; \
+	test -f public/index.html && test -f public/docs/index.html \
+	  && test -f public/docs/introduction/quickstart/index.html \
+	  && [ "$$pages" -ge 60 ] \
+	  || { echo "the site did not render ($$pages pages); the component docs mount is probably empty" >&2; exit 1; }
+
+verify-serve:
+	@if [ "$$(id -u)" -eq 0 ] || sudo -n true 2>/dev/null || [ -n "$$NGINX_BIN" ]; then \
+	  command -v "$${NGINX_BIN:-nginx}" >/dev/null || { echo "verify-serve: nginx not installed" >&2; exit 1; }; \
+	  scripts/check-nginx.test.sh && scripts/check-nginx.sh public nginx.conf; \
+	elif [ -n "$$CI" ]; then echo "verify-serve: nginx with passwordless sudo is required in CI" >&2; exit 1; \
+	else echo "verify-serve: skipped (needs nginx with passwordless sudo, or NGINX_BIN)"; fi
+
 # Terminal recordings: VHS renders each tape in tapes/ to GIF and WebM under
 # static/recordings/. Needs vhs (https://github.com/charmbracelet/vhs), ttyd and ffmpeg.
 TAPES := $(wildcard tapes/*.tape)
