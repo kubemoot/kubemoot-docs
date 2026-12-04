@@ -64,29 +64,15 @@ jobs:
         with:
           path: site
 
-      # The logo, landing mark, favicons, and README lockups are copies of github.com/kubemoot/.github
-      # brand/ files; brand.lock pins the commit and each copy's sha256.
-      - name: Check the brand copies against brand.lock
+      # The checks that need no site build: the brand copies against brand.lock (the logo,
+      # landing mark, favicons and README lockups are copies of github.com/kubemoot/.github
+      # brand/ files), the third-party script pinning test, the recording tapes (they parse
+      # with the pinned vhs and ttyd, checksum-verified downloads; nothing is rendered) and
+      # the release rules (versions live only in git tags). `make verify` runs these, the
+      # site build and the nginx checks.
+      - name: Verify the checks that need no build
         working-directory: site
-        run: scripts/brand-sync.sh check && scripts/brand-sync.test.sh
-
-      # The third-party script pinning check, against fixture pages.
-      - name: Test the script pinning check
-        working-directory: site
-        run: scripts/check-site.test.sh
-
-      # The terminal recording tapes parse with the pinned vhs and ttyd (checksum-verified
-      # release downloads); nothing is rendered or run.
-      - name: Validate the terminal recording tapes
-        working-directory: site
-        run: |
-          scripts/install-tape-tools.sh "$RUNNER_TEMP/tape-bin"
-          PATH="$RUNNER_TEMP/tape-bin:$PATH" scripts/check-tapes.sh --validate
-
-      # Versions live only in git tags; a kubemoot docs change rebuilds without a commit.
-      - name: Test the release rules
-        working-directory: site
-        run: scripts/release.test.sh
+        run: make verify-checks
 
       # hugo.toml mounts the operator docs from ../kubemoot/docs, so the component
       # checkout sits beside the site directory. Sparse: only docs/ is fetched.
@@ -112,11 +98,10 @@ jobs:
           site-dir: site
           site-url: https://kubemoot.org/
 
-      - name: Test the nginx check
-        run: site/scripts/check-nginx.test.sh
-
-      - name: Serve the site with the image's nginx.conf
-        run: site/scripts/check-nginx.sh site/public site/nginx.conf
+      # nginx serves the built site with the image's nginx.conf.
+      - name: Test the nginx check and serve the site
+        working-directory: site
+        run: make verify-serve
 
       # What the image packages: the built site and the nginx configuration.
       - name: Stage the image source
