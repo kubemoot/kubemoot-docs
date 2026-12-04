@@ -38,10 +38,11 @@ to receive it, move to that release.
 
 ## How the code is checked
 
-These checks run on the public repositories without anyone starting them:
+These checks protect the public repositories. Apart from CodeQL, which a maintainer starts
+when staging a release, they run without anyone starting them:
 
-- **CodeQL** code scanning, for every language in each repository, before each
-  release (the Staging workflow that Publish Release requires) and weekly.
+- **CodeQL** code scanning, for every language in each repository, when a release
+  is being staged (the Staging workflow that Publish Release requires).
 - **Dependabot** security updates and version updates for each repository's
   dependencies and GitHub Actions.
 - **Secret scanning** with push protection, which blocks a push that contains a known
