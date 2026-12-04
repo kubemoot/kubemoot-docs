@@ -35,8 +35,9 @@ runs:
       uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version-file: ${{ inputs.site-dir }}/.nvmrc
-        cache: npm
-        cache-dependency-path: ${{ inputs.site-dir }}/package-lock.json
+        # No package cache: this action builds a ref chosen at dispatch (workflow_dispatch and
+        # workflow_call inputs), and a cache saved by that run is restorable by main's own runs.
+        package-manager-cache: false
 
     - name: Build
       shell: bash
