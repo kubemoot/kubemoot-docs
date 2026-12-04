@@ -84,6 +84,34 @@ jobs:
           sparse-checkout-cone-mode: true
           path: kubemoot
 
+      # The build runs code from both checkouts (the local build action, npm scripts, Hugo)
+      # on a runner that holds the repository's cache token. A ref chosen at dispatch must
+      # therefore be a commit that is already on main of its repository or a release tag,
+      # never an unreviewed branch (CodeQL actions/cache-poisoning).
+      - name: Verify both checkouts are on main or a release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          verify() {
+            local repo="$1" dir="$2" sha status
+            sha="$(git -C "${dir}" rev-parse HEAD)"
+            status="$(gh api "repos/${repo}/compare/main...${sha}" --jq .status)"
+            if [ "${status}" = "identical" ] || [ "${status}" = "behind" ]; then
+              echo "${repo}@${sha} is on main"
+              return 0
+            fi
+            if gh api "repos/${repo}/tags" --paginate --jq '.[] | select(.name | test("^v?[0-9]+[.][0-9]+[.][0-9]+$")) | .commit.sha' | grep -qx "${sha}"; then
+              echo "${repo}@${sha} is a release tag"
+              return 0
+            fi
+            echo "::error::${repo}@${sha} is neither on main nor a release tag; refusing to build it"
+            return 1
+          }
+          verify "${SITE_REPO}" site
+          verify kubemoot/kubemoot kubemoot
+
       - name: Build the site
         uses: ./site/.github/actions/build-site
         with:
