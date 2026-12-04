@@ -105,7 +105,7 @@ that show them.
   scripts, with a cyclomatic complexity limit of 10. A false positive is suppressed on
   its line with the reason. See
   [Linters and warnings](../contributing/#linters-and-warnings).
-- **CodeQL** scans every repository before each release and weekly. It runs in the
+- **CodeQL** scans every repository when a release is being staged. It runs in the
   Staging workflow, which Publish Release requires to have passed on the commit it
   publishes, so a release is never cut from code CodeQL has not scanned. Pull requests
   run only the short checks. Every alert it has raised was fixed.
