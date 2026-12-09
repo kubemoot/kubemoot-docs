@@ -83,19 +83,16 @@ See [What it builds, what it convenes](/docs/introduction/why-kubemoot/#what-it-
 {{% blocks/section color="white" %}}
 ## Five-minute start
 
-A CPU trial you can run on a laptop, no accelerator required: one script takes an empty
+A CPU trial you can run on a laptop, no accelerator required: one command takes an empty
 cluster to a crew answering a question. NATS, Ollama serving a small model from the
 cluster's model catalog on CPU, the operator, and a two-agent crew.
 
 ```bash
-git clone https://github.com/kubemoot/kubemoot.git && cd kubemoot
-git checkout "$(git describe --tags --abbrev=0 --match 'operator-chart-v[0-9]*' --exclude '*-rc.*')"
-kind create cluster --name kubemoot
-./quickstart/quickstart.sh
+curl -fsSL https://kubemoot.org/get-kmctl | sh -
 ```
 
-The `git checkout` selects the latest release, and the script installs the chart of the
-release it is checked out at. The same script runs in CI against every release, on a
+The script installs `kmctl`, checks its checksum and signature, and runs `kmctl install`, which
+installs the newest release. The same path runs in CI against every release, on a
 2-CPU node. What each step creates, the CPU-trial-versus-accelerator profile, and how to
 go further: **[Quickstart](/docs/introduction/quickstart/)**. To install the operator on
 your own cluster with an accelerator-backed model server (vLLM is the preferred engine):
