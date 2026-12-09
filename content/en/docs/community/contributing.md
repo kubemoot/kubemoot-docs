@@ -35,12 +35,11 @@ layout and how to build and test each component.
 
    ```bash
    kind create cluster --name kubemoot
-   ./quickstart/quickstart.sh
+   curl -fsSL https://kubemoot.org/get-kmctl | sh -s -- --plain --yes --context kind-kubemoot --model-server cpu
    ```
 
-   The script installs the chart of the release your checkout belongs to. On a branch
-   that changed the quickstart files it stops and says so; to test your own images or
-   chart, set `KUBEMOOT_CHART` and `KUBEMOOT_IMAGE_TAG` as the
+   `kmctl install` installs the newest release. To test your own chart and manifests, add
+   `--chart operator/chart/kubemoot-operator --manifests quickstart`, as the
    [quickstart README](https://github.com/kubemoot/kubemoot/blob/main/quickstart/README.md)
    describes.
 
