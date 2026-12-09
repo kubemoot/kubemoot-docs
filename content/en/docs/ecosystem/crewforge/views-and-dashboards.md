@@ -240,6 +240,10 @@ For a Moot the list is **Ask**, **Create Crew Here...**, **Deploy a Crew Source 
 memory it is **Export Memory...**, **Refresh**, **Add Fact...**, **Import Memory...** and
 **Clear All Facts...**.
 
+The commands behind these actions are `crewforge.renameMoot`, `crewforge.addMemoryFact`,
+`crewforge.clearMemory` and `crewforge.refreshObject`. They appear in the menus and on the
+pages, and are hidden from the Command Palette because each acts on a selected row.
+
 ### Rename a Moot
 
 Kubernetes cannot rename an object, so **Rename...** copies the Moot. It is offered on a
@@ -249,13 +253,18 @@ checks the new name as you type against the
 [Kubernetes naming rules](https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#dns-label-names)
 and against the Moots that exist. Then CrewForge:
 
-1. creates a new Moot with the same spec (its door, access and every other setting);
+1. creates a new Moot with the same spec (its door, access and every other setting) and the
+   same labels and annotations, never merging into a Moot that appears under that name;
 2. waits until the new Moot reports Ready, with the steps shown;
-3. deletes the old Moot and waits until it is gone;
-4. selects the new Moot in the Moots view.
+3. carries the Moot memory over: it exports the memory of the old Moot, imports it into the
+   new one and checks that both hold the same number of facts;
+4. reads the old Moot once more, and stops if it gained crews or came under Flux;
+5. deletes the old Moot and waits until it is gone;
+6. selects the new Moot in the Moots view.
 
 If a step fails, CrewForge stops and says what happened. It deletes the old Moot only after
-the new one is Ready. A Moot that Flux applies from git is refused: rename its manifest in
+the new one is Ready and holds its memory, and it offers to delete a new Moot left behind. A
+Moot with no crew has no way to read its memory, so CrewForge asks before renaming it without. A Moot that Flux applies from git is refused: rename its manifest in
 git.
 
 ## Dashboards
