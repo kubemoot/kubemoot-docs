@@ -1,6 +1,6 @@
 # The quickstart: an empty kind cluster to a crew answering a question.
-# Run from a checkout of the kubemoot repository at the latest release; the cluster
-# is created here, so Docker, kind, kubectl, helm and python3 must be on PATH.
+# The one install path: the download script, then kmctl install. The cluster is created here,
+# so Docker, kind, kubectl and helm must be on PATH.
 # The waits are long in real time, so the recording plays back faster than it ran.
 # Render with `make recordings`.
 Output static/recordings/quickstart.gif
@@ -9,7 +9,7 @@ Source tapes/settings.tape
 Set PlaybackSpeed 6
 
 Hide
-Type "export PS1='READY> ' && cd ${KUBEMOOT_CHECKOUT:?set KUBEMOOT_CHECKOUT} && clear"
+Type "export PS1='READY> ' && clear"
 Enter
 Show
 
@@ -18,7 +18,7 @@ Enter
 Wait+Screen@5m /Have a nice day/
 Sleep 1s
 
-Type "./quickstart/quickstart.sh"
+Type "curl -fsSL https://kubemoot.org/get-kmctl | sh -s -- --plain --yes --context kind-kubemoot --model-server cpu"
 Enter
 Wait+Screen@45m /READY>\s*$/
 Sleep 8s
