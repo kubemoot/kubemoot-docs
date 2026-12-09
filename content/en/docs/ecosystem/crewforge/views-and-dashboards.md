@@ -256,16 +256,16 @@ and against the Moots that exist. Then CrewForge:
 1. creates a new Moot with the same spec (its door, access and every other setting) and the
    same labels and annotations, never merging into a Moot that appears under that name;
 2. waits until the new Moot reports Ready, with the steps shown;
-3. carries the Moot memory over: it exports the memory of the old Moot, imports it into the
-   new one and checks that both hold the same number of facts;
-4. reads the old Moot once more, and stops if it gained crews or came under Flux;
-5. deletes the old Moot and waits until it is gone;
-6. selects the new Moot in the Moots view.
+3. reads the old Moot once more, and stops if it gained crews or came under Flux;
+4. deletes the old Moot and waits until it is gone;
+5. selects the new Moot in the Moots view.
+
+Moot memory is not carried over; it is deleted with the old Moot, as Delete does. Rename stays
+off until you tick "I understand the old Moot's memory is deleted".
 
 If a step fails, CrewForge stops and says what happened. It deletes the old Moot only after
-the new one is Ready and holds its memory, and it offers to delete a new Moot left behind. A
-Moot with no crew has no way to read its memory, so CrewForge asks before renaming it without. A Moot that Flux applies from git is refused: rename its manifest in
-git.
+the new one is Ready, and it offers to delete a new Moot left behind. A Moot that Flux applies
+from git is refused: rename its manifest in git.
 
 ## Dashboards
 
