@@ -224,6 +224,40 @@ which writes no Models). In the
 Explorer, **New Kubemoot Crew Here** is on folders outside crew sources and **View in
 CrewForge** is on files and folders inside one.
 
+### One list of actions per object
+
+Every kind of object that has both a row in a view and a page offers one list of actions:
+a Moot, a crew, a crew source, an agent and the other objects of a crew, the memory of a
+Moot or of a crew, and a crew's fitness. The right-click menu of the row and the page's
+buttons plus **More** hold the same actions, under the same names, in the same order and
+groups, and **More** draws a separator where the menu does. The primary actions are the
+page's buttons. An action that does not apply is greyed on the page, with the reason as
+text beside it, and hidden from the right-click menu, which cannot show a reason.
+
+For a Moot the list is **Ask**, **Create Crew Here...**, **Deploy a Crew Source Here...**,
+**Edit...**, **Rename...**, **Memory**, **Export Memory...**, **Import Memory...**,
+**Copy Moot Name**, **Sign In** and **Sign Out**, **Refresh** and **Delete...**. For a
+memory it is **Export Memory...**, **Refresh**, **Add Fact...**, **Import Memory...** and
+**Clear All Facts...**.
+
+### Rename a Moot
+
+Kubernetes cannot rename an object, so **Rename...** copies the Moot. It is offered on a
+Moot with no crews; for a Moot with crews the page greys it with "Move or delete its crews
+first" and the right-click menu hides it. The form opens with the current name selected and
+checks the new name as you type against the
+[Kubernetes naming rules](https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#dns-label-names)
+and against the Moots that exist. Then CrewForge:
+
+1. creates a new Moot with the same spec (its door, access and every other setting);
+2. waits until the new Moot reports Ready, with the steps shown;
+3. deletes the old Moot and waits until it is gone;
+4. selects the new Moot in the Moots view.
+
+If a step fails, CrewForge stops and says what happened. It deletes the old Moot only after
+the new one is Ready. A Moot that Flux applies from git is refused: rename its manifest in
+git.
+
 ## Dashboards
 
 Dashboards open as editor tabs with the Kubemoot mark. They read again every few seconds
