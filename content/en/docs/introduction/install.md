@@ -67,10 +67,13 @@ Kubemoot"), come with the Kubemoot release: kmctl reads them from `models.yaml` 
 manifests, so a new kmctl is not needed when testing changes. A manifests directory without `models.yaml` is refused.
 Where to change the model afterwards is in [The model file](#the-model-file).
 
-Each entry shows the memory the model would use, estimated as the download size, plus the context's cache scaled to
-the window the install would give it (8k with no accelerator, 16k under 12 GiB, 32k from 12 GiB), plus a fixed
-overhead for the model server; the figures are in `models.yaml`. A model whose estimate is above the accelerator's
-total memory says "needs about X GB, your accelerator has Y GB", and the recommended one is the largest that fits.
+Each entry shows the memory the model would use, estimated as the download size, plus the context's cache scaled
+to the window, plus a fixed overhead for the model server; the figures are in `models.yaml`. The install picks the
+window per model: 32k if the estimate at 32k fits the accelerator's total memory, else 16k, and with no accelerator
+8k. A model that does not fit even at 16k says "needs about X GB at a 16k context, your accelerator has Y GB", and the
+recommended one is the largest that fits. The menu names the window ("uses about 12.5 GB with a 16k context"), and the
+copy of the model Ollama serves and the model file use that same window. A model you type, which has no figures, gets a
+window by the accelerator's memory (16k under 12 GiB, 32k from 12 GiB, 8k with none).
 When NVIDIA's tool reports the free memory, the accelerator line shows it ("with 8 GB (7.4 GB free)"), and a
 model that fits the total but not the free memory says to close other programs that use the GPU. After the first
 answer, `ollama ps` shows whether the model runs fully on the GPU ("100% GPU") or partly on the CPU, which is slower.
