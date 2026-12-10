@@ -67,6 +67,14 @@ Kubemoot"), come with the Kubemoot release: kmctl reads them from `models.yaml` 
 manifests, so a new kmctl is not needed when testing changes. A manifests directory without `models.yaml` is refused.
 Where to change the model afterwards is in [The model file](#the-model-file).
 
+Each entry shows the memory the model would use, estimated as the download size, plus the context's cache scaled to
+the window the install would give it (8k with no accelerator, 16k under 12 GiB, 32k from 12 GiB), plus a fixed
+overhead for the model server; the figures are in `models.yaml`. A model whose estimate is above the accelerator's
+total memory says "needs about X GB, your accelerator has Y GB", and the recommended one is the largest that fits.
+When NVIDIA's tool reports the free memory, the accelerator line shows it ("with 8 GB (7.4 GB free)"), and a
+model that fits the total but not the free memory says to close other programs that use the GPU. After the first
+answer, `ollama ps` shows whether the model runs fully on the GPU ("100% GPU") or partly on the CPU, which is slower.
+
 | Accelerator memory | Model (Ollama tag) | Hugging Face repository (vLLM) |
 |---|---|---|
 | 24 GiB or more | `qwen3:32b` | `Qwen/Qwen3-32B-AWQ` |
