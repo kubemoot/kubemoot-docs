@@ -19,9 +19,16 @@ kmctl install
    model on the CPU in the cluster (slow).
 3. **Which model.** With Ollama, the question "Which model should the crew use?".
 
-Before anything changes, it shows a summary in plain words: where it installs, the accelerator it found,
-the model server, the model and its download size, the memory needed against the memory free, and what is
-and is not installed.
+Before anything changes, it shows a summary in plain words: where it installs, the Kubemoot version that will run
+(and the kind node image for a new kind cluster), the accelerator it found, the model server, the model and its
+download size, the memory needed against the memory that limits the install, and what is and is not installed.
+The memory line says which memory limits it: the nodes' allocatable memory for an existing context, and for a new kind
+cluster the machine's free memory against what Docker may use.
+
+A question that a flag or `--yes` answers draws no menu. The install prints one line for it instead, naming the
+flag that sets it, for example `Model: qwen3:8b (suggested; set with --model)`. Ctrl-C at a question prints
+"Cancelled. Nothing was changed." and exits 130. `--version` and `--manifests` exclude each other (a release candidate
+takes both, with `--source`), and manifests of an older release are refused with the version found.
 
 ## The accelerator
 
@@ -40,7 +47,7 @@ A tool that is missing, fails or prints something unreadable means "none found".
 ## Which model
 
 The question lists the largest model that fits first, marked recommended, then the others that fit, then
-the ones that need more memory ("needs 24 GB, will not fit"), and last "Other: type a model name".
+the ones that need more memory ("needs 24 GB, your accelerator has 8 GB", the smallest first), and last "Other: type a model name".
 
 | Accelerator memory | Model (Ollama tag) | Hugging Face repository (vLLM) |
 |---|---|---|
@@ -49,9 +56,11 @@ the ones that need more memory ("needs 24 GB, will not fit"), and last "Other: t
 | 6 GiB or more | `qwen3:8b` | `Qwen/Qwen3-8B-AWQ` |
 | CPU only | `qwen2.5:1.5b` | |
 
-This is a suggestion, not a limit. Any name you type is accepted; one outside the list is flagged as not
-checked for fit. `--model NAME` answers the question up front, and `--yes` takes the recommended model without asking
-(`--plain` asks it as a plain line prompt). Models already on your Ollama appear too, except embedding
+This is a suggestion, not a limit. Any name you type is accepted if it is a valid Ollama name (no spaces); one outside
+the list is flagged as not tested with Kubemoot. Picking a model that will not fit asks "Download anyway?" (the default
+is No, and the list comes back). `--model NAME` answers the question up front and is allowed to name a model that will
+not fit, with the same warning; `--yes` takes the recommended model and draws no menu (`--plain` asks the question as a
+plain line prompt that shows the default, `Enter a number between 1 and 5 [1]:`). Models already on your Ollama appear too, except embedding
 models, with those that can call tools first.
 
 When Ollama lacks the model, the install downloads it first, shows the progress, and states the download
@@ -98,9 +107,9 @@ when it is not the default.
 
 ## When it finishes
 
-The install ends by asking the starter crew a question. It then prints how to ask again
-(`kmctl conversation ask hello "..." -n hello`), where the model file is, and how to remove everything
-(`kmctl uninstall`).
+The install ends by asking the starter crew a question. It then prints the kubectl context it used (your current
+context is unchanged, so pass `--context`), the next command to run (`kmctl --context CONTEXT conversation ask hello
+"..." -n hello`), where the model file is, and how to remove everything (`kmctl uninstall`).
 
 `kmctl uninstall` removes what the install recorded, including the model server and models the file made.
 The file itself stays, and the output lists it.
