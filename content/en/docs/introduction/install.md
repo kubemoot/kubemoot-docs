@@ -6,11 +6,47 @@ description: "One command brings up Kubemoot on one machine: it finds your accel
 
 `kmctl install` installs Kubemoot on one machine from the published charts: the operator, NATS
 (the moot's message bus, always installed) and a starter crew named `hello`. It needs `kubectl` and
-`helm`, and `docker` and `kind` for a new kind cluster (Linux, macOS, or Windows with WSL).
+`helm`, and `docker` and `kind` for a new kind cluster. It runs on Linux, macOS and Windows (PowerShell; WSL works too).
 
 ```sh
 kmctl install
 ```
+
+## Before you start
+
+`kmctl install` needs no administrator rights on any platform, and it lists anything missing in one message (a dry run
+shows the plan and a "Missing tools:" field, then "Install these, then run: ..."). The tools it needs are `kubectl` and
+`helm`, plus `docker` and `kind` for a new kind cluster. Kubemoot's images are built for amd64 only: an arm64 cluster is
+refused ("arm64: not supported yet" in the menu), a Mac with Apple silicon warns that Docker Desktop runs them under
+emulation (turn on Rosetta in Docker Desktop, Settings, General), and a cluster with both kinds of nodes warns that the
+agents need the amd64 nodes.
+
+**Windows.** Run kmctl from a normal PowerShell or Command Prompt (`cmd.exe`), not "Run as administrator". Every command below
+is the same in both; in `cmd.exe` run kmctl as `%USERPROFILE%\kmctl\kmctl.exe install` (or put its folder on PATH). A console
+that cannot draw menus (an old console host without virtual terminal support) gets the plain prompts, and kmctl says so;
+Windows Terminal and current PowerShell windows draw the menus. kmctl keeps its files under
+`%USERPROFILE%\.config\kubemoot` (the model file and the install records), reads your kubeconfig from `KUBECONFIG` or
+`%USERPROFILE%\.kube\config`, and reads the free memory with the Windows API. Ctrl-C at a question exits with code 130 there too.
+
+1. Install Docker Desktop. Its own Kubernetes may stay off when kind makes the cluster; kubectl comes with it.
+2. Install Ollama for Windows, then set `OLLAMA_HOST=0.0.0.0` as a user environment variable and restart Ollama, so the
+   cluster can reach it (see [How the cluster reaches Ollama](#how-the-cluster-reaches-ollama)).
+3. Install the two tools, then open a new PowerShell or `cmd.exe` window so PATH is updated:
+
+   ```powershell
+   winget install Helm.Helm
+   winget install Kubernetes.kind
+   ```
+
+4. Check each tool: `helm version`, `kind version`, `docker version`, `ollama --version`.
+
+**macOS.** Install Docker Desktop and Ollama, then `brew install helm kind kubectl`. Do not use `sudo`: the install
+writes to your own kubeconfig and `~/.config/kubemoot`, and an elevated run would write them for the wrong user.
+Check with the same four commands.
+
+**Linux.** Install Docker Engine and Ollama, then helm (`curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash`),
+kind (the release download line in [kind's quick start](https://kind.sigs.k8s.io/docs/user/quick-start/#installation)) and
+kubectl. Do not use `sudo` for `kmctl install` itself. Check with the same four commands.
 
 ## What it asks
 
@@ -20,7 +56,7 @@ kmctl install
    deletes the cluster. A context that already has Kubemoot is listed with its version when kmctl can read
    it ("already has Kubemoot 0.97.0; kmctl does not install over it"), read from the `kubemoot-operator`
    Helm release, else from the operator Deployment's image tag. Picking it gets the refusal. A context that
-   does not answer says why: Docker Desktop's context asks you to start Docker Desktop and turn on its
+   does not answer says why (a timeout reads "did not answer in 3 s"): Docker Desktop's context asks you to start Docker Desktop and turn on its
    Kubernetes (Settings, Kubernetes), a `kind-*` context asks you to start Docker (Docker Desktop, or the
    Docker engine in WSL). A new kind cluster also needs Docker running, and the install stops with that
    message before it changes anything.
@@ -29,12 +65,16 @@ kmctl install
    slow)". The menu says "Next you choose the model it runs."
 3. **Which model.** With Ollama, the question "Which model should the crew use?".
 
+In the menus, Esc goes back to the previous question with your last answer preselected, and what follows it is
+read again (a changed target is checked again, a changed server's models are read again). Esc on the first question
+does nothing, and Esc while a list is filtering clears the filter first. Ctrl-C quits. With `--plain`, type `b` at a
+prompt to go back. `--yes` asks nothing.
+
 With `--plain` the same wording prints as a line above each question. More model servers can be added to
 the model file later, and Kubemoot picks one per call.
 
 Before anything changes, it shows a summary in plain words: where it installs, the Kubemoot version that will run
-(and the kind node image for a new kind cluster), the accelerator it found, the model server, the model and its
-download size, the memory needed against the memory that limits the install, and what is and is not installed.
+(and the kind node image for a new kind cluster), the accelerator it found, the model server, the model (with the memory it uses and its download size), the memory needed ("needs 3.0 GiB; 20.1 GiB free", or "needs 3.0 GiB; Docker may use 2.0 GiB" when Docker's limit is the smaller), and what is and is not installed.
 The memory line says which memory limits it: the nodes' allocatable memory for an existing context, and for a new kind
 cluster the machine's free memory against what Docker may use.
 
@@ -45,8 +85,8 @@ takes both, with `--source`), and manifests of an older release are refused with
 
 ## The accelerator
 
-The install looks for an accelerator on the machine and says what it found, for example "Found an NVIDIA
-GeForce RTX 5070 Laptop GPU with 8 GB."
+The install looks for an accelerator on the machine and says what it found, for example "NVIDIA
+GeForce RTX 5070 Laptop GPU, 8 GB (7.0 GB free)", or "none: models run on the CPU".
 
 - **NVIDIA:** it reads `nvidia-smi`. On WSL it also tries `/usr/lib/wsl/lib/nvidia-smi`, where the tool is
   often not on the `PATH`; on Windows it tries `nvidia-smi.exe`. With several GPUs it lists them all and
@@ -59,8 +99,9 @@ A tool that is missing, fails or prints something unreadable means "none found".
 
 ## Which model
 
-The question lists the largest model that fits first, marked recommended, then the others that fit, then
-the ones that need more memory ("needs 24 GB, your accelerator has 8 GB", the smallest first), and last "Other: type a model name".
+The question opens with one line naming the accelerator ("Accelerator: NVIDIA GeForce RTX 5070 Laptop GPU, 8 GB (7.0 GB free)",
+or "No accelerator: models run on the CPU"), then the suggestion. It lists the largest model that fits first, marked recommended, then the others that fit, then
+the ones that need more memory ("needs about 24.8 GB at a 16k context", the smallest first), and last "Other: type a model name".
 
 The suggested models, and whether each was tested with Kubemoot ("tested with Kubemoot" or "not yet tested with
 Kubemoot"), come with the Kubemoot release: kmctl reads them from `models.yaml` in the release's verified installer
@@ -70,7 +111,7 @@ Where to change the model afterwards is in [The model file](#the-model-file).
 Each entry shows the memory the model would use, estimated as the download size, plus the context's cache scaled
 to the window, plus a fixed overhead for the model server; the figures are in `models.yaml`. The install picks the
 window per model: 32k if the estimate at 32k fits the accelerator's total memory, else 16k, and with no accelerator
-8k. A model that does not fit even at 16k says "needs about X GB at a 16k context, your accelerator has Y GB", and the
+8k. A model that does not fit even at 16k says "needs about X GB at a 16k context", and the
 recommended one is the largest that fits. The menu names the window ("uses about 12.5 GB with a 16k context"), and the
 copy of the model Ollama serves and the model file use that same window. A model you type, which has no figures, gets a
 window by the accelerator's memory (16k under 12 GiB, 32k from 12 GiB, 8k with none).
@@ -81,7 +122,7 @@ shows the split), and goes on, with a 16k context for a listed model. `--yes` on
 If detection reads your card's memory wrong, for example a modded card with more memory than it was sold with, declare
 the real memory with `--accelerator-memory GiB`.
 When NVIDIA's tool reports the free memory, the accelerator line shows it ("with 8 GB (7.4 GB free)"), and a
-model that fits the total but not the free memory says to close other programs that use the GPU. After the first
+model that fits the total but not the free memory is marked "more than is free now". After the first
 answer, `ollama ps` shows whether the model runs fully on the GPU ("100% GPU") or partly on the CPU, which is slower.
 
 | Accelerator memory | Model (Ollama tag) | Hugging Face repository (vLLM) |
@@ -112,7 +153,7 @@ Kubemoot reaches Ollama through its OpenAI-compatible API, which cannot set the 
 would serve its short default. After the download, the install asks Ollama to create a copy of the model
 named `<tag>-kubemoot` with the window set (`num_ctx`): 8192 tokens with no accelerator, 16384 tokens under
 12 GiB of accelerator memory, 32768 from 12 GiB. The crew uses the copy, and its Model declares the same
-`contextLength`. A copy that already has the same window is reused; if the copy cannot be created, the
+`contextLength`. A copy that already has the same window is reused, and one with another window is replaced (the plan says so); if the copy cannot be created, the
 install stops before it changes the cluster. To change the window, create the copy again with another
 `num_ctx` (the model file shows the command) and edit `contextLength` to match. `kmctl uninstall` deletes
 the copy only when the install created it, and never the base model.
@@ -131,6 +172,26 @@ kubectl --context CONTEXT apply -f ~/.config/kubemoot/model.yaml
 ```
 
 A file from an earlier install is shown (the summary names its model) before it is replaced.
+
+## How the cluster reaches Ollama
+
+The cluster must reach the model server on this machine, and the install picks the address by the target, before it
+writes `model.yaml`. The plan (and `--dry-run`) prints the address and why.
+
+| Target | Address the cluster uses |
+|---|---|
+| New kind cluster | the gateway of kind's Docker network on Linux, `host.docker.internal` with Docker Desktop |
+| Docker Desktop Kubernetes | `host.docker.internal` |
+| minikube (context name or the node label `minikube.k8s.io/name`) | `host.minikube.internal` |
+| k3d | `host.k3d.internal` |
+| k3s or another cluster whose node is this machine | the node's InternalIP, when it is one of this machine's addresses |
+| Any other cluster | the server's own address when it is not a loopback address; a loopback address is refused |
+
+Ollama listens only on 127.0.0.1 unless `OLLAMA_HOST=0.0.0.0` is set, and then the cluster cannot reach it. The install
+waits for the model server to turn Ready; when it does not, the hint names the address it tried. On Linux add
+`Environment="OLLAMA_HOST=0.0.0.0"` in a systemd override (`sudo systemctl edit ollama`) and restart Ollama; on Windows set
+`OLLAMA_HOST=0.0.0.0` as a user environment variable and restart Ollama; on macOS run `launchctl setenv OLLAMA_HOST 0.0.0.0`
+and restart it.
 
 ## Try a release candidate
 
