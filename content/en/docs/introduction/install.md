@@ -208,6 +208,41 @@ testing)"). A candidate that is not published, or is still a draft, is refused w
 maintainer to publish it, or use `--source` with `--manifests` for a registry you can reach. Without `--version`,
 the install takes the newest final release, never a candidate, and `--source` still wins over GHCR.
 
+## Test an unpublished candidate from your own registry
+
+A candidate's chart and images can sit in a registry of your own (a Harbor, a cloud registry), pulled with a
+pull-only account. Point kmctl at the registry project, the Docker config file that holds the account, and the
+installer manifests of the candidate (a Kubemoot checkout's `quickstart` directory at its commit):
+
+```sh
+kmctl install --version 0.98.0-rc.67 --source oci+http://registry.example.com/kubemoot \
+  --insecure-registry --registry-auth ~/.config/kubemoot/pull.json --manifests ./quickstart
+```
+
+`--registry-auth FILE` is a Docker `config.json` with an `auths` entry for the host of `--source`, and it is valid
+only with `--source`. kmctl reads it, never prints it, and refuses the install, with nothing changed, when the
+file is missing, unreadable, malformed or has no credentials for that host (a credential helper is not read).
+It then:
+
+- gives the file to Helm (`--registry-config`) for the chart pull, and writes the credentials nowhere else on disk;
+- stores them as the pull secret `kubemoot-registry-auth` in the `kubemoot` namespace and names it in the chart's
+  `imagePullSecrets`; the operator copies it into each crew namespace it makes.
+
+`--insecure-registry` is for a registry on plain HTTP (`oci+http://`) or with a certificate your machine does not
+trust. The nodes pull the images, so they need to know that too:
+
+- **A new kind cluster:** kmctl makes it with containerd's `certs.d` enabled and writes a `hosts.toml` for the
+  registry into each node (pull and resolve, TLS not verified).
+- **Docker Desktop Kubernetes:** kmctl cannot change the node. Add the registry host to Settings, Docker Engine:
+
+  ```json
+  "insecure-registries": ["registry.example.com"]
+  ```
+
+- **Any other existing cluster:** its nodes must allow the registry themselves. kmctl warns and goes on.
+
+Run with `--dry-run` first: the plan lists each of these steps and never shows the credentials.
+
 ## Add observability
 
 Observability (Grafana, Prometheus, Tempo) is not installed, and Kubemoot runs without it. The operator
