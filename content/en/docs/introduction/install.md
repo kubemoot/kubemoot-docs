@@ -24,8 +24,8 @@ kmctl install
    Kubernetes (Settings, Kubernetes), a `kind-*` context asks you to start Docker (Docker Desktop, or the
    Docker engine in WSL). A new kind cluster also needs Docker running, and the install stops with that
    message before it changes anything.
-2. **Which model server.** Where the crew's models run, named by the server and where it runs: "Ollama on
-   this machine (http://localhost:11434)", or "A small model on the CPU in the cluster (answers will be
+2. **Which model server.** Where the crew's models run, named by the server and where it runs: "Ollama 0.9.1
+   on this machine (http://localhost:11434)" (the version is read from the server and left out when it does not say), or "A small model on the CPU in the cluster (answers will be
    slow)". The menu says "Next you choose the model it runs."
 3. **Which model.** With Ollama, the question "Which model should the crew use?".
 
@@ -61,6 +61,11 @@ A tool that is missing, fails or prints something unreadable means "none found".
 
 The question lists the largest model that fits first, marked recommended, then the others that fit, then
 the ones that need more memory ("needs 24 GB, your accelerator has 8 GB", the smallest first), and last "Other: type a model name".
+
+The suggested models, and whether each was tested with Kubemoot ("tested with Kubemoot" or "not yet tested with
+Kubemoot"), come with the Kubemoot release: kmctl reads them from `models.yaml` in the release's verified installer
+manifests, so a new kmctl is not needed when testing changes. A manifests directory without `models.yaml` is refused.
+Where to change the model afterwards is in [The model file](#the-model-file).
 
 | Accelerator memory | Model (Ollama tag) | Hugging Face repository (vLLM) |
 |---|---|---|
