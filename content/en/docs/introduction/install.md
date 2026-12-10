@@ -50,8 +50,9 @@ the ones that need more memory ("needs 24 GB, will not fit"), and last "Other: t
 | CPU only | `qwen2.5:1.5b` | |
 
 This is a suggestion, not a limit. Any name you type is accepted; one outside the list is flagged as not
-checked for fit. `--model NAME` answers the question up front, and with `--yes` or `--plain` the
-recommended model is taken.
+checked for fit. `--model NAME` answers the question up front, and `--yes` takes the recommended model without asking
+(`--plain` asks it as a plain line prompt). Models already on your Ollama appear too, except embedding
+models, with those that can call tools first.
 
 When Ollama lacks the model, the install downloads it first, shows the progress, and states the download
 size before it starts. If the download fails, the install stops before it changes the cluster and says
