@@ -110,6 +110,21 @@ kubectl --context CONTEXT apply -f ~/.config/kubemoot/model.yaml
 
 A file from an earlier install is shown (the summary names its model) before it is replaced.
 
+## Try a release candidate
+
+A maintainer can publish chosen release candidates. To install one, name its version:
+
+```sh
+kmctl install --version 0.98.0-rc.66
+```
+
+kmctl looks up the candidate's prerelease on GitHub, downloads its installer manifests and checks them against
+the same checksum and keyless signature as a final release, and takes the chart and images from GHCR at that
+version. It names the candidate on its first line ("Installing Kubemoot 0.98.0-rc.66 (a release candidate, for
+testing)"). A candidate that is not published, or is still a draft, is refused with nothing changed: ask a
+maintainer to publish it, or use `--source` with `--manifests` for a registry you can reach. Without `--version`,
+the install takes the newest final release, never a candidate, and `--source` still wins over GHCR.
+
 ## Add observability
 
 Observability (Grafana, Prometheus, Tempo) is not installed, and Kubemoot runs without it. The operator
