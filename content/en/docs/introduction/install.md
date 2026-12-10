@@ -1,0 +1,97 @@
+---
+title: "Install with kmctl"
+weight: 20
+description: "One command brings up Kubemoot on one machine: it finds your accelerator, suggests a model that fits, and ends with a crew that answers a question."
+---
+
+`kmctl install` installs Kubemoot on one machine from the published charts: the operator, NATS
+(the moot's message bus, always installed) and a starter crew named `hello`. It needs `kubectl` and
+`helm`, and `docker` and `kind` for a new kind cluster (Linux, macOS, or Windows with WSL).
+
+```sh
+kmctl install
+```
+
+## What it asks
+
+1. **Where to install.** A new kind cluster (the default), or one of your kubectl contexts.
+2. **Which model server.** An Ollama or OpenAI-compatible server it finds on this machine, or a small
+   model on the CPU in the cluster (slow).
+3. **Which model.** With Ollama, the question "Which model should the crew use?".
+
+Before anything changes, it shows a summary in plain words: where it installs, the accelerator it found,
+the model server, the model and its download size, the memory needed against the memory free, and what is
+and is not installed.
+
+## The accelerator
+
+The install looks for an accelerator on the machine and says what it found, for example "Found an NVIDIA
+GeForce RTX 5070 Laptop GPU with 8 GB."
+
+- **NVIDIA:** it reads `nvidia-smi`. On WSL it also tries `/usr/lib/wsl/lib/nvidia-smi`, where the tool is
+  often not on the `PATH`; on Windows it tries `nvidia-smi.exe`. With several GPUs it lists them all and
+  uses the one with the most memory.
+- **Apple Silicon:** the memory is unified, so about 70% of the RAM counts as usable, and the install says so.
+- **None found:** models run on the CPU.
+
+A tool that is missing, fails or prints something unreadable means "none found". The install goes on.
+`--accelerator-memory GiB` sets the memory by hand; `0` means CPU only.
+
+## Which model
+
+The question lists the largest model that fits first, marked recommended, then the others that fit, then
+the ones that need more memory ("needs 24 GB, will not fit"), and last "Other: type a model name".
+
+| Accelerator memory | Model (Ollama tag) | Hugging Face repository (vLLM) |
+|---|---|---|
+| 24 GiB or more | `qwen3:32b` | `Qwen/Qwen3-32B-AWQ` |
+| 12 GiB or more | `qwen3:14b` | `Qwen/Qwen3-14B-AWQ` |
+| 6 GiB or more | `qwen3:8b` | `Qwen/Qwen3-8B-AWQ` |
+| CPU only | `qwen2.5:1.5b` | |
+
+This is a suggestion, not a limit. Any name you type is accepted; one outside the list is flagged as not
+checked for fit. `--model NAME` answers the question up front, and with `--yes` or `--plain` the
+recommended model is taken.
+
+When Ollama lacks the model, the install downloads it first, shows the progress, and states the download
+size before it starts. If the download fails, the install stops before it changes the cluster and says
+how to retry (`ollama pull NAME`, then `kmctl install` again). `--download-timeout` sets how long it may take.
+
+With an NVIDIA GPU and no model server on the machine, the install says so and offers two choices: stop,
+so you can install Ollama from <https://ollama.com/download> and run `kmctl install` again, or run the
+small CPU model in the cluster (slow).
+
+## The model file
+
+The model server and the model are written to `model.yaml` in kmctl's config directory
+(`~/.config/kubemoot/model.yaml`, or under `$XDG_CONFIG_HOME`) and applied from it. The file starts with a
+comment that says what to edit and how to apply it. To change the model later:
+
+```sh
+ollama pull NEW_TAG                      # on the machine that runs Ollama, when the tag changes
+# edit spec.model of the Model in the file, then:
+kubectl --context CONTEXT apply -f ~/.config/kubemoot/model.yaml
+```
+
+A file from an earlier install is shown (the summary names its model) before it is replaced.
+
+## Add observability
+
+Observability (Grafana, Prometheus, Tempo) is not installed, and Kubemoot runs without it. The operator
+chart already renders PodMonitors (`metrics.podMonitor`) when the cluster serves the PodMonitor API, and
+Kubemoot's dashboards as ConfigMaps (`grafana.dashboards`) for Grafana's dashboard sidecar. Adding
+Prometheus and Grafana to the cluster (for example kube-prometheus-stack) is therefore enough to see
+metrics and dashboards; set `metrics.podMonitor.labels` to the label your Prometheus selects monitors by
+when it is not the default.
+
+## When it finishes
+
+The install ends by asking the starter crew a question. It then prints how to ask again
+(`kmctl conversation ask hello "..." -n hello`), where the model file is, and how to remove everything
+(`kmctl uninstall`).
+
+`kmctl uninstall` removes what the install recorded, including the model server and models the file made.
+The file itself stays, and the output lists it.
+
+`kmctl install --dry-run` shows the whole plan, including what it would download and write, and changes
+nothing.
