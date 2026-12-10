@@ -74,6 +74,12 @@ window per model: 32k if the estimate at 32k fits the accelerator's total memory
 recommended one is the largest that fits. The menu names the window ("uses about 12.5 GB with a 16k context"), and the
 copy of the model Ollama serves and the model file use that same window. A model you type, which has no figures, gets a
 window by the accelerator's memory (16k under 12 GiB, 32k from 12 GiB, 8k with none).
+
+You can always choose a model that does not fit, from the menu or by typing a name (`--model` too). The install asks
+nothing more: it prints one warning that Ollama will run part of the model on the CPU, which is slower (`ollama ps`
+shows the split), and goes on, with a 16k context for a listed model. `--yes` only ever takes the recommended model.
+If detection reads your card's memory wrong, for example a modded card with more memory than it was sold with, declare
+the real memory with `--accelerator-memory GiB`.
 When NVIDIA's tool reports the free memory, the accelerator line shows it ("with 8 GB (7.4 GB free)"), and a
 model that fits the total but not the free memory says to close other programs that use the GPU. After the first
 answer, `ollama ps` shows whether the model runs fully on the GPU ("100% GPU") or partly on the CPU, which is slower.
