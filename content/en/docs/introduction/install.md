@@ -14,10 +14,23 @@ kmctl install
 
 ## What it asks
 
-1. **Where to install.** A new kind cluster (the default), or one of your kubectl contexts.
-2. **Which model server.** An Ollama or OpenAI-compatible server it finds on this machine, or a small
-   model on the CPU in the cluster (slow).
+1. **Where to install.** A new kind cluster named kubemoot (the default), or one of your kubectl contexts
+   (the menu marks yours "your current kubectl context"). Every install can be removed with
+   `kmctl uninstall --context NAME`: it removes what the install added, and for a new kind cluster it
+   deletes the cluster. A context that already has Kubemoot is listed with its version when kmctl can read
+   it ("already has Kubemoot 0.97.0; kmctl does not install over it"), read from the `kubemoot-operator`
+   Helm release, else from the operator Deployment's image tag. Picking it gets the refusal. A context that
+   does not answer says why: Docker Desktop's context asks you to start Docker Desktop and turn on its
+   Kubernetes (Settings, Kubernetes), a `kind-*` context asks you to start Docker (Docker Desktop, or the
+   Docker engine in WSL). A new kind cluster also needs Docker running, and the install stops with that
+   message before it changes anything.
+2. **Which model server.** Where the crew's models run, named by the server and where it runs: "Ollama on
+   this machine (http://localhost:11434)", or "A small model on the CPU in the cluster (answers will be
+   slow)". The menu says "Next you choose the model it runs."
 3. **Which model.** With Ollama, the question "Which model should the crew use?".
+
+With `--plain` the same wording prints as a line above each question. More model servers can be added to
+the model file later, and Kubemoot picks one per call.
 
 Before anything changes, it shows a summary in plain words: where it installs, the Kubemoot version that will run
 (and the kind node image for a new kind cluster), the accelerator it found, the model server, the model and its
@@ -86,7 +99,8 @@ the copy only when the install created it, and never the base model.
 
 The model server and the model are written to `model.yaml` in kmctl's config directory
 (`~/.config/kubemoot/model.yaml`, or under `$XDG_CONFIG_HOME`) and applied from it. The file starts with a
-comment that says what to edit and how to apply it. To change the model later:
+comment that says what to edit and how to apply it. More model servers can be added there, and Kubemoot picks
+one per call. To change the model later:
 
 ```sh
 ollama pull NEW_TAG                      # on the machine that runs Ollama, when the tag changes
@@ -109,7 +123,8 @@ when it is not the default.
 
 The install ends by asking the starter crew a question. It then prints the kubectl context it used (your current
 context is unchanged, so pass `--context`), the next command to run (`kmctl --context CONTEXT conversation ask hello
-"..." -n hello`), where the model file is, and how to remove everything (`kmctl uninstall`).
+"..." -n hello`), where the model file is (and that more model servers can be added there), and how to remove everything
+(`kmctl uninstall`).
 
 `kmctl uninstall` removes what the install recorded, including the model server and models the file made.
 The file itself stays, and the output lists it.
