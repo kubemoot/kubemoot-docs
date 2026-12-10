@@ -62,6 +62,17 @@ With an NVIDIA GPU and no model server on the machine, the install says so and o
 so you can install Ollama from <https://ollama.com/download> and run `kmctl install` again, or run the
 small CPU model in the cluster (slow).
 
+## Why the model is a copy
+
+Kubemoot reaches Ollama through its OpenAI-compatible API, which cannot set the context window, so Ollama
+would serve its short default. After the download, the install asks Ollama to create a copy of the model
+named `<tag>-kubemoot` with the window set (`num_ctx`): 8192 tokens with no accelerator, 16384 tokens under
+12 GiB of accelerator memory, 32768 from 12 GiB. The crew uses the copy, and its Model declares the same
+`contextLength`. A copy that already has the same window is reused; if the copy cannot be created, the
+install stops before it changes the cluster. To change the window, create the copy again with another
+`num_ctx` (the model file shows the command) and edit `contextLength` to match. `kmctl uninstall` deletes
+the copy only when the install created it, and never the base model.
+
 ## The model file
 
 The model server and the model are written to `model.yaml` in kmctl's config directory
