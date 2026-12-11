@@ -94,7 +94,7 @@ memory first and stops, saying how much is free and what to do, when it is below
 | Step | What | Why |
 |---|---|---|
 | 1 | NATS with JetStream | Every discussion is carried over NATS; the operator bootstraps its streams. |
-| 2 | Ollama on CPU (only when no model server is chosen on your machine), and the CloudNativePG operator | Ollama is the CPU trial's model server: familiar, and it runs anywhere. CloudNativePG runs the vector store (PostgreSQL with pgvector) the operator chart creates in step 3; a crew that uses RAG needs one. |
+| 2 | Ollama on CPU (only when no model server is chosen on your machine), and the CloudNativePG operator | Ollama is the CPU trial's model server: familiar, and it runs anywhere. Its models live on a 10 Gi PersistentVolumeClaim, so a restart of the pod, the operator or the node does not download them again; uninstalling deletes the volume. `kmctl install --rerun` over a trial installed before this volume existed replaces the Ollama Deployment and downloads the models once more, onto the new volume. CloudNativePG runs the vector store (PostgreSQL with pgvector) the operator chart creates in step 3; a crew that uses RAG needs one. |
 | 3 | The operator Helm chart, minimal profile, which always runs the placement service, with the dashboard on, a `ModelServer` for the model server, and the chosen model in the cluster's model catalog | The dashboard has no login, so it gets no route; `kmctl install` prints the `kubectl port-forward` command that opens it. Admission webhooks, Grafana dashboards, the internal MCP servers, the NATS MCP server, and the verify runner are off. The `ModelServer` is the endpoint the scheduler binds agents to at inference time. |
 | 4 | The operator marks the `ModelServer` ready and downloads the model onto it | The model is a catalog entry, not part of the crew: `kmctl install` waits for the download to finish. |
 | 5 | The `hello` crew: a coordinator plus one Tooler, with no Models of its own | The smallest crew that actually deliberates; its prompts are ADL rules you can `kubectl apply` and change. |
@@ -489,8 +489,8 @@ to ask a door that requires a caller, see
 
 - **The answer says no agent contributed.** The small model in the CPU trial sometimes stands aside. Ask again with
   `kmctl conversation ask`.
-- **The NATS pod stays `Pending`.** NATS keeps its stream on a PersistentVolumeClaim, so the cluster needs a default
-  StorageClass. `kind` provides one.
+- **The NATS or Ollama pod stays `Pending`.** NATS keeps its stream, and Ollama its models, on a PersistentVolumeClaim, so
+  the cluster needs a default StorageClass. `kind` provides one.
 - **Ollama restarts or is killed.** The node needs 10 GB free; on a smaller node the kernel kills Ollama while it loads
   the model.
 - **A pod shows `ImagePullBackOff`.** Check that the node can reach `ghcr.io`, and that it runs on amd64.
@@ -565,5 +565,14 @@ cluster the install made and keeps it, `--include-others` also removes Moots the
 `--timeout` bounds each deletion. The model file and Ollama's base models stay, and the closing "Next steps" give the
 commands to delete them yourself. When the install made a configured model variant, uninstall removes it, and where
 Ollama cannot, the steps print `ollama rm`.
+
+The cluster's own Ollama is removed with its models volume. The uninstall waits while the operator removes what it keeps
+outside the cluster objects: the operator keeps a Secret named `kubemoot-vectorstore` in each namespace that uses the
+vector store, and a finalizer on it holds the Secret until the operator has dropped the namespace's schema and role. The
+last RAGSource or EmbeddingModel of a namespace therefore stays until that drop is done. If the vector store is down, the
+deletion waits until the store answers again. To get out of it by hand, with the store gone for good, remove the finalizer
+of the Secret:
+`kubectl patch secret kubemoot-vectorstore -n NAMESPACE --type=merge -p '{"metadata":{"finalizers":null}}'`. The schema
+of that namespace then stays in the store.
 
 Next: [After You Install](../next-steps/)
