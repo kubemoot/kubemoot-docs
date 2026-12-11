@@ -4,6 +4,23 @@ weight: 20
 description: "One command brings up Kubemoot on one machine: it finds your accelerator, suggests a model that fits, and ends with a crew that is ready to answer."
 ---
 
+## The short version
+
+Install these first, then run one command.
+
+- **Windows (PowerShell):** Docker Desktop, Ollama (set `OLLAMA_HOST=0.0.0.0` as a user environment variable, then restart it), and `winget install Helm.Helm Kubernetes.kind`. Open a new window afterwards.
+- **WSL or Linux:** Docker Engine, Ollama, `helm`, `kind` and `kubectl`. Do not use `sudo` for kmctl.
+- **macOS:** Docker Desktop, Ollama, then `brew install helm kind kubectl`. Do not use `sudo`.
+
+```sh
+kmctl install
+```
+
+Without Ollama, or with no accelerator, the install can run a small CPU model in the cluster. The first CPU install
+downloads about 5 GB, so it takes longer on a slow connection, and kmctl shows the download as it goes. When it ends,
+[When it finishes](#when-it-finishes) shows what you get and the command to ask the crew a question. The sections
+below hold the detail.
+
 `kmctl install` installs Kubemoot on one machine from the published charts: the operator, NATS
 (the moot's message bus, always installed) and a starter crew named `hello`. It needs `kubectl` and
 `helm`, and `docker` and `kind` for a new kind cluster. It runs on Linux, macOS and Windows (PowerShell; WSL works too).
