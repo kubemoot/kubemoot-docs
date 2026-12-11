@@ -136,8 +136,8 @@ limit is the smaller), where the model file goes, and what is and is not install
 
 Rows appear only when they apply:
 
-- **Downloads** lists what comes over the network and how long it takes on a 50 MB/s connection: "about 5 GB (the
-  model server 3.8 GB, the model 1 GB, embeddings 274 MB); expect about 2 minutes on a 50 MB/s connection".
+- **Downloads** lists what comes over the network, with the total: "about 5.1 GB (the
+  model server 3.8 GB, the model about 1 GB, embeddings 274 MB); expect a few minutes on a fast connection".
 - **Registry** names the registry of `--source` and the file that holds its credentials. The credentials are never shown.
 - **Not verified** lists each opt-in that turns a check off (`--source`, `--manifests`, `--allow-unsigned`,
   `--insecure-registry`), in one line each.
@@ -399,7 +399,7 @@ sums before anything starts:
 | The chat model (`qwen2.5:1.5b`) | about 1 GB |
 | The embedding model (`nomic-embed-text`) | 274 MB |
 
-That is about 5 GB, roughly two minutes on a 50 MB/s connection and longer on a slower one. The install starts the
+That is about 5.1 GB: a few minutes on a fast connection, and longer on a slower one. The install starts the
 model server's download early, while it sets up the message bus and the document store, so the step "Downloading the
 model server" often has little left to wait for. Its live line names what is downloading ("downloading the model
 server image (about 3.8 GB, this takes a few minutes)", then the embedding model, then the chat model). A host
