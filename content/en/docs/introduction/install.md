@@ -1,6 +1,8 @@
 ---
 title: "Install with kmctl"
 weight: 20
+aliases:
+  - /docs/introduction/quickstart/
 description: "One command brings up Kubemoot on one machine: it finds your accelerator, suggests a model that fits, and ends with a crew that is ready to answer."
 ---
 
@@ -16,8 +18,23 @@ Install these first, then run one command.
 kmctl install
 ```
 
+kmctl itself comes from the download script. It picks your operating system and processor, downloads the `kmctl`
+release, checks its checksum (and its Sigstore signature when `cosign` is installed), puts it under `~/.kmctl/bin`, and
+starts `kmctl install`. Nothing is installed outside `~/.kmctl`, no `sudo` is used, and no shell profile is edited. Add
+`~/.kmctl/bin` to your `PATH` to run `kmctl` again later.
+
+```sh
+curl -fsSL https://kubemoot.org/get-kmctl | sh -
+```
+
+Every answer has a flag, and a fully flagged run asks nothing:
+
+```sh
+curl -fsSL https://kubemoot.org/get-kmctl | sh -s -- --plain --yes --new-kind --model-server cpu
+```
+
 Without Ollama, or with no accelerator, the install can run a small CPU model in the cluster. The first CPU install
-downloads about 5 GB, so it takes longer on a slow connection, and kmctl shows the download as it goes. When it ends,
+downloads about 6 GB, so it takes longer on a slow connection, and kmctl shows the download as it goes. When it ends,
 [When it finishes](#when-it-finishes) shows what you get and the command to ask the crew a question. The sections
 below hold the detail.
 
@@ -64,6 +81,28 @@ Check with the same four commands.
 **Linux.** Install Docker Engine and Ollama, then helm (`curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash`),
 kind (the release download line in [kind's quick start](https://kind.sigs.k8s.io/docs/user/quick-start/#installation)) and
 kubectl. Do not use `sudo` for `kmctl install` itself. Check with the same four commands.
+
+The cluster needs **Kubernetes 1.35 or later**, with containerd 2.1 or CRI-O 1.31 or later, because the vector store
+mounts its pgvector extension as an image volume (the current `kind` node image qualifies), a default StorageClass, and
+permission to create CRDs and namespaces. The install stops before it changes anything, naming what is missing, when the
+context is unreachable, when Kubemoot is already installed there, or when the cluster lacks one of these. A node needs 2
+CPUs and 10 GB free for the CPU trial (3 GB when Ollama or vLLM already runs on your machine); the install reads the free
+memory first and stops, saying how much is free and what to do, when it is below that.
+
+## What it installs
+
+| Step | What | Why |
+|---|---|---|
+| 1 | NATS with JetStream | Every discussion is carried over NATS; the operator bootstraps its streams. |
+| 2 | Ollama on CPU (only when no model server is chosen on your machine), and the CloudNativePG operator | Ollama is the CPU trial's model server: familiar, and it runs anywhere. CloudNativePG runs the vector store (PostgreSQL with pgvector) the operator chart creates in step 3; a crew that uses RAG needs one. |
+| 3 | The operator Helm chart, minimal profile, which always runs the placement service, with the dashboard on, a `ModelServer` for the model server, and the chosen model in the cluster's model catalog | The dashboard has no login, so it gets no route; `kmctl install` prints the `kubectl port-forward` command that opens it. Admission webhooks, Grafana dashboards, the internal MCP servers, the NATS MCP server, and the verify runner are off. The `ModelServer` is the endpoint the scheduler binds agents to at inference time. |
+| 4 | The operator marks the `ModelServer` ready and downloads the model onto it | The model is a catalog entry, not part of the crew: `kmctl install` waits for the download to finish. |
+| 5 | The `hello` crew: a coordinator plus one Tooler, with no Models of its own | The smallest crew that actually deliberates; its prompts are ADL rules you can `kubectl apply` and change. |
+| 6 | Optional with `--ask`: one question through the crew's discussion gateway | The answer comes back as the discussion's synthesis. CI asks one on every release and also reads the server each model call was placed on and why; it fails when a call has no server or its pick reason says "static". |
+
+Every wait polls a Kubernetes status field rather than sleeping a fixed time, so each step finishes as soon as the
+cluster is ready. The installer's manifests are the `quickstart/` directory of the Kubemoot repository; a release
+attaches them as `installer-manifests.tar.gz` with signed checksums, and `--manifests DIR` uses a checkout's copy.
 
 ## What it asks
 
@@ -407,20 +446,58 @@ during the install, so the model loads into accelerator memory on your first que
 ## The CPU model
 
 With no accelerator, or when you pick "A small model on the CPU in the cluster", the install runs Ollama in the
-cluster with `qwen2.5:1.5b`. Answers are slow, and the plan says so. Plan for the downloads, which the Downloads row
+cluster with `granite4.1:3b`. Answers are slow, and the plan says so. Plan for the downloads, which the Downloads row
 sums before anything starts:
 
 | Download | Size |
 |---|---|
-| The model server image (`ollama/ollama`) | about 3.8 GB |
-| The chat model (`qwen2.5:1.5b`) | about 1 GB |
+| The model server image (`ollama/ollama`) | about 3.5 GB |
+| The chat model (`granite4.1:3b`) | about 2.1 GB |
 | The embedding model (`nomic-embed-text`) | 274 MB |
 
-That is about 5.1 GB: a few minutes on a fast connection, and longer on a slower one. The install starts the
+That is about 5.9 GB: a few minutes on a fast connection, and longer on a slower one. The install starts the
 model server's download early, while it sets up the message bus and the document store, so the step "Downloading the
 model server" often has little left to wait for. Its live line names what is downloading ("downloading the model
-server image (about 3.8 GB, this takes a few minutes)", then the embedding model, then the chat model). A host
+server image (about 3.5 GB, this takes a few minutes)", then the embedding model, then the chat model). A host
 Ollama that already holds the models downloads nothing.
+
+### The CPU trial profile
+
+What differs from an accelerator deployment, so you can judge Kubemoot's speed and a crew's size by the right yardstick:
+
+| | CPU trial | Accelerator deployment |
+|---|---|---|
+| Model server | Ollama | vLLM is the default; Ollama is supported |
+| Model size | 1-3B parameters (`granite4.1:3b` here) | 8B-32B+ per role, sized to accelerator memory |
+| Agents per crew | Two (a coordinator plus one Tooler) | As many as the crew's domain needs |
+| Answer latency | Slower, dominated by CPU inference | Faster, bounded by accelerator inference |
+| Concurrent discussions | One at a time | Several, bounded by accelerator capacity |
+
+You installed an operator, applied a crew and asked it a question, all declaratively. The placement service chose the
+server and model for every call, the coordinator selected the one Tooler that fits the question, the Tooler answered from
+its own knowledge, and the answer was **settled by the crew** rather than asserted by one model (see
+[consensus signal](../../concepts/signals-and-protocol/)). It is the same protocol an accelerator deployment runs; only the
+model size, the crew size and the clock differ. For the accelerator-backed deployment on your own cluster, see
+[Installation](../installation/). The Moot `hello` (`quickstart/crew/moot.yaml`) is cluster scoped and makes the namespace
+`hello`; deleting the Moot deletes the namespace, the crew and their data. It sets `spec.door.access.allowAnonymous: true`,
+because this is a local, single-user try-out and a kind cluster's kubeconfig has no bearer token for `kmctl` to present;
+to ask a door that requires a caller, see
+[signing in with a certificate](../../reference/kmctl/#signing-in-with-a-certificate), and
+[Who is asking](../../concepts/who-is-asking/#identity-is-required-by-default) to require one.
+
+## Troubleshooting
+
+- **The answer says no agent contributed.** The small model in the CPU trial sometimes stands aside. Ask again with
+  `kmctl conversation ask`.
+- **The NATS pod stays `Pending`.** NATS keeps its stream on a PersistentVolumeClaim, so the cluster needs a default
+  StorageClass. `kind` provides one.
+- **Ollama restarts or is killed.** The node needs 10 GB free; on a smaller node the kernel kills Ollama while it loads
+  the model.
+- **A pod shows `ImagePullBackOff`.** Check that the node can reach `ghcr.io`, and that it runs on amd64.
+- **A pod shows `exec format error` in its log.** The release images are `amd64` only, so on an `arm64` node the image
+  pulls but the container does not start. The [Roadmap](../roadmap/#images-for-arm64) tracks `arm64` images.
+- **"Kubemoot is already installed".** `kmctl install` does not install over an existing install. Remove it with
+  `kmctl uninstall`, or pass `--rerun` to go on into the install kmctl recorded and upgrade it in place.
 
 ## Docker Desktop
 

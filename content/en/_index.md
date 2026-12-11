@@ -15,7 +15,7 @@ description: "Kubemoot runs a crew of AI agents on Kubernetes that deliberate to
   <a class="btn btn-lg btn-drop me-3 mb-4" href="/docs/introduction/installation/">
     Install <i class="fas fa-arrow-alt-circle-right ms-2"></i>
   </a>
-  <a class="btn btn-lg btn-outline-hero me-3 mb-4" href="/docs/introduction/quickstart/">
+  <a class="btn btn-lg btn-outline-hero me-3 mb-4" href="/docs/introduction/install/">
     Quickstart <i class="fas fa-terminal ms-2"></i>
   </a>
   <a class="btn btn-lg btn-outline-hero me-3 mb-4" href="https://github.com/kubemoot/kubemoot">
@@ -94,7 +94,7 @@ curl -fsSL https://kubemoot.org/get-kmctl | sh -
 The script installs `kmctl`, checks its checksum and signature, and runs `kmctl install`, which
 installs the newest release. The same path runs in CI against every release, on a
 2-CPU node. What each step creates, the CPU-trial-versus-accelerator profile, and how to
-go further: **[Quickstart](/docs/introduction/quickstart/)**. To install the operator on
+go further: **[Quickstart](/docs/introduction/install/)**. To install the operator on
 your own cluster with an accelerator-backed model server (vLLM is the preferred engine):
 **[Installation](/docs/introduction/installation/)**.
 {{% /blocks/section %}}

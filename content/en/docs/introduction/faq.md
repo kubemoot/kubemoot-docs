@@ -90,7 +90,7 @@ caveats, which is worth the wait more often than a fast confident guess.
 
 ## Do I need an accelerator?
 
-Not to try it: the [Quickstart](../quickstart/) runs a real two-agent discussion on a
+Not to try it: the [Quickstart](../install/) runs a real two-agent discussion on a
 2-CPU laptop with a small model. Yes for useful crews, on a GPU or another accelerator: larger models, more agents,
 answers in tens of seconds rather than minutes. The two profiles are laid out in
 [Installation](../installation/).
