@@ -109,7 +109,7 @@ that show them.
   Staging workflow, which Publish Release requires to have passed on the commit it
   publishes, so a release is never cut from code CodeQL has not scanned. Pull requests
   run only the short checks. Every alert it has raised was fixed.
-- **SonarQube** applies a quality gate on every push to `main` in the code repositories
+- **SonarQube** applies a quality gate in the Staging workflow, in the code repositories
   ([workflow](https://github.com/kubemoot/kubemoot/blob/main/.github/workflows/quality.yaml)).
 - **Fuzz tests.** Every Go native fuzz target in the operator runs on each operator
   change ([workflow](https://github.com/kubemoot/kubemoot/blob/main/.github/workflows/ci.yaml)).
