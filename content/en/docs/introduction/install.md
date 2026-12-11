@@ -192,8 +192,8 @@ limit is the smaller), where the model file goes, and what is and is not install
 
 Rows appear only when they apply:
 
-- **Downloads** lists what comes over the network, with the total: "about 5.1 GB (the
-  model server 3.8 GB, the model about 1 GB, embeddings 274 MB); expect a few minutes on a fast connection".
+- **Downloads** lists what comes over the network, with the total: "about 5.8 GB (the
+  model server 3.47 GB, the model about 2.1 GB, embeddings 274 MB); expect a few minutes on a fast connection".
 - **Registry** names the registry of `--source` and the file that holds its credentials. The credentials are never shown.
 - **Not verified** lists each opt-in that turns a check off (`--source`, `--manifests`, `--allow-unsigned`,
   `--insecure-registry`), in one line each.
@@ -290,7 +290,7 @@ answer, `ollama ps` shows whether the model runs fully on the GPU ("100% GPU") o
 | 24 GiB or more | `qwen3:32b` | `Qwen/Qwen3-32B-AWQ` |
 | 12 GiB or more | `qwen3:14b` | `Qwen/Qwen3-14B-AWQ` |
 | 6 GiB or more | `qwen3:8b` | `Qwen/Qwen3-8B-AWQ` |
-| CPU only | `qwen2.5:1.5b` | |
+| CPU only | `granite4.1:3b` | |
 
 This is a suggestion, not a limit. Any name you type is accepted if it is a valid Ollama name (no spaces); one outside
 the list is flagged as not tested with Kubemoot. Picking a model that will not fit asks "Download anyway?" (the default
@@ -451,15 +451,28 @@ sums before anything starts:
 
 | Download | Size |
 |---|---|
-| The model server image (`ollama/ollama`) | about 3.5 GB |
+| The model server image (`ollama/ollama`) | about 3.47 GB |
 | The chat model (`granite4.1:3b`) | about 2.1 GB |
 | The embedding model (`nomic-embed-text`) | 274 MB |
 
-That is about 5.9 GB: a few minutes on a fast connection, and longer on a slower one. The install starts the
+That is about 5.8 GB: a few minutes on a fast connection, and longer on a slower one. The install starts the
 model server's download early, while it sets up the message bus and the document store, so the step "Downloading the
 model server" often has little left to wait for. Its live line names what is downloading ("downloading the model
-server image (about 3.5 GB, this takes a few minutes)", then the embedding model, then the chat model). A host
+server image (about 3.47 GB, this takes a few minutes)", then the embedding model, then the chat model). A host
 Ollama that already holds the models downloads nothing.
+
+### Why this model
+
+The CPU default is `granite4.1:3b` (IBM, Apache 2.0) because, in a comparison of small CPU models on crew questions, it gave the most correct answers without repeating the question back, and it calls tools: the guide used its signal tool on every question. The default favors answer quality over speed. A user who wants faster replies can pick another model with `--model`. The comparison ran six crew questions per model through the hello crew on one laptop CPU (WSL, Ollama 0.40.21), and scored each answer for correctness and for echoing the question or looping:
+
+| Model | Mean time | Correct of 6 | Echo or loop |
+|---|---|---|---|
+| `qwen2.5:1.5b` | 36 s | 3 | 4 echoed, 2 hit the 1,024-token limit |
+| `granite4.1:3b` | 46 s | 5 | none |
+| `phi4-mini` | 55 s | 5 | all 6 echoed |
+| `qwen3:4b-instruct` | 61 s | 5 | the guide stood aside on all 6 |
+
+Granite is about 10 s slower than `qwen2.5:1.5b`. With the embedding model loaded, the in-cluster Ollama's working set is about 5.9 GB, inside its 7 GiB limit. These figures come from one machine, so times on yours will differ.
 
 ### The CPU trial profile
 
