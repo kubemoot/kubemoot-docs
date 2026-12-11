@@ -15,7 +15,8 @@ kmctl --context kind-kubemoot conversation ask hello "Why is the sky blue?" -n h
 ```
 
 The first answer loads the model onto your accelerator and takes a minute or two. Later answers are faster. The
-crew carries 25 example questions in its `kubemoot.ai/example-questions` annotation if you want ideas:
+install printed one of the crew's example questions; the crew carries 25 in its `kubemoot.ai/example-questions`
+annotation if you want more ideas:
 
 ```sh
 kubectl --context kind-kubemoot get crew hello -n hello \
@@ -26,7 +27,9 @@ Under the answer, **How this answer was made** shows how the crew worked:
 
 - **Subcommittee:** the agents the coordinator convened for this question.
 - **Agents:** who took part and who stood aside.
-- **Signals:** how each agent responded, such as `agree`, `concern` or `stand_aside`.
+- **Signals:** how each agent responded, each with its meaning: `agree` (the agent agrees with the answer),
+  `concern` (the agent flagged doubt about part of its answer), `block` (the agent objected to the answer),
+  `failure` (the agent could not finish) and `stand_aside` (the agent had nothing to add).
 - **Models:** which models produced the answer, and how many tokens they used.
 
 A `concern` is a normal signal. An agent raises it when it sees a gap or disagrees, and the crew works it out
@@ -38,6 +41,11 @@ kmctl --context kind-kubemoot conversation ask hello "Say that more simply." -n 
 ```
 
 The id can be a short prefix. See [kmctl](/docs/reference/kmctl/) for every output mode and option.
+
+To see whether the model runs fully on the accelerator, run `ollama ps` on the machine that runs Ollama while or just
+after the crew answers. The PROCESSOR column reads `100% GPU` when the whole model sits in accelerator memory. A split
+such as `40%/60% CPU/GPU` means part of the model runs on the CPU, which is slower. Choose a smaller model, or a
+smaller context, in [step 3](#3-change-the-model-or-add-a-model-server) if you see a split.
 
 ## 2. Watch the discussion in the dashboard
 
@@ -81,8 +89,10 @@ helped. Start at [Fitness](/docs/fitness/).
 kmctl uninstall --context kind-kubemoot
 ```
 
-This removes what the install recorded, including the model server and models the file made. The model file
-stays, and so do the base models in Ollama, so a later install reuses them.
+`kmctl uninstall` shows what it will remove and asks first (`--plan` shows it and stops). For the kind cluster the install
+made, it deletes the cluster and everything in it. It removes the model variant the install configured in Ollama. The
+model file stays, and so do the base models in Ollama, so a later install reuses them. Running it again prints "Nothing
+to remove". [Install with kmctl](../install/#uninstall) shows the screens and every option.
 
 ## 7. Get help
 

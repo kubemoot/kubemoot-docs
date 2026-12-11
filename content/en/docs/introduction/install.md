@@ -73,15 +73,119 @@ prompt to go back. `--yes` asks nothing.
 With `--plain` the same wording prints as a line above each question. More model servers can be added to
 the model file later, and Kubemoot picks one per call.
 
-Before anything changes, it shows a summary in plain words: where it installs, the Kubemoot version that will run
-(and the kind node image for a new kind cluster), the accelerator it found, the model server, the model (with the memory it uses and its download size), the memory needed ("needs 3.0 GiB; 20.1 GiB free", or "needs 3.0 GiB; Docker may use 2.0 GiB" when Docker's limit is the smaller), and what is and is not installed.
-The memory line says which memory limits it: the nodes' allocatable memory for an existing context, and for a new kind
-cluster the machine's free memory against what Docker may use.
+A question that a flag or `--yes` answers draws no menu. The install shows that answer as a row under "Your choices"
+and, in the plan, names the flag that set it, for example `Model  qwen3:8b, 16k context (set by --model)`. Ctrl-C at a
+question prints "Cancelled. Nothing was changed." and exits 130. `--version` and `--manifests` exclude each other (a
+release candidate takes both, with `--source`), and manifests of an older release are refused with the version found.
 
-A question that a flag or `--yes` answers draws no menu. The install prints one line for it instead, naming the
-flag that sets it, for example `Model: qwen3:8b (suggested; set with --model)`. Ctrl-C at a question prints
-"Cancelled. Nothing was changed." and exits 130. `--version` and `--manifests` exclude each other (a release candidate
-takes both, with `--source`), and manifests of an older release are refused with the version found.
+## What the install shows
+
+Every run uses one layout, from the first check to the last command. Each section opens with a rule:
+
+1. **Kubemoot Installer** is the title rule, with the kmctl version at its right.
+2. **Checking this machine** is a trail of checks: the installer files (downloaded and verified), your clusters, the
+   accelerator and the model server with the models it holds.
+3. **Your choices** holds the questions, or one row for each answer a flag gave.
+4. **What the install will do** is the plan, in plain words, before anything changes.
+5. **Installing** is a trail of numbered steps, each with its time.
+6. **Kubemoot VERSION is installed** and **Next steps** close the run.
+
+The checks come first, so a missing tool or an unreachable cluster stops the install before it asks anything:
+
+```text
+── Checking this machine ──────────────────────────────────────────────────────
+
+  ┌  Installing Kubemoot 0.99.0
+  │
+  ◇  Installer files: downloaded and verified
+  ◇  Clusters: 2 in your kubeconfig
+  ◇  Accelerator: NVIDIA GeForce RTX 5070 Laptop GPU, 8 GB
+  ◇  Model server: Ollama at http://localhost:11434
+  │  models: qwen3:8b, nomic-embed-text:latest
+  │
+  └  Ready to plan
+```
+
+### The plan
+
+The plan shows where Kubemoot goes, the Kubernetes version (a new kind cluster shows the kind node image), the
+accelerator, the model server, the model with its memory and download size, the embedding model, the memory needed
+against the memory free ("needs 3.0 GiB; 20.1 GiB free", or "needs 3.0 GiB; Docker may use 2.0 GiB" when Docker's
+limit is the smaller), where the model file goes, and what is and is not installed:
+
+```text
+── What the install will do ───────────────────────────────────────────────────
+
+  Where           a new kind cluster named kubemoot (context kind-kubemoot)
+                  (set by --new-kind)
+  Kubernetes      v1.37.0 (kind 0.33, kindest/node:v1.37.0)
+  Accelerator     NVIDIA GeForce RTX 5070 Laptop GPU, 8 GB
+  Model server    Ollama on this machine (http://localhost:11434) (set by
+                  --model-server)
+  Model           qwen3:8b, 16k context, no download; the crew uses
+                  qwen3:8b-kubemoot (set by --model)
+  Embeddings      nomic-embed-text (already in Ollama)
+  Cluster memory  needs 3.0 GiB; 16.0 GiB free (Docker did not say how much it
+                  may use)
+  Model file      CONFIG_DIR/model.yaml (new)
+  Installs        Kubemoot 0.99.0, NATS (the message bus), and the crew hello
+                  with its Moot (set by --version)
+  Left out        Observability (Grafana, Prometheus, Tempo); see
+                  https://kubemoot.org/docs/introduction/install/#add-observability
+```
+
+Rows appear only when they apply:
+
+- **Downloads** lists what comes over the network and how long it takes on a 50 MB/s connection: "about 5 GB (the
+  model server 3.8 GB, the model 1 GB, embeddings 274 MB); expect about 2 minutes on a 50 MB/s connection".
+- **Registry** names the registry of `--source` and the file that holds its credentials. The credentials are never shown.
+- **Not verified** lists each opt-in that turns a check off (`--source`, `--manifests`, `--allow-unsigned`,
+  `--insecure-registry`), in one line each.
+- **Architecture**, **Missing tools** and **Warning** name what is unusual about this machine or target.
+
+`--dry-run` stops after the plan and prints what it would create, so you can read it first. The memory line says
+which memory limits the install: the nodes' allocatable memory for an existing context, and for a new kind cluster
+the machine's free memory against what Docker may use.
+
+### The installing trail
+
+Each step shows when it starts and when it ends, with its time. The running step shows a spinner and, under it, a
+live line in plain words about what the cluster is doing now, such as the image being downloaded or the pod that
+is not yet ready. A step that waits stops early when an image cannot be pulled, and says which one.
+
+```text
+Installing ─────────────────────────────────────────────────────────────────
+
+  ┌  Kubemoot 0.99.0 into kind-kubemoot
+  │
+  ◇  Configuring qwen3:8b for Kubemoot (16k context)                      0:00
+  ◇  Preparing the cluster                                                0:00
+  ◇  Setting up the message bus                                           0:00
+  ◇  Installing the document store                                        0:00
+  ◇  Installing Kubemoot                                                  0:00
+  ◇  Starting the document store and connecting the model server          0:00
+  ◇  Creating your first crew                                             0:00
+  ◇  Checking that the crew is ready                                      0:00
+  │
+  └  Installed in 0:12
+```
+
+The steps change with your choices: a model that Ollama lacks adds a download step first, and the CPU path adds
+"Downloading the model server" (see [The CPU model](#the-cpu-model)). A failed step turns red (`▲`) and names the
+cause and what to do. Under "Details for a bug report" it shows the last lines of the failed command's output, and
+it ends with the path of a log file that holds the full command and output (`kmctl-DATE-TIME.log` under `logs` in
+kmctl's config directory):
+
+```text
+  ▲  Setting up the message bus                                           0:00
+  │  Error: INSTALLATION FAILED: the server could not find the requested
+  │  resource
+  │
+  └  Install stopped at step 3 of 8 (Setting up the message bus)
+```
+
+Attach that log to a [bug report](https://github.com/kubemoot/kubemoot/issues). Fix the cause and run `kmctl install` again. An install that stopped halfway is
+recorded, so `kmctl uninstall` removes what it made.
 
 ## The accelerator
 
@@ -234,15 +338,12 @@ trust. The nodes pull the images, so they need to know that too:
 
 - **A new kind cluster:** kmctl makes it with containerd's `certs.d` enabled and writes a `hosts.toml` for the
   registry into each node (pull and resolve, TLS not verified).
-- **Docker Desktop Kubernetes:** kmctl cannot change the node. Add the registry host to Settings, Docker Engine:
-
-  ```json
-  "insecure-registries": ["registry.example.com"]
-  ```
+- **Docker Desktop Kubernetes:** it cannot pull from a private registry, and kmctl cannot change it. The plan warns and
+  recommends a new kind cluster. A public registry with credentials and a verified certificate needs nothing.
 
 - **Any other existing cluster:** its nodes must allow the registry themselves. kmctl warns and goes on.
 
-Run with `--dry-run` first: the plan lists each of these steps and never shows the credentials.
+Run with `--dry-run` first: the plan shows a Registry row and a Not verified row, and never shows the credentials.
 
 ## Add observability
 
@@ -255,23 +356,120 @@ when it is not the default.
 
 ## When it finishes
 
-The install ends on a readiness check, never a call to the model: the starter crew reports Ready, each of its
-agents is up, and the model server answers and lists the chat model and the embedding model the crew uses. It then
-prints the command to try first (`kmctl --context CONTEXT conversation ask hello "QUESTION" -n hello`, with one of the
-example questions the crew suggests in its `kubemoot.ai/example-questions` annotation (a JSON array, or one question per line),
-picked at random on each install, and two more listed as "Other questions to try"; the first answer loads the model and can take a minute or two, later answers are faster), the kubectl
-context it used (your current context is unchanged, so pass `--context`), the models the crew uses, where the model
-file is (and that more model servers can be added there), and how to remove everything (`kmctl uninstall`).
-Commands are printed on lines of their own and never wrap, so they can be copied. When `kmctl` is not on your PATH,
-the printed commands name the path kmctl was run from.
+The last step, "Checking that the crew is ready", is a readiness check by state, never a call to the model: the
+starter crew reports Ready, each of its agents is up, and the model server answers and lists the chat model and
+the embedding model the crew uses. Then the install prints the result and the next steps:
 
-For CI, `--ask "QUESTION"` adds a last step that puts the question to the crew and waits for the answer, up to
-`--ask-timeout`.
+```text
+── Kubemoot 0.99.0 is installed (kind-kubemoot) ───────────────────────────────
 
-`kmctl uninstall` removes what the install recorded, including the model server and models the file made.
-The file itself stays, and the output lists it.
+  Context  kind-kubemoot (your current context is unchanged)
+  Models   chat qwen3:8b-kubemoot, embeddings nomic-embed-text
+  Record   STATE_DIR/kind-kubemoot.state
 
-`kmctl install --dry-run` shows the whole plan, including what it would download and write, and changes
-nothing.
+── Next steps ─────────────────────────────────────────────────────────────────
+
+  1. Ask the crew a question. The first answer loads the model, so allow a
+     minute or two.
+       kmctl --context kind-kubemoot conversation ask hello 'Why does chilling chocolate chip cookie dough overnight make better cookies?' -n hello
+     Other questions to try:
+       If a ship has every plank replaced over time, is it still the same ship?
+       A third question?
+```
+
+The question in step 1 is picked at random on each install from the crew's `kubemoot.ai/example-questions`
+annotation (a JSON array, or one question per line), and two more are listed. Commands print on lines of their own and
+never wrap, so you can copy them. They carry `--context`, because your current kubectl context is unchanged, and
+they name the path kmctl was run from when `kmctl` is not on your PATH. The steps that follow are the dashboard, the
+model file and removing everything. [After You Install](../next-steps/) walks through each.
+
+`--ask "QUESTION"` is opt-in. It adds a last step that puts the question to the crew and waits for the answer, up to
+`--ask-timeout`, and the install fails if the crew does not answer. Use it in CI. Without it, no call reaches the model
+during the install, so the model loads into accelerator memory on your first question.
+
+## The CPU model
+
+With no accelerator, or when you pick "A small model on the CPU in the cluster", the install runs Ollama in the
+cluster with `qwen2.5:1.5b`. Answers are slow, and the plan says so. Plan for the downloads, which the Downloads row
+sums before anything starts:
+
+| Download | Size |
+|---|---|
+| The model server image (`ollama/ollama`) | about 3.8 GB |
+| The chat model (`qwen2.5:1.5b`) | about 1 GB |
+| The embedding model (`nomic-embed-text`) | 274 MB |
+
+That is about 5 GB, roughly two minutes on a 50 MB/s connection and longer on a slower one. The install starts the
+model server's download early, while it sets up the message bus and the document store, so the step "Downloading the
+model server" often has little left to wait for. Its live line names what is downloading ("downloading the model
+server image (about 3.8 GB, this takes a few minutes)", then the embedding model, then the chat model). A host
+Ollama that already holds the models downloads nothing.
+
+## Docker Desktop
+
+A new kind cluster is the supported target on Docker Desktop. The public release pulls from GHCR with nothing to set up, and kmctl names the host as `host.docker.internal`, so the
+cluster reaches Ollama.
+
+Docker Desktop's Kubernetes cannot pull from a private registry or one with an untrusted certificate, even when Docker is
+logged in to it: its nodes pull through Docker's registry mirror, which kmctl cannot configure. When you combine
+`--source` with a private registry and that target, the plan shows a Warning row and recommends a new kind cluster, which
+kmctl does set up to pull (see
+[Test an unpublished candidate from your own registry](#test-an-unpublished-candidate-from-your-own-registry)).
+Choose "A new kind cluster" in the first question, or pass `--new-kind`.
+
+On a Mac with Apple silicon, turn on Rosetta in Docker Desktop (Settings, General): the images are amd64.
+
+## Uninstall
+
+`kmctl uninstall` removes what the install recorded, in the same layout as the install, and asks before it deletes:
+
+```sh
+kmctl uninstall --context kind-kubemoot     # remove that install
+kmctl uninstall --plan                      # show the plan and stop
+kmctl uninstall --yes                       # no confirmation
+```
+
+The plan lists what goes and what stays. For a kind cluster the install made, the whole cluster is deleted:
+
+```text
+── What the uninstall will do ─────────────────────────────────────────────────────────────────────
+
+  Cluster     delete the kind cluster kubemoot, and everything in it, including anything added
+              since the install
+  Ollama      remove qwen3:8b-kubemoot; the model it was made from stays
+  Model file  keep CONFIG_DIR/model.yaml (yours to delete)
+  Record      forget the install record
+```
+
+On a cluster the install did not make, it removes only Kubemoot's parts and keeps the cluster, with grouped steps. It
+removes Kubemoot's objects first (the crew and its Moot), then the Helm charts, and waits until the Kubemoot
+definitions (CRDs) are gone before it deletes the namespaces. A component that was there before the install, such as
+the document store (CloudNativePG), stays, and the plan says so ("Keeps"):
+
+```text
+  ┌  Kubemoot from prod
+  │
+  │  removing the crew in hello
+  │  removing the Moot hello
+  ◇  Removing the starter crew and its Moot                                                   0:01
+  │  uninstalling kubemoot-operator
+  │  uninstalling nats
+  │  removing the kubemoot.ai custom resource definitions
+  ◇  Uninstalling Kubemoot and the message bus                                                0:01
+  │  deleting the namespace nats
+  │  deleting the namespace hello
+  ◇  Deleting Kubemoot's namespaces                                                           0:01
+  │  forgetting the install record
+  ◇  Forgetting the install record                                                            0:01
+  │
+  └  Removed in 0:09
+```
+
+Uninstall is idempotent. Run it again, or against a context that is gone, and it says "Nothing to remove" and changes
+nothing. A failed step shows the same cause, details and log file as the install. `--keep-cluster` empties a kind
+cluster the install made and keeps it, `--include-others` also removes Moots the install did not create, and
+`--timeout` bounds each deletion. The model file and Ollama's base models stay, and the closing "Next steps" give the
+commands to delete them yourself. When the install made a configured model variant, uninstall removes it, and where
+Ollama cannot, the steps print `ollama rm`.
 
 Next: [After You Install](../next-steps/)
