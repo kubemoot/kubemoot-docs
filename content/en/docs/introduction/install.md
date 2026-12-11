@@ -273,3 +273,5 @@ The file itself stays, and the output lists it.
 
 `kmctl install --dry-run` shows the whole plan, including what it would download and write, and changes
 nothing.
+
+Next: [After You Install](../next-steps/)

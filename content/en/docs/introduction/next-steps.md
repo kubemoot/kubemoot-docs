@@ -1,0 +1,91 @@
+---
+title: "After You Install"
+weight: 25
+description: "What to do once kmctl install has finished: ask the crew a question, watch the discussion, change the model, build your own crew, and remove it."
+---
+
+`kmctl install` leaves a kind cluster with Kubemoot running and a starter crew named `hello`. The crew is a
+coordinator and one specialist, `hello-guide`, and it answers general questions. The steps below go in order, and
+each needs one command or one link. They use the kubectl context `kind-kubemoot`, the one the install created.
+
+## 1. Ask the crew a question
+
+```sh
+kmctl --context kind-kubemoot conversation ask hello "Why is the sky blue?" -n hello
+```
+
+The first answer loads the model onto your accelerator and takes a minute or two. Later answers are faster. The
+crew carries 25 example questions in its `kubemoot.ai/example-questions` annotation if you want ideas:
+
+```sh
+kubectl --context kind-kubemoot get crew hello -n hello \
+  -o jsonpath='{.metadata.annotations.kubemoot\.ai/example-questions}'
+```
+
+Under the answer, **How this answer was made** shows how the crew worked:
+
+- **Subcommittee:** the agents the coordinator convened for this question.
+- **Agents:** who took part and who stood aside.
+- **Signals:** how each agent responded, such as `agree`, `concern` or `stand_aside`.
+- **Models:** which models produced the answer, and how many tokens they used.
+
+A `concern` is a normal signal. An agent raises it when it sees a gap or disagrees, and the crew works it out
+before it answers. It is not an error. To ask a follow-up in the same conversation, pass the conversation id the
+output printed:
+
+```sh
+kmctl --context kind-kubemoot conversation ask hello "Say that more simply." -n hello --conversation-id ID
+```
+
+The id can be a short prefix. See [kmctl](/docs/reference/kmctl/) for every output mode and option.
+
+## 2. Watch the discussion in the dashboard
+
+```sh
+kubectl --context kind-kubemoot port-forward -n kubemoot svc/kubemoot-operator-dashboard 8080:80
+```
+
+Open <http://localhost:8080>. The dashboard signs you in with a Kubernetes token (see
+[Signing in](/docs/operating/dashboard/#signing-in)). Look at the discussion your question started: the
+messages the agents sent one another, the signals they raised, and the answer with its timing. The same page shows
+the model server and which models are loaded. See the [Kubemoot Dashboard](/docs/operating/dashboard/) page for
+the rest.
+
+## 3. Change the model or add a model server
+
+`kmctl install` wrote the model server and models to `model.yaml` in its config directory
+(`~/.config/kubemoot/model.yaml`, or under `$XDG_CONFIG_HOME`). Edit that file, then apply it:
+
+```sh
+kubectl --context kind-kubemoot apply -f ~/.config/kubemoot/model.yaml
+```
+
+You can add more `ModelServer` entries to the same file, for a second machine or a hosted endpoint. Crews do not
+name a server: Kubemoot picks one for each model call. See [Models in Kubemoot](/docs/reference/models/) for the
+`ModelServer` and `Model` fields, and [Choosing a Model](/docs/concepts/choosing-a-model/) for how to pick.
+
+## 4. Build your own crew
+
+[Develop a Crew](/docs/ecosystem/crewforge/develop-a-crew/) walks through creating one in CrewForge, the VS Code
+extension for Kubemoot. To understand what you are building first, read
+[Crews & Agents](/docs/concepts/crews-and-agents/) and [The Moot](/docs/concepts/moot/).
+
+## 5. Measure a crew
+
+A fitness function scores a crew against questions with known good answers, so you can tell whether a change
+helped. Start at [Fitness](/docs/fitness/).
+
+## 6. Remove it
+
+```sh
+kmctl uninstall --context kind-kubemoot
+```
+
+This removes what the install recorded, including the model server and models the file made. The model file
+stays, and so do the base models in Ollama, so a later install reuses them.
+
+## 7. Get help
+
+Report a problem or ask a question in the
+[issue tracker](https://github.com/kubemoot/kubemoot/issues). The [Community](/docs/community/) page lists how to
+contribute and how security reports are handled.
