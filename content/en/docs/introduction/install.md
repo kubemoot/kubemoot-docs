@@ -1,7 +1,7 @@
 ---
 title: "Install with kmctl"
 weight: 20
-description: "One command brings up Kubemoot on one machine: it finds your accelerator, suggests a model that fits, and ends with a crew that answers a question."
+description: "One command brings up Kubemoot on one machine: it finds your accelerator, suggests a model that fits, and ends with a crew that is ready to answer."
 ---
 
 `kmctl install` installs Kubemoot on one machine from the published charts: the operator, NATS
@@ -255,10 +255,17 @@ when it is not the default.
 
 ## When it finishes
 
-The install ends by asking the starter crew a question. It then prints the kubectl context it used (your current
-context is unchanged, so pass `--context`), the next command to run (`kmctl --context CONTEXT conversation ask hello
-"..." -n hello`), where the model file is (and that more model servers can be added there), and how to remove everything
-(`kmctl uninstall`).
+The install ends on a readiness check, never a call to the model: the starter crew reports Ready, each of its
+agents is up, and the model server answers and lists the chat model and the embedding model the crew uses. It then
+prints the command to try first (`kmctl --context CONTEXT conversation ask hello "What is the capital of France?" -n
+hello`; the first answer loads the model and can take a minute or two, later answers are faster), the kubectl
+context it used (your current context is unchanged, so pass `--context`), the models the crew uses, where the model
+file is (and that more model servers can be added there), and how to remove everything (`kmctl uninstall`).
+Commands are printed on lines of their own and never wrap, so they can be copied. When `kmctl` is not on your PATH,
+the printed commands name the path kmctl was run from.
+
+For CI, `--ask "QUESTION"` adds a last step that puts the question to the crew and waits for the answer, up to
+`--ask-timeout`.
 
 `kmctl uninstall` removes what the install recorded, including the model server and models the file made.
 The file itself stays, and the output lists it.
