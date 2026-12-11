@@ -51,7 +51,7 @@ when staging a release, they run without anyone starting them:
   example the [Scorecard for kubemoot](https://scorecard.dev/viewer/?uri=github.com/kubemoot/kubemoot).
 - **Fuzzing.** Every Go native fuzz target in the operator runs on each operator change,
   in pull requests and on `main`.
-- **SonarQube** quality gate on every push to `main` in `kubemoot`, `kmctl`,
+- **SonarQube** quality gate, in the Staging workflow, in `kubemoot`, `kmctl`,
   `vscode-crewforge`, and `crews`; for `kubemoot` it also imports Trivy's findings.
 
 Workflows reference GitHub Actions by commit SHA, and the default workflow token is
