@@ -106,7 +106,7 @@ agents run is a seam like the others: plain Deployments today, with
 resources. vLLM is the default engine for an installation, because overlapping calls to one
 model are the normal case in a moot (see the [measured results](../../concepts/choosing-a-model/#measured-results)),
 and it switches between models on one accelerator with sleep and wake. Ollama stays a
-supported engine and is the engine of the [quickstart](../quickstart/). Calibration measures
+supported engine and is the engine of the [quickstart](../install/). Calibration measures
 each server's speeds for the scheduler. The scheduler reads each server's live state through
 one contract: requests running and queued, KV cache use, loaded models with their context and
 parallel capacity, and load and unload events. The contract aligns with the Kubernetes Gateway

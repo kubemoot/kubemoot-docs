@@ -97,7 +97,7 @@ that show them.
 ## How the code is checked
 
 - **Tests** run in CI on every pull request and every push to `main`, and the
-  [quickstart](../../introduction/quickstart/) runs against each release's published
+  [quickstart](../../introduction/install/) runs against each release's published
   chart. The [Development Guide](../development/) lists the command for each component.
 - **Linters** run in CI for every language and block a merge on any finding:
   `golangci-lint` for each Go module, Checkstyle for the Java services, ESLint and

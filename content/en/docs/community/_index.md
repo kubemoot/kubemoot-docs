@@ -32,7 +32,7 @@ become an issue once it is clear what is broken; an issue opened too early usual
 turns into a question.
 
 Kubemoot has no commercial support. Support is community, best effort, from the
-maintainer. If you are new here, run the [Quickstart](../introduction/quickstart/)
+maintainer. If you are new here, run the [Quickstart](../introduction/install/)
 on an empty `kind` cluster first; it exercises the same path CI checks on every release,
 and a failure there is the fastest route to a useful report.
 

@@ -13,7 +13,7 @@ layout and how to build and test each component.
 - **Not sure it is a bug, or have a question?** Open a
   [Discussion](https://github.com/orgs/kubemoot/discussions).
 - **Found a defect?** Open an issue on the repo where you found it, using the bug
-  report template. If the [Quickstart](../../introduction/quickstart/) itself failed, use
+  report template. If the [Quickstart](../../introduction/install/) itself failed, use
   the quickstart-failed template; it asks for what is needed to reproduce a
   fresh-cluster run.
 - **Have an idea for a feature?** Start in Discussions, so the shape of the idea can

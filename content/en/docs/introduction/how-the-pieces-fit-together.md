@@ -44,7 +44,7 @@ machine with an accelerator, or run a small model on the CPU of an amd64 PC.
 
 ## Example: one PC
 
-The [Quickstart](../quickstart/) puts everything on one machine. The script creates a
+The [Quickstart](../install/) puts everything on one machine. The script creates a
 single-node cluster with `kind`, so the PC is the cluster's only node. Ollama, NATS,
 and Kubemoot all run on it, and the `ModelServer` the script applies names the Service
 of that Ollama. The model runs on the CPU, with no accelerator, which is why the models
@@ -89,7 +89,7 @@ each engine.
 
 ## Where to go next
 
-- [Quickstart](../quickstart/): the one-PC example, running in minutes.
+- [Quickstart](../install/): the one-PC example, running in minutes.
 - [Install the Operator](../installation/): the prerequisites and the install, with a
   model server on an accelerator node.
 - [Models and Scheduling](../../concepts/models-and-scheduling/): how Kubemoot picks a
