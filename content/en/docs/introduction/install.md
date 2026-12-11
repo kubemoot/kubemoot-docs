@@ -257,9 +257,9 @@ when it is not the default.
 
 The install ends on a readiness check, never a call to the model: the starter crew reports Ready, each of its
 agents is up, and the model server answers and lists the chat model and the embedding model the crew uses. It then
-prints the command to try first (`kmctl --context CONTEXT conversation ask hello "QUESTION" -n hello`, with the first
-of the example questions the crew suggests in its `kubemoot.ai/example-questions` annotation, and the others listed as
-"Other questions to try"; the first answer loads the model and can take a minute or two, later answers are faster), the kubectl
+prints the command to try first (`kmctl --context CONTEXT conversation ask hello "QUESTION" -n hello`, with one of the
+example questions the crew suggests in its `kubemoot.ai/example-questions` annotation (a JSON array, or one question per line),
+picked at random on each install, and two more listed as "Other questions to try"; the first answer loads the model and can take a minute or two, later answers are faster), the kubectl
 context it used (your current context is unchanged, so pass `--context`), the models the crew uses, where the model
 file is (and that more model servers can be added there), and how to remove everything (`kmctl uninstall`).
 Commands are printed on lines of their own and never wrap, so they can be copied. When `kmctl` is not on your PATH,
