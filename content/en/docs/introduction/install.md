@@ -113,7 +113,7 @@ to the window, plus a fixed overhead for the model server; the figures are in `m
 window per model: 32k if the estimate at 32k fits the accelerator's total memory, else 16k, and with no accelerator
 8k. A model that does not fit even at 16k says "needs about X GB at a 16k context", and the
 recommended one is the largest that fits. The menu names the window ("uses about 12.5 GB with a 16k context"), and the
-copy of the model Ollama serves and the model file use that same window. A model you type, which has no figures, gets a
+configured model Ollama serves and the model file use that same window. A model you type, which has no figures, gets a
 window by the accelerator's memory (16k under 12 GiB, 32k from 12 GiB, 8k with none).
 
 You can always choose a model that does not fit, from the menu or by typing a name (`--model` too). The install asks
@@ -147,16 +147,17 @@ With an NVIDIA GPU and no model server on the machine, the install says so and o
 so you can install Ollama from <https://ollama.com/download> and run `kmctl install` again, or run the
 small CPU model in the cluster (slow).
 
-## Why the model is a copy
+## Why the model is configured
 
 Kubemoot reaches Ollama through its OpenAI-compatible API, which cannot set the context window, so Ollama
-would serve its short default. After the download, the install asks Ollama to create a copy of the model
-named `<tag>-kubemoot` with the window set (`num_ctx`): 8192 tokens with no accelerator, 16384 tokens under
-12 GiB of accelerator memory, 32768 from 12 GiB. The crew uses the copy, and its Model declares the same
-`contextLength`. A copy that already has the same window is reused, and one with another window is replaced (the plan says so); if the copy cannot be created, the
-install stops before it changes the cluster. To change the window, create the copy again with another
-`num_ctx` (the model file shows the command) and edit `contextLength` to match. `kmctl uninstall` deletes
-the copy only when the install created it, and never the base model.
+would serve its short default. After the download, the install asks Ollama to configure the model: a named
+variant, `<tag>-kubemoot`, that holds the window (`num_ctx`): 8192 tokens with no accelerator, 16384 tokens under
+12 GiB of accelerator memory, 32768 from 12 GiB. This adds no weights and downloads nothing; the weights load into
+accelerator memory on the crew's first call. The crew uses the variant, and its Model declares the same
+`contextLength`. A variant that already has the same window is reused, and one with another window is reconfigured (the plan says so); if it cannot be configured, the
+install stops before it changes the cluster. To change the window, configure it again with another
+`num_ctx` (the model file shows the command) and edit `contextLength` to match. `kmctl uninstall` removes
+the configured variant only when the install made it, and never the base model.
 
 ## The model file
 
