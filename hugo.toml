@@ -57,10 +57,11 @@ defaultContentLanguage = "en"
   [[module.mounts]]
     source = "../kubemoot/docs"
     target = "content/docs"
-    # The roadmap, FAQ, related-projects, and how-the-pieces-fit-together pages are site pages
+    # The roadmap, FAQ, related-projects, how-the-pieces-fit-together, and install pages are site pages
+    # (install.md answers the old /docs/introduction/quickstart/ URL with an alias)
     # (content/en/docs/introduction/); the exclusions keep a pinned kubemoot release
     # that still ships its own copy from competing with them.
-    files = ['! **/CLAUDE.md', '! README.md', '! introduction/roadmap.md', '! introduction/faq.md', '! introduction/related-projects.md', '! introduction/how-the-pieces-fit-together.md']
+    files = ['! **/CLAUDE.md', '! README.md', '! introduction/roadmap.md', '! introduction/faq.md', '! introduction/related-projects.md', '! introduction/how-the-pieces-fit-together.md', '! introduction/quickstart.md']
 
 [params]
   description = "Kubemoot is a Kubernetes operator that runs crews of open LLM agents. They deliberate to a consensus answer, with prompts governed by ADL as custom resources."
@@ -117,7 +118,7 @@ defaultContentLanguage = "en"
   [[menu.main]]
     name = "Quickstart"
     weight = 20
-    url = "/docs/introduction/quickstart/"
+    url = "/docs/introduction/install/"
   [[menu.main]]
     name = "Tutorials"
     weight = 30

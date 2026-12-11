@@ -24,8 +24,8 @@ if grep -o '<loc>[^<]*</loc>' "$public/sitemap.xml" 2>/dev/null | grep -qv '<loc
   bad "sitemap.xml has a URL outside https://kubemoot.org/"
 fi
 
-# The home page and the quickstart carry the description, share, and canonical tags.
-for page in index.html docs/introduction/quickstart/index.html; do
+# The home page and the install page carry the description, share, and canonical tags.
+for page in index.html docs/introduction/install/index.html; do
   # Minified HTML drops attribute quotes, so each pattern allows them.
   for tag in 'name="?description"? content="?[^ >]' 'property="?og:title' 'property="?og:description' \
     'property="?og:image"? content="?https://kubemoot.org/social/kubemoot.png' 'property="?og:url' 'property="?og:type' \
