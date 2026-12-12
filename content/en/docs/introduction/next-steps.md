@@ -43,7 +43,8 @@ kmctl --context kind-kubemoot conversation ask hello "Say that more simply." -n 
 The id can be a short prefix. See [kmctl](/docs/reference/kmctl/) for every output mode and option.
 
 To see whether the model runs fully on the accelerator, run `ollama ps` on the machine that runs Ollama while or just
-after the crew answers. The PROCESSOR column reads `100% GPU` when the whole model sits in accelerator memory. A split
+after the crew answers. When the install used `--model-server cpu`, Ollama runs in the cluster:
+`kubectl --context kind-kubemoot exec -n ollama deploy/ollama -- ollama ps`. The PROCESSOR column reads `100% GPU` when the whole model sits in accelerator memory. A split
 such as `40%/60% CPU/GPU` means part of the model runs on the CPU, which is slower. Choose a smaller model, or a
 smaller context, in [step 3](#3-change-the-model-or-add-a-model-server) if you see a split.
 
@@ -53,7 +54,7 @@ smaller context, in [step 3](#3-change-the-model-or-add-a-model-server) if you s
 kubectl --context kind-kubemoot port-forward -n kubemoot svc/kubemoot-operator-dashboard 8080:80
 ```
 
-Open <http://localhost:8080>. The dashboard signs you in with a Kubernetes token (see
+Open <http://localhost:8080/dashboard>. The dashboard signs you in with a Kubernetes token (see
 [Signing in](/docs/operating/dashboard/#signing-in)). Look at the discussion your question started: the
 messages the agents sent one another, the signals they raised, and the answer with its timing. The same page shows
 the model server and which models are loaded. See the [Kubemoot Dashboard](/docs/operating/dashboard/) page for
@@ -89,9 +90,11 @@ helped. Start at [Fitness](/docs/fitness/).
 kmctl uninstall --context kind-kubemoot
 ```
 
-`kmctl uninstall` shows what it will remove and asks first (`--plan` shows it and stops). For the kind cluster the install
-made, it deletes the cluster and everything in it. It removes the model variant the install configured in Ollama. The
-model file stays, and so do the base models in Ollama, so a later install reuses them. Running it again prints "Nothing
+`kmctl uninstall` shows what it will remove and asks first (`--plan` shows it and stops; without a terminal, pass
+`--yes` to proceed). For the kind cluster the install
+made, it deletes the cluster and everything in it, which includes an Ollama that runs in the cluster. When the install
+used Ollama on the host, it also removes the model variant the install configured there, and the base models stay so a
+later install reuses them. The model file `model.yaml` stays in both cases. Running it again prints "Nothing
 to remove". [Install with kmctl](../install/#uninstall) shows the screens and every option.
 
 ## 7. Get help
