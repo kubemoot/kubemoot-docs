@@ -95,7 +95,7 @@ kmctl uninstall --context kind-kubemoot
 made, it deletes the cluster and everything in it, which includes an Ollama that runs in the cluster. When the install
 used Ollama on the host, it also removes the model variant the install configured there, and the base models stay so a
 later install reuses them. The model file `model.yaml` stays in both cases. Running it again prints "Nothing
-to remove". [Install with kmctl](../install/#uninstall) shows the screens and every option.
+to remove". [Install Reference](../install-reference/#uninstall) shows the screens and every option.
 
 ## 7. Get help
 
