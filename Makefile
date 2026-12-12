@@ -30,6 +30,7 @@ verify-checks:
 	PATH="$(TAPE_BIN):$$PATH" scripts/check-tapes.sh --validate
 	scripts/release.test.sh
 	scripts/check-style.test.sh && scripts/check-style.sh
+	scripts/check-public-safety.test.sh && scripts/check-public-safety.sh
 
 build-site:
 	npm ci
