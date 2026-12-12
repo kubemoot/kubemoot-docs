@@ -1,0 +1,15 @@
+extends: existence
+message: "Brand name '%s': write CrewForge, Homelab Pilot, Kubemoot or OpenTofu in prose."
+level: error
+ignorecase: false
+scope: [paragraph, heading, list, table]
+tokens:
+  - crewForge
+  - Crewforge
+  - Crew Forge
+  - HomelabPilot
+  - Homelab-Pilot
+  - KUBEMOOT
+  - Opentofu
+  - Open Tofu
+  - Kubemoot-docs

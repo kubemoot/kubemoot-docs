@@ -1,0 +1,8 @@
+extends: existence
+message: "Say 'accelerator' rather than '%s' unless the statement is about that device."
+level: warning
+ignorecase: false
+scope: [paragraph, heading, list, table]
+tokens:
+  - GPU
+  - GPUs

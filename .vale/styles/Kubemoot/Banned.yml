@@ -1,0 +1,8 @@
+extends: existence
+message: "Do not use '%s': say 'near high-availability' or 'production-like patterns' for the homelab, and 'main' or 'primary' for master."
+level: error
+ignorecase: true
+scope: [paragraph, heading, list, table]
+tokens:
+  - production-grade
+  - master
