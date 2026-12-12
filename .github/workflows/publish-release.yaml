@@ -231,3 +231,4 @@ jobs:
         with:
           commits: ${{ needs.publish.outputs.commit }}
           needs: ${{ toJSON(needs) }}
+          required: publish site # a skipped job never counts as passed
