@@ -504,4 +504,4 @@ Apple silicon and arm64 nodes without emulation.
 Something missing, or a direction you would take differently? Argue for it in
 [Discussions](https://github.com/orgs/kubemoot/discussions), open an
 [issue](https://github.com/kubemoot/kubemoot/issues), or write to
-**moot@kubemoot.org**. Items on this page move when someone makes the case.
+**<moot@kubemoot.org>**. Items on this page move when someone makes the case.
