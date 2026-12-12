@@ -29,6 +29,7 @@ verify-checks:
 	scripts/install-tape-tools.sh "$(TAPE_BIN)"
 	PATH="$(TAPE_BIN):$$PATH" scripts/check-tapes.sh --validate
 	scripts/release.test.sh
+	scripts/check-style.test.sh && scripts/check-style.sh
 
 build-site:
 	npm ci

@@ -1,0 +1,13 @@
+extends: existence
+message: "Lead with the substance; drop the hedge word '%s'."
+level: error
+ignorecase: true
+scope: [paragraph, heading, list, table]
+tokens:
+  - honest
+  - honestly
+  - to be honest
+  - frankly
+  - truthfully
+  - candidly
+  - really
