@@ -1,0 +1,14 @@
+{
+  "version": "0.2",
+  "language": "en",
+  "dictionaryDefinitions": [
+    { "name": "kubemoot-words", "path": ".cspell/kubemoot-words.txt", "addWords": true }
+  ],
+  "dictionaries": ["kubemoot-words"],
+  "ignoreRegExpList": [
+    "/^\\s*```[\\s\\S]*?^\\s*```/gm",
+    "/`[^`\\n]*`/g",
+    "/https?:\\/\\/\\S+/g",
+    "/\\(#[^)]*\\)/g"
+  ]
+}

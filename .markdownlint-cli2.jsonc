@@ -1,0 +1,20 @@
+// markdownlint rules for the documentation content (scripts/check-markdown.sh runs them).
+{
+  "config": {
+    "default": true,
+    // Prose paragraphs are one long line each, and Hugo pages carry inline HTML and
+    // shortcodes; the page title comes from the front matter.
+    "MD013": false,
+    "MD033": false,
+    "MD041": false,
+    // Pages repeat headings such as "Next steps" under different parents.
+    // Table pipe spacing is a formatting preference, not a correctness rule.
+    "MD060": false,
+    // Hugo section shortcodes sit directly above their headings, and a bold label above a
+    // list is intended in the permissions tables of the CrewForge pages.
+    "MD022": false,
+    "MD036": false,
+    "MD024": { "siblings_only": true }
+  },
+  "gitignore": true
+}

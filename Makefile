@@ -31,6 +31,7 @@ verify-checks:
 	scripts/release.test.sh
 	scripts/check-style.test.sh && scripts/check-style.sh
 	scripts/check-public-safety.test.sh && scripts/check-public-safety.sh
+	npm ci && scripts/check-markdown.test.sh && scripts/check-markdown.sh
 
 build-site:
 	npm ci
