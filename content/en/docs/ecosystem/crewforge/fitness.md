@@ -68,6 +68,9 @@ runs those; otherwise CrewForge offers the fitness definitions the source
 renders, plus any in its `fitness/` folder, and starts a run under a timestamped name so
 every run is kept. The run is a Kubemoot resource in the crew's namespace.
 
+- A run asks first: it deletes all of the crew's memory in its Moot before every trial and
+  does not restore it. The question offers **Export Memory First...**, which opens the
+  crew's memory page and starts nothing.
 - **Run Fitness** is hidden, and refuses, while a run of that crew is in progress.
 - CrewForge warns before starting a run while a run of another crew is in progress. Crews
   share accelerators, so two runs at once measure contention, not the crew.
