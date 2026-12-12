@@ -31,6 +31,20 @@ on:
       - 'scripts/check-scripts.sh'
       - 'scripts/check-site*.sh'
       - 'scripts/check-tapes.sh'
+      - 'scripts/check-style*.sh'
+      - 'scripts/check-public-safety*.sh'
+      - 'scripts/check-markdown*.sh'
+      - 'scripts/check-links*.sh'
+      - 'scripts/check-tools-lib.sh'
+      - 'scripts/install-check-tools.sh'
+      - 'scripts/test-lib.sh'
+      - 'scripts/tool-versions'
+      - '.vale.ini'
+      - '.vale/**'
+      - 'cspell.json'
+      - '.cspell/**'
+      - '.markdownlint-cli2.jsonc'
+      - '.public-safety-allow'
       - 'scripts/install-tape-tools.sh'
       - 'tapes/**'
       - 'Makefile'
@@ -64,12 +78,22 @@ jobs:
         with:
           path: site
 
+      # The Markdown checks (markdownlint-cli2, cspell) are npm packages that need the Node
+      # version in .nvmrc; the build-site action sets up the same Node again for the build.
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: site/.nvmrc
+          package-manager-cache: false
+
       # The checks that need no site build: the brand copies against brand.lock (the logo,
       # landing mark, favicons and README lockups are copies of github.com/kubemoot/.github
       # brand/ files), the third-party script pinning test, the recording tapes (they parse
       # with the pinned vhs and ttyd, checksum-verified downloads; nothing is rendered) and
-      # the release rules (versions live only in git tags). `make verify` runs these, the
-      # site build and the nginx checks.
+      # the release rules (versions live only in git tags), the writing style (Vale), public
+      # safety (internal names, token patterns, gitleaks) and Markdown lint and spelling. The
+      # tools are pinned by release checksum (scripts/tool-versions) or by package-lock.json.
+      # `make verify` runs these, the site build, the link check and the nginx checks.
       - name: Verify the checks that need no build
         working-directory: site
         run: make verify-checks
@@ -97,6 +121,11 @@ jobs:
         with:
           site-dir: site
           site-url: https://kubemoot.org/
+
+      # Every internal link and heading anchor of the built site resolves (lychee, offline).
+      - name: Check the internal links
+        working-directory: site
+        run: make verify-links
 
       # nginx serves the built site with the image's nginx.conf.
       - name: Test the nginx check and serve the site
