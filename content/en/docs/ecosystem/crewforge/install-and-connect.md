@@ -8,6 +8,19 @@ CrewForge installs from the VS Code Marketplace and connects through the kubecon
 use. This page covers the prerequisites, the install, how CrewForge chooses a cluster,
 and what it tells you when it cannot reach one.
 
+## The short path
+
+1. **No cluster with Kubemoot yet?** Run [`kmctl install`](../../../introduction/install/).
+   It sets up Kubemoot on a local kind cluster, or on one of your kubectl contexts.
+2. **Install the extension** (below), then open the Kubemoot view. CrewForge connects through
+   your kubeconfig, with no sign-in of its own.
+3. **Check the status bar.** It names the context CrewForge uses; click it to switch.
+4. **On a cluster with no crews**, **Moots** lists the Moots you may view and **Crew Sources**
+   is empty. Scaffold a crew with **New Kubemoot Crew Here**, or see
+   [Troubleshooting](../troubleshooting/#moots-is-empty) if you expected to see crews.
+
+Browsing crews and chatting need only a kubeconfig. Developing a crew needs the tools below.
+
 ## Prerequisites
 
 | You need | For |
@@ -16,10 +29,13 @@ and what it tells you when it cannot reach one.
 | A kubeconfig with access to a cluster that runs the [Kubemoot operator](../../../introduction/installation/) | Everything. CrewForge lists the crews your account can read. |
 | `kubectl` on your PATH | Deploying a bundle of plain manifests (`kubectl apply --server-side`). |
 | `helm` on your PATH | Deploying a crew chart, and Lint. Without it, Lint says where to get it. |
-| [`kmctl`](../../../user-guides/kmctl/#install) on your PATH, a current release (its `kmctl create` takes `--display-name`) | **New Kubemoot Crew Here** and **Add Crew...**, which run `kmctl crew init` (or `kmctl create --chart`) to scaffold the starter crew. CrewForge checks kmctl before it asks you anything. When kmctl is missing or too old, the message names the path searched, the version found and the version needed, and offers **Open Releases**. CrewForge scaffolds with `kmctl crew init` when your kmctl has it, and with `kmctl create` on an older release. |
+| `kmctl` on your PATH (a current release) | Creating crews. See below. |
 | `git` on your PATH (optional) | Recording the revision a crew was deployed from, and deploying an earlier commit. |
 
 Browsing crews and chatting need only the kubeconfig. Developing a crew needs the rest.
+
+**kmctl.** Install a [current `kmctl`](../../../user-guides/kmctl/#install) (its `kmctl create` takes `--display-name`). It is needed for **New Kubemoot Crew Here** and **Add Crew...**, which run `kmctl crew init` (or `kmctl create --chart`) to scaffold the starter crew. CrewForge checks kmctl before it asks you anything. When kmctl is missing or too old, the message names the path searched, the version found and the version needed, and offers **Open Releases**. CrewForge scaffolds with `kmctl crew init` when your kmctl has it, and with `kmctl create` on an older release.
+
 Your account's cluster permissions are listed in
 [Settings and permissions](../settings-and-permissions/#what-your-account-needs).
 

@@ -5,17 +5,18 @@ weight: 40
 description: "The VS Code extension for developing Kubemoot crews: create, edit, lint, deploy, ask, and test from the editor."
 ---
 
-**CrewForge** is a VS Code extension for building and running Kubemoot crews without
+A **crew** is a team of AI agents that Kubemoot runs on your Kubernetes cluster, declared
+as ordinary resources. A **Moot** is a shared home for crews: a project that owns its own
+namespace. **CrewForge** is a VS Code extension for building and running crews without
 leaving the editor. You scaffold a crew, edit it as code, deploy it to a Moot with
 Helm, ask it questions, run its fitness scenarios, and see how the running crew differs
 from your source.
 
-It works through your kubeconfig, the same way [`kmctl`](../kmctl/) does: the chat
-reaches a crew's discussion gateway through a port-forward to its pod, with your
-kubeconfig's bearer token, so no crew needs a public address and no extra credential is
-involved. CrewForge writes
-only Kubemoot resources and Helm releases of them, and never touches a namespace: a Moot owns
-its namespace, and the operator creates and removes it. The operator owns cleanup.
+It works through your kubeconfig, the same way [`kmctl`](../kmctl/) does, so no crew needs
+a public address and no extra credential is involved (how the chat reaches a crew is in
+[Settings and permissions](settings-and-permissions/#how-ask-reaches-the-crew)). CrewForge
+writes only Kubemoot resources and Helm releases of them, and never touches a namespace: a
+Moot owns its namespace, and the operator creates and removes it. The operator owns cleanup.
 
 ## A 60-second tour
 
