@@ -139,9 +139,11 @@ line. To point the crew at a domain of your own, rewrite each specialist's resum
 `templates/agents.yaml` and its tools in `templates/tools.yaml`.
 
 To add a part, use **Add <Kind>...** on its group in Crew Sources, for example **Add
-Agent...** on Agents. CrewForge asks for the agent's name, role, capabilities,
-PromptModules, and tools, writes `templates/agent-<name>.yaml` in the shape of the
-chart's other templates, opens it, shows it in the tree, and lints the chart.
+Agent...** on Agents. a form asks for the agent's name, what it does in plain words,
+how it takes part (tooler, analyst, or researcher), and an optional category label of your
+own. CrewForge writes the agent's manifests into the source in the shape of the chart's
+other templates (with `kmctl agent add` when your kmctl has it), opens them, shows them in
+the tree, and lints the chart.
 **Remove from Source...** on an object takes it out again, after a confirmation.
 
 To change which models the crew gets, use **Edit Scheduling Needs...** on the Models
@@ -149,6 +151,11 @@ group, not a Model of the crew's own. For example, for triage pick the tool-call
 ability, the small size, and a `preferFaster` of 50: CrewForge writes that rule into the
 crew's CrewSchedulingPolicy, and the cluster's model catalog supplies a small, fast model that
 can call tools on whatever cluster the crew is deployed to.
+
+**Add a PromptModule (Instructions)...**, **Add Skill...**, and the other **Add** entries on
+a group each open a form. A crew that must bring its own model uses **Add Crew-Local Model
+(Advanced)...**, which warns first that a crew with Models of its own stops using the
+cluster's model catalog.
 
 Whenever a file of the crew is open, the status bar names the crew and where it stands:
 
@@ -158,6 +165,30 @@ Whenever a file of the crew is open, the status bar names the crew and where it 
 
 Click it for the next steps in that state. Above each object in a crew manifest, a code
 lens shows the same drift check.
+
+### Edit a crew like code
+
+A crew is a folder of YAML and ADL in git, and the editor treats it that way.
+
+- **References.** In a crew's manifests, **Go to Definition** (F12) on a name in an Agent's
+  `promptRefs` opens the PromptModule that declares it, and on a `crewRef` opens the Crew.
+  **Find All References** from a PromptModule or Crew name lists every place that names it.
+  Typing a name in `promptRefs` or after `crewRef:` offers the names the crew source
+  declares. A name no object of the source declares is a warning in the Problems panel (the
+  module may be installed in the cluster; check the spelling). This reads a chart the way it
+  renders, and it works with no cluster.
+- **Schema.** Red Hat YAML checks the manifests against the Kubemoot schema. `kmctl create`
+  writes the workspace settings that point it at the schemas of a Kubemoot release, so a new
+  crew opens with no Problems and no cluster. Connected, the cluster's own schema is also
+  offered. Lint leaves the schema of a file the YAML extension checks to it, so a misspelled
+  field is one problem, and still checks the Helm templates the YAML extension does not read.
+- **ADL.** `.adl` files, and the `content` of a PromptModule and the `testContent` of a
+  fitness scenario in YAML (and in a chart's templates), are highlighted as ADL: keywords,
+  `DEFINE` scopes, constants, strings, comments, and `${agent.tools}` placeholders. The
+  language also gives `#` line comments and bracket pairs.
+- **Tooltips.** Every view, tree item, command, status bar item, page heading, table column,
+  and button says what it is or does in a tooltip: hover it, or tab to it in a page. The
+  terms use the Kubemoot dashboard's definitions, so the two say the same thing.
 
 ### Rename a crew
 
@@ -187,19 +218,29 @@ clean chart reports **Lint: helpdesk has no problems.**
 
 ## 5. Deploy it
 
-Choose **Deploy to a Moot...** (the rocket on a source). CrewForge asks which Moot the
+Choose **Deploy to a Moot...** (the rocket on a source). A source whose git checkout is
+behind its upstream gets a warning first, from git's own state. CrewForge asks which Moot the
 crew goes to, and lists the Moots you may view by name, the last one you picked for this
 source first. A crew names no Moot, so the same crew runs in any of them. Choose **New
-Moot...** to make one: CrewForge asks for a name (starting from `crew-helpdesk`) and an
-optional namespace pattern, creates the cluster-scoped Moot, and waits until the operator
-reports the namespace it made. CrewForge never creates a namespace itself. Then it runs,
-in the Moot's namespace (here `crew-helpdesk`):
+Moot...** to make one: the New Moot form opens, and you deploy again once the new Moot is
+Ready. CrewForge never creates a namespace itself. Then it asks for the channel (a Helm
+chart or plain manifests) when more than one applies, and for one confirmation that names
+the crew, the Moot, and the steps it takes. It runs, in the Moot's namespace (here
+`crew-helpdesk`):
 
 ```bash
 helm upgrade --install helpdesk <chart folder> --namespace crew-helpdesk
 ```
 
 A bundle of plain manifests deploys with `kubectl apply --server-side` instead.
+
+A source deploys the version its release build would stamp: the newest `vX.Y.Z` tag of its
+git repository goes on the chart and on every image tag that git holds as `0.0.0`. A chart or
+bundle that holds no `0.0.0` needs no tag. One that does deploys as it is when the repository
+has no tag, and the progress says "no release tag found, deployed the chart's own version".
+The progress names both sides ("Deploying crew X to Moot Y") and ends when every agent is
+Ready or waits on something the cluster explains: an accelerator, an image that cannot be
+pulled, or no room to schedule. **Redeploy** keeps the channel the crew already uses.
 
 What you see: a progress notification that follows the crew until the operator has seen
 the deploy and the Crew and all its agents report ready. Cancel the notification to stop
@@ -249,7 +290,7 @@ the prompt that shaped it.
 
 A turn that goes wrong keeps what went wrong under the answer: an agent that failed, could
 not run, or had not finished, an error from the crew's discussion gateway, a timeout, or
-a stop. With `crewforge.dashboardUrl` set, **Open this turn in the Kubemoot dashboard**
+a stop. With `crewforge.dashboardUrl` set, **Open in the Moot**
 opens the dashboard's Discussions page for the full thread.
 
 For the objects as the cluster holds them, open the crew dashboard's **Live** tab, or

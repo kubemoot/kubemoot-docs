@@ -16,7 +16,7 @@ and what it tells you when it cannot reach one.
 | A kubeconfig with access to a cluster that runs the [Kubemoot operator](../../../introduction/installation/) | Everything. CrewForge lists the crews your account can read. |
 | `kubectl` on your PATH | Deploying a bundle of plain manifests (`kubectl apply --server-side`). |
 | `helm` on your PATH | Deploying a crew chart, and Lint. Without it, Lint says where to get it. |
-| [`kmctl`](../../../user-guides/kmctl/#install) on your PATH, a current release (its `kmctl create` takes `--display-name`) | **New Kubemoot Crew Here** and **Create Crew**, which run `kmctl create --chart` to scaffold the starter crew. CrewForge checks kmctl before it asks you anything and names the minimum it needs. |
+| [`kmctl`](../../../user-guides/kmctl/#install) on your PATH, a current release (its `kmctl create` takes `--display-name`) | **New Kubemoot Crew Here** and **Add Crew...**, which run `kmctl crew init` (or `kmctl create --chart`) to scaffold the starter crew. CrewForge checks kmctl before it asks you anything. When kmctl is missing or too old, the message names the path searched, the version found and the version needed, and offers **Open Releases**. CrewForge scaffolds with `kmctl crew init` when your kmctl has it, and with `kmctl create` on an older release. |
 | `git` on your PATH (optional) | Recording the revision a crew was deployed from, and deploying an earlier commit. |
 
 Browsing crews and chatting need only the kubeconfig. Developing a crew needs the rest.
@@ -61,9 +61,15 @@ CrewForge reads the kubeconfig from, in order:
 It uses the kubeconfig's current context unless the `crewforge.context` setting names
 another.
 
-- **CrewForge: Select Kubeconfig File** points CrewForge at a different file.
+- **CrewForge: Select Kubeconfig File** points CrewForge at a different file. Its dialog
+  opens in the folder of the first file in `KUBECONFIG`, else in `~/.kube`.
 - **CrewForge: Select Kubernetes Context** (the server icon on the Moots view,
   or the connection item in the status bar) switches cluster.
+
+VS Code started from the Dock or the Start menu does not see a `KUBECONFIG` exported in a
+terminal. Point CrewForge at the file with **Select Kubeconfig File**, or start VS Code from
+the terminal. If the path is a folder, or no file is there, CrewForge says so in plain words
+and names the command.
 
 By default CrewForge reads the namespace your kubeconfig context sets, and every
 namespace when the context sets none or that namespace holds no crews. To choose the
