@@ -2,8 +2,10 @@
 # these same targets), so local and CI cannot drift. The pre-push hook
 # (.pre-commit-config.yaml) calls it too.
 #
-#   verify-checks  brand copies, the script pinning test, the release rules, the recording tapes
+#   verify-checks  brand copies, the script pinning test, the release rules, the recording tapes,
+#                  the writing style (Vale), public safety (patterns and gitleaks), Markdown lint and spelling
 #   build-site     the Hugo build and the check that it rendered (the build-site action calls it)
+#   verify-links   the offline link and anchor check over the built site (scripts/check-links.sh)
 #   verify-serve   nginx serves the built site with the image's nginx.conf (needs nginx; a
 #                  developer host without passwordless sudo for nginx skips it)
 # hugo.toml mounts the component docs from ../kubemoot/docs; without that checkout beside this
@@ -12,7 +14,7 @@
 SITE_URL ?= https://kubemoot.org/
 TAPE_BIN ?= $(CURDIR)/.tools/bin
 
-.PHONY: verify verify-checks build-site verify-serve
+.PHONY: verify verify-checks build-site verify-links verify-serve
 
 # verify runs its steps in order (verify-serve reads the built public/), and a bare `make` keeps
 # running the recordings target as before.
@@ -20,7 +22,7 @@ TAPE_BIN ?= $(CURDIR)/.tools/bin
 .DEFAULT_GOAL := recordings
 
 verify: verify-checks
-	@if [ -d ../kubemoot/docs ]; then $(MAKE) build-site && $(MAKE) verify-serve; \
+	@if [ -d ../kubemoot/docs ]; then $(MAKE) build-site && $(MAKE) verify-links && $(MAKE) verify-serve; \
 	else echo "verify: ../kubemoot/docs not found, skipping the site build and the serve checks"; fi
 
 verify-checks:
@@ -43,6 +45,9 @@ build-site:
 	  && test -f public/docs/introduction/quickstart/index.html \
 	  && [ "$$pages" -ge 60 ] \
 	  || { echo "the site did not render ($$pages pages); the component docs mount is probably empty" >&2; exit 1; }
+
+verify-links:
+	scripts/check-links.test.sh && scripts/check-links.sh public
 
 verify-serve:
 	@if [ "$$(id -u)" -eq 0 ] || sudo -n true 2>/dev/null || [ -n "$$NGINX_BIN" ]; then \
