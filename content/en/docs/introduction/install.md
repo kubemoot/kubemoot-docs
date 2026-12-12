@@ -10,7 +10,7 @@ description: "One command brings up Kubemoot on one machine: it finds your accel
 
 Install these first, then run one command.
 
-- **Windows (PowerShell):** Docker Desktop, Ollama (set `OLLAMA_HOST=0.0.0.0` as a user environment variable, then restart it), and `winget install Helm.Helm Kubernetes.kind`. Open a new window afterwards.
+- **Windows (PowerShell):** Docker Desktop, Ollama (for a server on this machine, set `OLLAMA_HOST=0.0.0.0` as a user environment variable, then restart it), and `winget install Helm.Helm Kubernetes.kind`. Open a new window afterwards.
 - **WSL or Linux:** Docker Engine, Ollama, `helm`, `kind` and `kubectl`. Do not use `sudo` for kmctl.
 - **macOS:** Docker Desktop, Ollama, then `brew install helm kind kubectl`. Do not use `sudo`.
 
@@ -118,7 +118,11 @@ attaches them as `installer-manifests.tar.gz` with signed checksums, and `--mani
    message before it changes anything.
 2. **Which model server.** Where the crew's models run, named by the server and where it runs: "Ollama 0.9.1
    on this machine (http://localhost:11434)" (the version is read from the server and left out when it does not say), or "A small model on the CPU in the cluster (answers will be
-   slow)". The menu says "Next you choose the model it runs."
+   slow)". The menu says "Next you choose the model it runs." The menu always ends with "A model server at another
+   address", which takes any URL, host name or IP address, with an optional port (a name with no port is taken as
+   Ollama's, 11434). It checks that the server answers as Ollama or as an OpenAI-compatible server, and when it does
+   not, it says why and asks again or goes back to the menu. When no server was found, the menu says so and names
+   this option for a server on another machine, such as Ollama on a gaming PC while kmctl runs on a laptop.
 3. **Which model.** With Ollama, the question "Which model should the crew use?".
 
 In the menus, Esc goes back to the previous question with your last answer preselected, and what follows it is
@@ -303,9 +307,22 @@ When Ollama lacks the model, the install downloads it first, shows the progress,
 size before it starts. If the download fails, the install stops before it changes the cluster and says
 how to retry (`ollama pull NAME`, then `kmctl install` again). `--download-timeout` sets how long it may take.
 
-With an NVIDIA GPU and no model server on the machine, the install says so and offers two choices: stop,
-so you can install Ollama from <https://ollama.com/download> and run `kmctl install` again, or run the
-small CPU model in the cluster (slow).
+With no model server found, the install says so and offers three choices: stop, so you can install Ollama from
+<https://ollama.com/download> and run `kmctl install` again, run the small CPU model in the cluster (slow, and the
+accelerator is not used), or give the address of a model server on another machine.
+
+## How kmctl finds the model server
+
+kmctl looks at these addresses, in this order, and lists each server it finds once, with its models:
+
+1. `--model-endpoint URL`, when given. It is the only address looked at, and it can name any host, not only this machine.
+2. The address the `OLLAMA_HOST` environment variable names, read the way Ollama reads it. A value with no scheme is
+   `http`, and with no port it is port 11434. An `http://` or `https://` URL with no port uses 80 or 443. A host of
+   `0.0.0.0`, or an empty host, means this machine.
+3. This machine, on port 11434 (Ollama) and port 8000 (an OpenAI-compatible server such as vLLM).
+
+With `--yes` nothing is asked: `OLLAMA_HOST` is honored, and with no server found the CPU model is used. With
+`--model-server host` and no server found, the install stops and names `--model-endpoint`.
 
 ## Why the model is configured
 
@@ -318,6 +335,10 @@ accelerator memory on the crew's first call. The crew uses the variant, and its 
 install stops before it changes the cluster. To change the window, configure it again with another
 `num_ctx` (the model file shows the command) and edit `contextLength` to match. `kmctl uninstall` removes
 the configured variant only when the install made it, and never the base model.
+
+`model.yaml` also holds a Model for the base model with `disabled: true`. Ollama reports the base model too, and
+Kubemoot's catalog would offer it at the short window Ollama serves it at, so the crew uses only the copy with the
+larger context window.
 
 ## The model file
 
@@ -336,7 +357,7 @@ A file from an earlier install is shown (the summary names its model) before it 
 
 ## How the cluster reaches Ollama
 
-The cluster must reach the model server on this machine, and the install picks the address by the target, before it
+The cluster must reach the model server, and for a server on this machine the install picks the address by the target, before it
 writes `model.yaml`. The plan (and `--dry-run`) prints the address and why.
 
 | Target | Address the cluster uses |
@@ -347,6 +368,10 @@ writes `model.yaml`. The plan (and `--dry-run`) prints the address and why.
 | k3d | `host.k3d.internal` |
 | k3s or another cluster whose node is this machine | the node's InternalIP, when it is one of this machine's addresses |
 | Any other cluster | the server's own address when it is not a loopback address; a loopback address is refused |
+
+A model server on another machine is used at the address it was given, and the cluster's nodes must be able to reach that
+host and port (a firewall, or a server bound to its own loopback address only, blocks it). The rest of this section and
+the `OLLAMA_HOST=0.0.0.0` advice apply only to a server on this machine.
 
 Ollama listens only on 127.0.0.1 unless `OLLAMA_HOST=0.0.0.0` is set, and then the cluster cannot reach it. The install
 waits for the model server to turn Ready; when it does not, the hint names the address it tried. On Linux add
@@ -394,8 +419,8 @@ trust. The nodes pull the images, so they need to know that too:
 
 - **A new kind cluster:** kmctl makes it with containerd's `certs.d` enabled and writes a `hosts.toml` for the
   registry into each node (pull and resolve, TLS not verified).
-- **Docker Desktop Kubernetes:** it cannot pull from a private registry, and kmctl cannot change it. The plan warns and
-  recommends a new kind cluster. A public registry with credentials and a verified certificate needs nothing.
+- **Docker Desktop Kubernetes:** it cannot pull from a private registry, and kmctl cannot change it. kmctl stops at the
+  plan, even with `--yes`, and suggests a new kind cluster. A public registry with credentials and a verified certificate needs nothing.
 
 - **Any other existing cluster:** its nodes must allow the registry themselves. kmctl warns and goes on.
 
@@ -519,7 +544,7 @@ cluster reaches Ollama.
 
 Docker Desktop's Kubernetes cannot pull from a private registry or one with an untrusted certificate, even when Docker is
 logged in to it: its nodes pull through Docker's registry mirror, which kmctl cannot configure. When you combine
-`--source` with a private registry and that target, the plan shows a Warning row and recommends a new kind cluster, which
+`--source` with a private registry and that target, kmctl stops at the plan, even with `--yes`, changes nothing and suggests a new kind cluster, which
 kmctl does set up to pull (see
 [Test an unpublished candidate from your own registry](#test-an-unpublished-candidate-from-your-own-registry)).
 Choose "A new kind cluster" in the first question, or pass `--new-kind`.
