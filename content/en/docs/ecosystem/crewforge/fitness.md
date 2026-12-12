@@ -99,11 +99,12 @@ It lists the crew's runs, newest first, and the selected one in detail:
 - **iterations** done out of total, and how many passed, failed, and errored;
 - start, end, and duration, and the results workbook;
 - for a suite, each **scenario's** iterations and outcomes with their mean duration and
-  judge score, and where the deferred judge stands;
+  judge score and the judge's one-line reason, and where the deferred judge stands (read from the suite's status);
 - for a single run, its **assertions**.
 
 The page reads again every few seconds while a run is going. **Open XLSX** downloads the
-results workbook from the Kubemoot dashboard when `crewforge.dashboardUrl` is set.
+results workbook from the Kubemoot dashboard, and **Open in Kubemoot dashboard** opens its
+Fitness page for the transcripts, both when `crewforge.dashboardUrl` is set.
 
 ## Pause, resume, and stop
 

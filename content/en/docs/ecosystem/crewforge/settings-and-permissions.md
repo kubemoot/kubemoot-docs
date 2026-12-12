@@ -18,13 +18,13 @@ Open **Settings** in VS Code and search for `crewforge`.
 | `crewforge.tokenServiceAccount` | empty | `NAMESPACE/NAME` of a ServiceAccount to mint a ten-minute token for when you ask a crew, for a kubeconfig that signs in with a client certificate and so has no bearer token. You need `create` on `serviceaccounts/token` for it; the crew then sees that ServiceAccount as the caller. Empty sends the kubeconfig's own token. Memory does not use it: memory reads and changes go through the reports API with your own access. Only a door that checks who is asking (a Moot's `spec.door.access`) uses it. |
 | `crewforge.oidcClientId` | `crewforge` | The client id CrewForge signs you in with at the identity provider a Moot names in `spec.door.access.oidc`. See [Sign in to a Moot that checks who is asking](#sign-in-to-a-moot-that-checks-who-is-asking). |
 | `crewforge.tokenAudiences` | `[]` | Audiences the minted token is bound to, for a crew that lists `tokenAudiences` in `spec.discussion.access`. Used only with `crewforge.tokenServiceAccount`. |
-| `crewforge.dashboardService` | empty | The Kubemoot dashboard's Service as `namespace/name:port`. CrewForge reads it through the Kubernetes service proxy, read-only, for thread counts, discussion failures, fitness scores, and archived iterations. Empty finds the Service labelled `app.kubernetes.io/part-of=kubemoot` whose `app.kubernetes.io/name` is `dashboard` (the operator chart's subchart) or `kubemoot-dashboard` (a standalone install). Add an optional base path, `namespace/name:port/base`, when the dashboard serves under a path such as `/dashboard`. |
 | `crewforge.yamlFormat` | `yaml` | How Show Live YAML, Show Source YAML, and Compare with Live write an object. `yaml` is block YAML. `kyaml` is KYAML, the strict YAML subset `kubectl get -o kyaml` prints: every string quoted, maps in `{ }`, lists in `[ ]`. KYAML is still valid YAML. |
 | `crewforge.dashboardUrl` | empty | The address of the [Kubemoot dashboard](../../../operating/dashboard/) for this cluster. **Powered by Kubemoot** in a chat opens it, and **Open in the Moot** appears under an answer only when this is set. Behind a `kubectl port-forward`, use the local address. Empty makes **Powered by Kubemoot** open this setting. |
 
-The Kubemoot dashboard is optional. Without it, the parts of the crew and fitness
-dashboards that come from it (discussion counts, agent failures, judge scores, and the
-results workbook download) say they are not available.
+The Kubemoot dashboard is optional. CrewForge reads fitness results, judge scores, and
+crew state from the Kubernetes API, and never reads the dashboard's own API. The dashboard
+address only gives you links: **Open in Kubemoot dashboard** for transcripts, and **Open XLSX**
+for a suite's results workbook.
 
 ## What your account needs
 
@@ -78,8 +78,6 @@ cannot be read says so instead of failing the whole view.
 
 **Dashboards** (each optional)
 
-- `get` on `services/proxy` of the Kubemoot dashboard, and `list` on `services` to find
-  it.
 - `list` on `deployments`, or `get` on the Crew CRD, to find the operator's version.
 - `patch` on `crewfitnesssuites`, and `delete` on `crewfitnesses`, for Pause, Resume,
   and Stop.
