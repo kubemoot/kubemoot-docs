@@ -10,22 +10,19 @@ description: "One command brings up Kubemoot on one machine: it finds your accel
 
 Install these first, then run one command.
 
-- **Windows (PowerShell):** Docker Desktop, Ollama (for a server on this machine, set `OLLAMA_HOST=0.0.0.0` as a user environment variable, then restart it), and `winget install Helm.Helm Kubernetes.kind`. Open a new window afterwards.
-- **WSL or Linux:** Docker Engine, Ollama, `helm`, `kind` and `kubectl`. Do not use `sudo` for kmctl.
-- **macOS:** Docker Desktop, Ollama, then `brew install helm kind kubectl`. Do not use `sudo`.
-
-```sh
-kmctl install
-```
-
-kmctl itself comes from the download script. It picks your operating system and processor, downloads the `kmctl`
-release, checks its checksum (and its Sigstore signature when `cosign` is installed), puts it under `~/.kmctl/bin`, and
-starts `kmctl install`. Nothing is installed outside `~/.kmctl`, no `sudo` is used, and no shell profile is edited. Add
-`~/.kmctl/bin` to your `PATH` to run `kmctl` again later.
+- **Windows (PowerShell):** Docker Desktop, [Ollama](https://ollama.com/download) (for a server on this machine, set `OLLAMA_HOST=0.0.0.0` as a user environment variable, then restart it), and `winget install Helm.Helm Kubernetes.kind`. Open a new window afterwards.
+- **WSL or Linux:** Docker Engine, Ollama, `helm`, `kind` and `kubectl`. Do not use `sudo` for kmctl. The [Linux tools](#linux-tools-without-sudo) section has the commands.
+- **macOS:** Docker Desktop, [Ollama](https://ollama.com/download), then `brew install helm kind kubectl`. Do not use `sudo`.
 
 ```sh
 curl -fsSL https://kubemoot.org/get-kmctl | sh -
 ```
+
+The download script picks your operating system and processor, downloads the `kmctl` release, checks its checksum (and
+its Sigstore signature when `cosign` is installed), and puts it under `~/.kmctl/bin`. In a terminal it then runs
+`kmctl install`; otherwise it prints "Next: kmctl install". Flags after `sh -s --` go to `kmctl install`. Nothing is
+installed outside `~/.kmctl`, no `sudo` is used, and no shell profile is edited. Add `~/.kmctl/bin` to your `PATH` to
+run `kmctl` again later.
 
 Every answer has a flag, and a fully flagged run asks nothing:
 
@@ -33,18 +30,26 @@ Every answer has a flag, and a fully flagged run asks nothing:
 curl -fsSL https://kubemoot.org/get-kmctl | sh -s -- --plain --yes --new-kind --model-server cpu
 ```
 
-Without Ollama, or with no accelerator, the install can run a small CPU model in the cluster. The first CPU install
-downloads about 6 GB, so it takes longer on a slow connection, and kmctl shows the download as it goes. When it ends,
-[When it finishes](#when-it-finishes) shows what you get and the command to ask the crew a question. The sections
-below hold the detail.
+**Ollama.** Start Ollama before you install (`ollama serve`, or the desktop app) so the install uses your machine's
+accelerator. On Linux, install it with `curl -fsSL https://ollama.com/install.sh | sh`; for Windows and macOS use the
+[download page](https://ollama.com/download). With no Ollama server answering, `--yes` picks the CPU model: it runs in
+the cluster, downloads about 6 GB the first time and needs 10 GB of free memory (see [The CPU model](#the-cpu-model)).
+kmctl shows the download as it goes. When the install ends, [When it finishes](#when-it-finishes) shows what you get
+and the command to ask the crew a question. The sections below hold the detail.
 
 `kmctl install` installs Kubemoot on one machine from the published charts: the operator, NATS
 (the moot's message bus, always installed) and a starter crew named `hello`. It needs `kubectl` and
 `helm`, and `docker` and `kind` for a new kind cluster. It runs on Linux, macOS and Windows (PowerShell; WSL works too).
 
+### If the install stops
+
+A failed step prints the path of its log. Fix the cause, then resume with:
+
 ```sh
-kmctl install
+kmctl install --context kind-kubemoot --rerun
 ```
+
+Images already downloaded are kept.
 
 ## Before you start
 
@@ -78,9 +83,25 @@ Windows Terminal and current PowerShell windows draw the menus. kmctl keeps its 
 writes to your own kubeconfig and `~/.config/kubemoot`, and an elevated run would write them for the wrong user.
 Check with the same four commands.
 
-**Linux.** Install Docker Engine and Ollama, then helm (`curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash`),
-kind (the release download line in [kind's quick start](https://kind.sigs.k8s.io/docs/user/quick-start/#installation)) and
-kubectl. Do not use `sudo` for `kmctl install` itself. Check with the same four commands.
+**Linux.** Install Docker Engine and Ollama, then the three tools below. Do not use `sudo` for `kmctl install` itself.
+Check with the same four commands.
+
+### Linux tools without sudo
+
+These commands put `kind`, `kubectl` and `helm` (for amd64) in `~/.local/bin`:
+
+```sh
+mkdir -p ~/.local/bin
+curl -fsSLo ~/.local/bin/kind https://github.com/kubernetes-sigs/kind/releases/latest/download/kind-linux-amd64
+curl -fsSLo ~/.local/bin/kubectl "https://dl.k8s.io/release/$(curl -fsSL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+chmod +x ~/.local/bin/kind ~/.local/bin/kubectl
+curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | USE_SUDO=false HELM_INSTALL_DIR=~/.local/bin bash
+```
+
+`~/.local/bin` must be on your `PATH`; add `export PATH="$HOME/.local/bin:$PATH"` to your shell profile and open a new
+shell. For other processors see the install pages of [kind](https://kind.sigs.k8s.io/docs/user/quick-start/#installation),
+[kubectl](https://kubernetes.io/docs/tasks/tools/) and [helm](https://helm.sh/docs/intro/install/). If you use snap,
+`kubectl` and `helm` need `snap install --classic`.
 
 The cluster needs **Kubernetes 1.35 or later**, with containerd 2.1 or CRI-O 1.31 or later, because the vector store
 mounts its pgvector extension as an image volume (the current `kind` node image qualifies), a default StorageClass, and
@@ -110,7 +131,7 @@ attaches them as `installer-manifests.tar.gz` with signed checksums, and `--mani
    (the menu marks yours "your current kubectl context"). Every install can be removed with
    `kmctl uninstall --context NAME`: it removes what the install added, and for a new kind cluster it
    deletes the cluster. A context that already has Kubemoot is listed with its version when kmctl can read
-   it ("already has Kubemoot 0.97.0; kmctl does not install over it"), read from the `kubemoot-operator`
+   it ("already has Kubemoot X.Y.Z; kmctl does not install over it"), read from the `kubemoot-operator`
    Helm release, else from the operator Deployment's image tag. Picking it gets the refusal. A context that
    does not answer says why (a timeout reads "did not answer in 3 s"): Docker Desktop's context asks you to start Docker Desktop and turn on its
    Kubernetes (Settings, Kubernetes), a `kind-*` context asks you to start Docker (Docker Desktop, or the
@@ -140,7 +161,7 @@ release candidate takes both, with `--source`), and manifests of an older releas
 
 ## What the install shows
 
-Every run uses one layout, from the first check to the last command. Each section opens with a rule:
+Every run uses one layout, from the first check to the last command. Version numbers in the sample screens are placeholders (`X.Y.Z`); yours show the real ones. Each section opens with a rule:
 
 1. **Kubemoot Installer** is the title rule, with the kmctl version at its right.
 2. **Checking this machine** is a trail of checks: the installer files (downloaded and verified), your clusters, the
@@ -155,7 +176,7 @@ The checks come first, so a missing tool or an unreachable cluster stops the ins
 ```text
 ── Checking this machine ──────────────────────────────────────────────────────
 
-  ┌  Installing Kubemoot 0.99.0
+  ┌  Installing Kubemoot X.Y.Z
   │
   ◇  Installer files: downloaded and verified
   ◇  Clusters: 2 in your kubeconfig
@@ -178,7 +199,7 @@ limit is the smaller), where the model file goes, and what is and is not install
 
   Where           a new kind cluster named kubemoot (context kind-kubemoot)
                   (set by --new-kind)
-  Kubernetes      v1.37.0 (kind 0.33, kindest/node:v1.37.0)
+  Kubernetes      vX.Y.Z (kind X.Y.Z, kindest/node:vX.Y.Z)
   Accelerator     NVIDIA GeForce RTX 5070 Laptop GPU, 8 GB
   Model server    Ollama on this machine (http://localhost:11434) (set by
                   --model-server)
@@ -188,7 +209,7 @@ limit is the smaller), where the model file goes, and what is and is not install
   Cluster memory  needs 3.0 GiB; 16.0 GiB free (Docker did not say how much it
                   may use)
   Model file      CONFIG_DIR/model.yaml (new)
-  Installs        Kubemoot 0.99.0, NATS (the message bus), and the crew hello
+  Installs        Kubemoot X.Y.Z, NATS (the message bus), and the crew hello
                   with its Moot (set by --version)
   Left out        Observability (Grafana, Prometheus, Tempo); see
                   https://kubemoot.org/docs/introduction/install/#add-observability
@@ -216,7 +237,7 @@ is not yet ready. A step that waits stops early when an image cannot be pulled, 
 ```text
 Installing ─────────────────────────────────────────────────────────────────
 
-  ┌  Kubemoot 0.99.0 into kind-kubemoot
+  ┌  Kubemoot X.Y.Z into kind-kubemoot
   │
   ◇  Configuring qwen3:8b for Kubemoot (16k context)                      0:00
   ◇  Preparing the cluster                                                0:00
@@ -384,12 +405,12 @@ and restart it.
 A maintainer can publish chosen release candidates. To install one, name its version:
 
 ```sh
-kmctl install --version 0.98.0-rc.66
+kmctl install --version X.Y.Z-rc.N
 ```
 
 kmctl looks up the candidate's prerelease on GitHub, downloads its installer manifests and checks them against
 the same checksum and keyless signature as a final release, and takes the chart and images from GHCR at that
-version. It names the candidate on its first line ("Installing Kubemoot 0.98.0-rc.66 (a release candidate, for
+version. It names the candidate on its first line ("Installing Kubemoot X.Y.Z-rc.N (a release candidate, for
 testing)"). A candidate that is not published, or is still a draft, is refused with nothing changed: ask a
 maintainer to publish it, or use `--source` with `--manifests` for a registry you can reach. Without `--version`,
 the install takes the newest final release, never a candidate, and `--source` still wins over GHCR.
@@ -401,7 +422,7 @@ pull-only account. Point kmctl at the registry project, the Docker config file t
 installer manifests of the candidate (a Kubemoot checkout's `quickstart` directory at its commit):
 
 ```sh
-kmctl install --version 0.98.0-rc.67 --source oci+http://registry.example.com/kubemoot \
+kmctl install --version X.Y.Z-rc.N --source oci+http://registry.example.com/kubemoot \
   --insecure-registry --registry-auth ~/.config/kubemoot/pull.json --manifests ./quickstart
 ```
 
@@ -442,7 +463,7 @@ starter crew reports Ready, each of its agents is up, and the model server answe
 the embedding model the crew uses. Then the install prints the result and the next steps:
 
 ```text
-── Kubemoot 0.99.0 is installed (kind-kubemoot) ───────────────────────────────
+── Kubemoot X.Y.Z is installed (kind-kubemoot) ───────────────────────────────
 
   Context  kind-kubemoot (your current context is unchanged)
   Models   chat qwen3:8b-kubemoot, embeddings nomic-embed-text
@@ -553,7 +574,7 @@ On a Mac with Apple silicon, turn on Rosetta in Docker Desktop (Settings, Genera
 
 ## Uninstall
 
-`kmctl uninstall` removes what the install recorded, in the same layout as the install, and asks before it deletes:
+`kmctl uninstall` removes what the install recorded, in the same layout as the install, and asks before it deletes (without a terminal, pass `--yes`):
 
 ```sh
 kmctl uninstall --context kind-kubemoot     # remove that install
