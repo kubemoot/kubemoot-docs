@@ -2,13 +2,13 @@
 # Lints the Markdown content with markdownlint-cli2 (.markdownlint-cli2.jsonc) and spell
 # checks it with cspell (cspell.json and the project word list .cspell/kubemoot-words.txt).
 # Both are npm devDependencies pinned in package.json and package-lock.json: run `npm ci`
-# first. Both run even when the first fails, so one run shows every finding.
+# first (MARKDOWN_TOOLS_DIR names another bin directory; a missing tool exits 2). Both run even when the first fails, so one run shows every finding.
 #   scripts/check-markdown.sh [DIR]     (default: content)
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 dir="$(cd "${1:-$root/content}" && pwd)"
-bin="$root/node_modules/.bin"
+bin="${MARKDOWN_TOOLS_DIR:-$root/node_modules/.bin}"
 for tool in markdownlint-cli2 cspell; do
   [[ -x "$bin/$tool" ]] || {
     echo "check-markdown: $tool is not installed; run: npm ci" >&2

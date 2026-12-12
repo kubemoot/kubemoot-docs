@@ -1,34 +1,28 @@
 #!/usr/bin/env bash
-# Installs the pinned documentation check tools (scripts/tool-versions) into BIN_DIR from
-# their GitHub release archives, only the ones named, and fails unless each download matches
-# its pinned sha256. A tool already installed at the pinned version is left alone. linux x86_64.
+# Installs the pinned documentation check tools (tapes/tool-versions) into BIN_DIR from their
+# GitHub release archives, only the ones named, each through install_verified (sha256 checked
+# before anything is installed). A tool already installed at the pinned version is left alone,
+# without a download. An unknown tool exits 2. linux x86_64.
 #   scripts/install-check-tools.sh BIN_DIR TOOL...     (TOOL: vale, gitleaks, lychee)
 set -euo pipefail
 
-root="$(cd "$(dirname "$0")/.." && pwd)"
-# shellcheck source=scripts/tool-versions
-. "$root/scripts/tool-versions"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=tapes/tool-versions
+. "$root/tapes/tool-versions"
+# shellcheck source=scripts/install-lib.sh
+. "$root/scripts/install-lib.sh"
 me="install-check-tools"
 bin="${1:?usage: install-check-tools.sh BIN_DIR TOOL...}"
 shift
-mkdir -p "$bin"
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
 
-# install_tool TOOL VERSION SHA256 URL ARCHIVE_PATH_OF_BINARY
+# install_tool TOOL VERSION SHA256 URL MEMBER
 install_tool() {
-  local tool="$1" version="$2" sha="$3" url="$4" member="$5" archive="$work/$1.tar.gz"
+  local tool="$1" version="$2"
   if "$bin/$tool" --version 2>/dev/null | grep -qF "$version"; then
     echo "${me}: $tool $version already installed"
     return 0
   fi
-  curl -fsSL -o "$archive" "$url"
-  echo "$sha  $archive" | sha256sum --check --status || {
-    echo "${me}: checksum mismatch for $tool $version" >&2
-    return 1
-  }
-  tar -xzf "$archive" -C "$work" "$member"
-  install -m 0755 "$work/$member" "$bin/$tool"
+  install_verified "$4" "$3" "$5" "$bin/$tool"
   echo "${me}: installed $tool $version in $bin"
 }
 

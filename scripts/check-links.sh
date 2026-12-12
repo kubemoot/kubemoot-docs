@@ -3,7 +3,8 @@
 # lychee (pinned in scripts/tool-versions): every link to a page, a file, or a heading anchor
 # on the site must resolve. Absolute links to https://kubemoot.org/ are checked against the
 # build, a link to a directory page such as /docs/reference/models#binding is checked against
-# that page's index.html, and links to other sites are not fetched (--offline); the live
+# that page's index.html, llms.txt and the other text files are scanned along with the HTML (the
+# llms.txt check in check-site.sh stays as well), and links to other sites are not fetched (--offline); the live
 # site check covers those.
 #   scripts/check-links.sh [PUBLIC_DIR]
 set -euo pipefail
@@ -13,6 +14,10 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/check-tools-lib.sh"
 
 public="$(cd "${1:-$here/../public}" && pwd)"
+[[ -f "$public/index.html" ]] || {
+  echo "check-links: $public has no index.html; build the site first (make build-site)" >&2
+  exit 2
+}
 lychee="$(tool_bin lychee)"
 
 # Remaps (the first that matches applies, they do not chain): the site's own absolute URLs

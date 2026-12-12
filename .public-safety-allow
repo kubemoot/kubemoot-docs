@@ -1,5 +1,7 @@
 # Real false positives of scripts/check-public-safety.sh, one per line:
 #   PATH|PATTERN|REASON
-# PATH is a file path relative to the repository root, PATTERN is the pattern name the
-# check prints (or * for all of them), and REASON says why the match is safe in public. A
-# line without a reason is an error. No entries are needed today.
+# PATH is a file path relative to the repository root, PATTERN is the pattern name the check
+# prints (or * for all of them), and REASON says why the match is safe in public. An entry
+# covers exactly that file and that pattern: it never hides the same pattern in another file
+# or another pattern in the same file (except *). A line without a reason is an error.
+# No entries are needed today.

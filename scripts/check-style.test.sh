@@ -31,6 +31,7 @@ expect_status "brand crewForge fails" 1 "$here/check-style.sh" "$(page brand 'Op
 expect_status "brand Crew Forge fails" 1 "$here/check-style.sh" "$(page brand2 'Open Crew Forge now.')"
 expect_status "production-grade fails" 1 "$here/check-style.sh" "$(page prod 'The homelab is production-grade.')"
 expect_status "master fails" 1 "$here/check-style.sh" "$(page master 'The master node.')"
+expect_status "git master reference passes" 0 "$here/check-style.sh" "$(page gitmaster 'Rename git master to main, and the master branch too.')"
 expect_status "GPU is a warning only" 0 "$here/check-style.sh" "$(page gpu 'The GPU is busy.')"
 expect_status "code block is skipped" 0 "$here/check-style.sh" "$(page code "${fence}
 a ${em} b, honestly
@@ -40,5 +41,6 @@ Inline \`crewForge ${em}\` is code.")"
 mkdir -p "$work/fm"
 printf -- '---\ntitle: really %s\n---\n\nPlain text.\n' "$em" >"$work/fm/page.md"
 expect_status "front matter is skipped" 0 "$here/check-style.sh" "$work/fm"
+expect_status "a missing Vale binary fails" 2 env VALE_BIN=/nonexistent "$here/check-style.sh" "$work/clean"
 
 finish

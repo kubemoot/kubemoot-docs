@@ -65,6 +65,7 @@ you can swap. Kubemoot builds the moot and convenes the rest.
 {{% /blocks/section %}}
 
 {{% blocks/section color="light" %}}
+
 ## What Kubemoot stands on
 
 You declare the crew and how it decides; Kubemoot runs the discussion. Each of these
@@ -81,6 +82,7 @@ See [What it builds, what it convenes](/docs/introduction/why-kubemoot/#what-it-
 {{% /blocks/section %}}
 
 {{% blocks/section color="white" %}}
+
 ## Five-minute start
 
 A CPU trial you can run on a laptop, no accelerator required: one command takes an empty
@@ -100,6 +102,7 @@ your own cluster with an accelerator-backed model server (vLLM is the preferred 
 {{% /blocks/section %}}
 
 {{% blocks/section color="white" %}}
+
 ## The ecosystem
 
 - **Kubemoot** - the operator: the Kubernetes controller and runtime that wire a crew together.
@@ -112,6 +115,7 @@ See **[Ecosystem](/docs/ecosystem/)** for what each component is and how they fi
 {{% /blocks/section %}}
 
 {{% blocks/section color="dark" %}}
+
 ## Community
 
 Kubemoot is an independent open-source project under the Apache 2.0 license.

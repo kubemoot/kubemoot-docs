@@ -3,6 +3,8 @@ message: "Do not use '%s': say 'near high-availability' or 'production-like patt
 level: error
 ignorecase: true
 scope: [paragraph, heading, list, table]
+# A reference to git's old default branch ("git master", "the master branch") is not the
+# word the rule bans, so those two forms pass.
 tokens:
   - production-grade
-  - master
+  - '(?<!git )master(?! branch)'

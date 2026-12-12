@@ -34,5 +34,11 @@ expect_status "missing page fails" 1 "$here/check-links.sh" "$(site page /docs/i
 expect_status "broken anchor fails" 1 "$here/check-links.sh" "$(site anchor /docs/install/#no-such-heading)"
 expect_status "broken anchor on a directory link fails" 1 "$here/check-links.sh" "$(site dir /docs/install#no-such-heading)"
 expect_status "broken absolute link fails" 1 "$here/check-links.sh" "$(site abs https://kubemoot.org/docs/gone/)"
+expect_status "a missing lychee binary fails" 2 env LYCHEE_BIN=/nonexistent "$here/check-links.sh" "$work/good"
+llms="$(site llms /docs/install/)"
+printf -- '- [gone](https://kubemoot.org/docs/gone/)\n' >"$llms/llms.txt"
+expect_status "a broken link in llms.txt fails" 1 "$here/check-links.sh" "$llms"
+mkdir -p "$work/empty"
+expect_status "a directory without index.html fails" 2 "$here/check-links.sh" "$work/empty"
 
 finish
