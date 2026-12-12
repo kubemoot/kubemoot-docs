@@ -31,5 +31,7 @@ zxqvtl --flag
 ${fence}
 
 Run \`zxqvtlx\` or see <https://example.org/zxqvtly>.")"
+mkdir -p "$work/no-tools"
+expect_status "missing tools exit 2" 2 env MARKDOWN_TOOLS_DIR="$work/no-tools" "$here/check-markdown.sh" "$work/clean"
 
 finish

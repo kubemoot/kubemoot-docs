@@ -31,6 +31,8 @@ for a suite's results workbook.
 CrewForge acts as you. Each feature needs only the permissions below, and a part that
 cannot be read says so instead of failing the whole view.
 
+<!-- markdownlint-disable MD036 -->
+
 **Browse crews and chat**
 
 - To list the Moots: `list` on `moots` in the `reports.kubemoot.ai` group, which the

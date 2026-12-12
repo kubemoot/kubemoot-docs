@@ -31,6 +31,7 @@ verify-checks:
 	scripts/install-tape-tools.sh "$(TAPE_BIN)"
 	PATH="$(TAPE_BIN):$$PATH" scripts/check-tapes.sh --validate
 	scripts/release.test.sh
+	scripts/install-check-tools.test.sh
 	scripts/check-style.test.sh && scripts/check-style.sh
 	scripts/check-public-safety.test.sh && scripts/check-public-safety.sh
 	npm ci && scripts/check-markdown.test.sh && scripts/check-markdown.sh

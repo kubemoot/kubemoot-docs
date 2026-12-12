@@ -29,7 +29,6 @@ pkce
 promptfoo
 promptmodules
 pytest
-qube
 qwen
 rollouts
 sandboxed
