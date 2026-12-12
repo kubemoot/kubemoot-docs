@@ -378,7 +378,6 @@ and Runtime.
   cleanup with any invalid retention setting;
 - your **conversations** with it on this computer: conversations, turns, the turn
   answering now, and the newest problems saved with a turn;
-- from the Kubemoot dashboard, the number of discussion threads and agent failures.
 
 A crew's state reads the way Kubemoot reports it. `Ready` means the crew is reconciled as
 declared. A reconciled crew whose models are away shows `WaitingForCapacity` and a warning,
@@ -434,10 +433,11 @@ The Kubernetes API supplies Crews, Agents, and every other Kubemoot object of a 
 fitness runs and their iterations, the operator Deployment, the server version, and the
 CRD schema. The MCP gateway's tool list, read through the Kubernetes service proxy,
 supplies each tool's description and input schema. `helm status` supplies
-release times. CrewForge's saved conversations supply the conversation counts. The
-optional Kubemoot dashboard, read through the Kubernetes service proxy, supplies
-discussion threads, agent failures, and a suite's scores and iterations. Without it,
-those parts say they are not available.
+release times. CrewForge's saved conversations supply the conversation counts. A suite's per-scenario
+results and the judge's progress, scores, and reasons come from the CrewFitnessSuite status
+(`status.scenarios`, `status.judge`), read through the Kubernetes API after the operator has
+removed the iterations. CrewForge reads no Kubemoot dashboard API; with `crewforge.dashboardUrl`
+set, the dashboard is a link for transcripts and the results workbook.
 
 ## Compare with Live, Show Source, and Show Live
 
