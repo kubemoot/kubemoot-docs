@@ -74,7 +74,7 @@ attaches them as `installer-manifests.tar.gz` with signed checksums, and `--mani
    Docker engine in WSL). A new kind cluster also needs Docker running, and the install stops with that
    message before it changes anything.
 2. **Which model server.** Where the crew's models run, named by the server and where it runs: "Ollama 0.9.1
-   on this machine (http://localhost:11434)" (the version is read from the server and left out when it does not say), or "A small model on the CPU in the cluster (answers will be
+   on this machine (`http://localhost:11434`)" (the version is read from the server and left out when it does not say), or "A small model on the CPU in the cluster (answers will be
    slow)". The menu says "Next you choose the model it runs." The menu always ends with "A model server at another
    address", which takes any URL, host name or IP address, with an optional port (a name with no port is taken as
    Ollama's, 11434). It checks that the server answers as Ollama or as an OpenAI-compatible server, and when it does

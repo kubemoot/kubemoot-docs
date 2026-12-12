@@ -10,7 +10,7 @@ Short answers, each one a position you can hold us to, with the page that backs 
 
 Often you should. A frontier model wins open-ended, one-off work where data may leave
 your network and per-token cost is acceptable. Kubemoot is for the other situation:
-data that stays home, cost that is fixed by hardware rather than by usage, behaviour
+data that stays home, cost that is fixed by hardware rather than by usage, behavior
 governed as code, and agents that run where your platform already runs, under its
 RBAC, quotas, and lifecycle. It is not either-or: Claude Code can use a crew as one
 agent through the [crew liaison](../../integrations/crew-liaison/), the frontier model
@@ -150,5 +150,5 @@ voice, one answer. See [About the Name](../about-the-name/).
 
 Ask it in [Discussions](https://github.com/orgs/kubemoot/discussions), open an
 [issue](https://github.com/kubemoot/kubemoot/issues) if something is wrong or missing,
-or write to **moot@kubemoot.org**. Questions that come up more than once end up on
+or write to **<moot@kubemoot.org>**. Questions that come up more than once end up on
 this page.
