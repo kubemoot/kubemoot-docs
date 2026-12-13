@@ -27,6 +27,8 @@ install() { env TOOL_VERSIONS="$1" CHROME_URL="${url}/$2" "$here/install-chrome.
 
 expect_status "a matching download installs an executable chrome" 0 install "$(pins ok "$good_sha")" good.zip a
 expect_status "the path printed is executable" 0 test -x "$(install "$(pins ok "$good_sha")" good.zip a)"
+expect_status "the path printed is absolute" 0 test "$(install "$(pins ok "$good_sha")" good.zip a | cut -c1)" = "/"
+expect_status "a relative BIN_DIR still prints an absolute path" 0 test "$(cd "$work" && env TOOL_VERSIONS="$(pins ok "$good_sha")" CHROME_URL="${url}/good.zip" "$here/install-chrome.sh" a/bin | cut -c1)" = "/"
 expect_status "a checksum mismatch fails" 1 install "$(pins bad 0000000000000000000000000000000000000000000000000000000000000000)" good.zip b
 expect_status "a mismatch installs nothing" 1 test -e "$work/b/chrome"
 expect_status "a zip without chrome fails" 1 install "$(pins nochrome "$nochrome_sha")" nochrome.zip c

@@ -24,4 +24,6 @@ expect_status "a duplicate id fails" 1 "$here/check-html.sh" "$(page dup '<p id=
 mkdir -p "$work/empty"
 expect_status "a directory without pages is an error" 2 "$here/check-html.sh" "$work/empty"
 
+expect_status "a missing directory is an error" 2 "$here/check-html.sh" "$work/never-downloaded"
+
 finish

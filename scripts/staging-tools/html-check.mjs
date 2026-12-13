@@ -2,7 +2,7 @@
 // .htmlvalidate.json). valid-id runs in its relaxed mode: HTML5 allows an id to start with a digit, and a
 // heading such as "1. Filter" gets such an id, which outside links to the page rely on. Exit: 0 valid, 1 a page has errors, 2 a run error.
 //   node html-check.mjs PAGES_DIR
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { HtmlValidate } from "html-validate";
 
@@ -21,6 +21,10 @@ function htmlFiles(dir) {
 async function main(dir) {
   if (!dir) {
     console.error("usage: node html-check.mjs PAGES_DIR");
+    return EXIT_ERROR;
+  }
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) {
+    console.error(`html-check: ${dir} is not a directory of pages (was the preview downloaded?)`);
     return EXIT_ERROR;
   }
   const files = htmlFiles(dir);
