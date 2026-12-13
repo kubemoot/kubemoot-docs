@@ -7,13 +7,16 @@
 # minimums fail the run. Chrome ignores certificate errors only when CHECK_LINKS_INSECURE=1.
 #   scripts/check-lighthouse.sh BASE_URL [PATH...]     (CHROME_PATH names Chrome; LHCI_RUNS = runs per page, default 3;
 #                                                       LHCI_CONFIG = the config file)
+# The audits is-on-https and redirects-http are skipped (lighthouserc.json): the preview is plain HTTP and the
+# redirect lives at the Cloudflare edge. A measured page whose final URL leaves BASE_URL is a run error, so a
+# redirect can never measure another site.
 # Exit: 0 every score reached, 1 a score is below its minimum, 2 a run error.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 base="${1:?usage: check-lighthouse.sh BASE_URL [PATH...]}"
 shift
-[[ $# -gt 0 ]] || set -- / /docs/ /docs/introduction/quickstart/
+[[ $# -gt 0 ]] || set -- / /docs/ /docs/introduction/install/
 command -v jq >/dev/null || { echo "check-lighthouse: jq is required" >&2; exit 2; }
 [[ -x "${CHROME_PATH:-}" ]] || { echo "check-lighthouse: CHROME_PATH is not an executable Chrome" >&2; exit 2; }
 config="${LHCI_CONFIG:-$here/staging-tools/lighthouserc.json}"
@@ -28,11 +31,18 @@ args=(--config="$config" --collect.settings.chromeFlags="${flags}"
   --collect.numberOfRuns="${LHCI_RUNS:-3}")
 for path in "$@"; do args+=(--collect.url="${base%/}${path}"); done
 cd "$work"
-lhci="$here/staging-tools/node_modules/.bin/lhci"
+lhci="${LHCI_BIN:-$here/staging-tools/node_modules/.bin/lhci}"
 [[ -x "$lhci" ]] || { echo "check-lighthouse: install the Staging tools first (npm ci --prefix scripts/staging-tools)" >&2; exit 2; }
 rc=0
 "$lhci" collect "${args[@]}" >&2 || rc=$?
 ((rc == 0)) || { echo "check-lighthouse: lighthouse failed to collect (exit $rc)" >&2; exit 2; }
+# Every measured page must end on the base URL: a redirect elsewhere would score another site.
+for lhr in .lighthouseci/lhr-*.json; do
+  [[ -e "$lhr" ]] || continue
+  final="$(jq -r '.finalDisplayedUrl // .finalUrl' "$lhr")"
+  [[ "$final" == "${base%/}/"* || "$final" == "${base%/}" ]] \
+    || { echo "check-lighthouse: $(jq -r '.requestedUrl' "$lhr") ended on ${final}, outside ${base%/}/" >&2; exit 2; }
+done
 # failing_audits: for each page Lighthouse measured, the scored audits that cost points in a gated
 # category (one line each: category, audit id, score, title), so a failure names its cause. Best
 # effort: it never changes the exit status. The categories are the ones lighthouserc.json gates
