@@ -38,7 +38,8 @@ flags="--no-sandbox --headless=new --disable-dev-shm-usage"
 [[ -r "$config" ]] || { echo "check-lighthouse: cannot read $config" >&2; exit 2; }
 jq --arg flags "$flags" '.ci.collect.settings.chromeFlags = $flags' "$config" >"$work/lighthouserc.json" \
   || { echo "check-lighthouse: $config is not valid JSON" >&2; exit 2; }
-skipped="$(jq -c '.ci.collect.settings.skipAudits // []' "$work/lighthouserc.json")"
+skipped="$(jq -c '.ci.collect.settings.skipAudits // [] | if type == "array" then . else error("skipAudits must be a list") end' "$work/lighthouserc.json")" \
+  || { echo "check-lighthouse: skipAudits in $config must be a list of audit ids" >&2; exit 2; }
 args=(--config="$work/lighthouserc.json" --collect.numberOfRuns="${LHCI_RUNS:-3}")
 for path in "$@"; do args+=(--collect.url="${base%/}${path}"); done
 cd "$work"
@@ -47,14 +48,6 @@ lhci="${LHCI_BIN:-$here/staging-tools/node_modules/.bin/lhci}"
 rc=0
 "$lhci" collect "${args[@]}" >&2 || rc=$?
 ((rc == 0)) || { echo "check-lighthouse: lighthouse failed to collect (exit $rc)" >&2; exit 2; }
-# A skipped audit must be absent from every report; if it is present, the settings were ignored.
-for lhr in .lighthouseci/lhr-*.json; do
-  [[ -e "$lhr" ]] || continue
-  if jq -e --argjson skip "$skipped" '[$skip[] as $id | .audits[$id] // empty] | length > 0' "$lhr" >/dev/null; then
-    echo "check-lighthouse: $lhr holds an audit the config skips; Lighthouse ignored the settings" >&2
-    exit 2
-  fi
-done
 # Every measured page must end on the base URL: a redirect elsewhere would score another site.
 # norm URL: the URL without a default port.
 norm() { sed -E 's#^(http://[^/:]+):80(/|$)#\1\2#; s#^(https://[^/:]+):443(/|$)#\1\2#' <<<"$1"; }
@@ -62,6 +55,11 @@ nbase="$(norm "${base%/}")"
 reports=(.lighthouseci/lhr-*.json)
 [[ -e "${reports[0]}" ]] || { echo "check-lighthouse: lighthouse wrote no report, so no page was checked" >&2; exit 2; }
 for lhr in "${reports[@]}"; do
+  # A skipped audit must be absent from every report; if it is present, the settings were ignored.
+  if jq -e --argjson skip "$skipped" '[$skip[] as $id | .audits[$id] // empty] | length > 0' "$lhr" >/dev/null; then
+    echo "check-lighthouse: $lhr holds an audit the config skips; Lighthouse ignored the settings" >&2
+    exit 2
+  fi
   final="$(norm "$(jq -r '.finalDisplayedUrl // .finalUrl' "$lhr")")"
   [[ "$final" == "${nbase}/"* || "$final" == "$nbase" ]] \
     || { echo "check-lighthouse: $(jq -r '.requestedUrl' "$lhr") ended on ${final}, outside ${nbase}/" >&2; exit 2; }

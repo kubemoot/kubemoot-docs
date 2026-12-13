@@ -28,6 +28,8 @@ stub() { env LHCI_BIN="$work/stub/lhci" CHROME_PATH=/bin/true "$@" "$here/check-
 base_stub() { env LHCI_BIN="$work/stub/lhci" CHROME_PATH=/bin/true "${@:2}" "$here/check-lighthouse.sh" "$1" /; }
 expect_status "pages that end on the base URL are measured" 0 stub
 expect_status "a report holding a skipped audit is a run error" 2 stub STUB_AUDIT=is-on-https
+printf '{"ci":{"collect":{"settings":{"skipAudits":"is-on-https"}}}}\n' >"$work/badskip.json"
+expect_status "a skipAudits that is not a list is a run error" 2 stub LHCI_CONFIG="$work/badskip.json"
 expect_status "an audit that is not skipped is fine in a report" 0 stub STUB_AUDIT=image-alt
 stub STUB_CONFIG="$work/used.json" >/dev/null 2>&1 || true
 expect_status "the config lhci reads keeps skipAudits" 0 jq -e '.ci.collect.settings.skipAudits | index("is-on-https") and index("redirects-http")' "$work/used.json"
