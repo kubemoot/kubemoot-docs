@@ -192,7 +192,7 @@ jobs:
           echo "${REPO} ${ref} @ ${commit}" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Collect its kubemoot.org URLs
-        uses: kubemoot/release-actions/check-shipped-urls@e26d7c5cebc51b3f754d65aadab82dd8a289c93f # release-actions main (kubemoot/release-actions#32)
+        uses: kubemoot/release-actions/check-shipped-urls@7a103c425d5f31909ec3d14c39dcbd6a6f7c7fe9 # release-actions main (kubemoot/release-actions#37)
         with:
           root: ${{ runner.temp }}/candidate
           output: ${{ runner.temp }}/urls.txt
