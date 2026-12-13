@@ -32,6 +32,17 @@ expect_status "a font in an inline style fails" 1 check "$(page font '<style>@fo
 expect_status "a tracker snippet fails" 1 check "$(page tracker '<script>gtag("config","G-1")</script>')"
 printf 'cdn.example.net\n' >"$work/allowed.txt"
 expect_status "a host on the list passes" 0 env HOSTS="$work/allowed.txt" "$here/check-third-party.sh" "$work/script"
+# A host marked "img" is allowed for images only, and a "#" starts the reason.
+printf 'badges.example.org img # a live badge\n' >"$work/img-only.txt"
+expect_status "an image from an images-only host passes" 0 env HOSTS="$work/img-only.txt" "$here/check-third-party.sh" "$work/img"
+expect_status "a script from an images-only host fails" 1 env HOSTS="$work/img-only.txt" "$here/check-third-party.sh" \
+  "$(page imgscript '<script src="https://badges.example.org/x.js"></script>')"
+expect_status "a stylesheet from an images-only host fails" 1 env HOSTS="$work/img-only.txt" "$here/check-third-party.sh" \
+  "$(page imgcss '<link rel=stylesheet href="https://badges.example.org/x.css">')"
+expect_status "an image from a host that merely contains the listed name fails" 1 env HOSTS="$work/img-only.txt" "$here/check-third-party.sh" \
+  "$(page imglookalike '<img src="https://badges.example.org.evil.net/x.svg">')"
+printf 'cdn.example.net # a script host with a reason\n' >"$work/reason.txt"
+expect_status "a host with a reason comment passes" 0 env HOSTS="$work/reason.txt" "$here/check-third-party.sh" "$work/script"
 mkdir -p "$work/empty"
 expect_status "a directory without pages is an error" 2 check "$work/empty"
 
