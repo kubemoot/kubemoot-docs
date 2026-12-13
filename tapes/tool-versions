@@ -16,3 +16,7 @@ GITLEAKS_VERSION=8.30.1
 GITLEAKS_SHA256=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
 LYCHEE_VERSION=0.24.2
 LYCHEE_SHA256=1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
+
+# The browser of the Staging checks on the preview (Chrome for Testing, installed by
+# scripts/install-chrome.sh with @puppeteer/browsers).
+CHROME_VERSION=137.0.7151.55

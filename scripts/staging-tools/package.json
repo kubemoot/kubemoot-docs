@@ -1,0 +1,14 @@
+{
+  "name": "kubemoot-docs-staging-tools",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Tools of the Staging checks on the docs preview (accessibility, Lighthouse, HTML validation); pinned by package-lock.json and installed only by the Staging jobs",
+  "type": "module",
+  "devDependencies": {
+    "@lhci/cli": "0.15.1",
+    "@puppeteer/browsers": "2.10.5",
+    "axe-core": "4.10.3",
+    "html-validate": "9.7.1",
+    "puppeteer-core": "24.10.0"
+  }
+}
