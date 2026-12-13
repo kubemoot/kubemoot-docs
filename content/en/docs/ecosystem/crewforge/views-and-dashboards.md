@@ -13,7 +13,7 @@ CrewForge applies only Kubemoot custom resources and Helm releases of them. It n
 creates, changes or deletes a namespace, or any other kind of object that is not
 Kubemoot's: a Moot is cluster scoped and owns one namespace, which the operator creates
 with it and deletes with it, and the operator owns cleanup through finalizers and owner
-references. **Add <Kind>...** and **Remove from Source...** change
+references. **Add &lt;Kind&gt;...** and **Remove from Source...** change
 only files of a source. Anything that deletes files, such as **Delete Source...**,
 moves them to your trash. Actions that only read are marked "nothing" in the
 [action reference](#action-reference) below.
@@ -181,7 +181,7 @@ an MCP server the cluster provides, shows as *shared, installed elsewhere*, or a
 this source* when it should be there. After the groups come its deployments, one per
 namespace. A source can be deployed to many namespaces.
 
-To define more of the crew, use **Add <Kind>...** on a group (the **+** on its line):
+To define more of the crew, use **Add &lt;Kind&gt;...** on a group (the **+** on its line):
 **Add Agent...** (a form: the agent's name, what it does in plain words, how it takes part
 as a tooler, analyst, or researcher, and an optional category label of your own; it writes the
 agent's manifests into the source, with `kmctl agent add` when your kmctl has it),
@@ -623,7 +623,7 @@ line.
 | **Compare Source with Live (normalized diff)** | See how a deployed object differs from its source | Nothing. |
 | **Show Source YAML** / **Show Live YAML** / **Show Live YAML (raw)** | Look at one side alone | Nothing. |
 | **Lint (helm lint and schema check)** | Before deploying, or any time | Nothing. Findings go to the Problems panel. |
-| **Add <Kind>...** | Define another part of a crew: an Agent, a PromptModule, a RAG source, a scheduling policy, and so on | A new file in the source, opened in the editor and linted. Nothing on the cluster until you deploy. |
+| **Add &lt;Kind&gt;...** | Define another part of a crew: an Agent, a PromptModule, a RAG source, a scheduling policy, and so on | A new file in the source, opened in the editor and linted. Nothing on the cluster until you deploy. |
 | **Edit Scheduling Needs...** | Say what models a phase needs: abilities, a preferred size, preferFaster | That phase's rule in the crew's CrewSchedulingPolicy file, opened at the rule and linted. Nothing on the cluster until you deploy. |
 | **Add Crew-Local Model (Advanced)...** | Give a crew a model of its own, after a warning | A new Model file in the source. Once deployed, the crew uses only its own Models instead of the cluster's model catalog. |
 | **Remove from Source...** | Take a part out of a crew's source | Its file moves to the trash, or its document leaves a file that holds others, after a confirmation. Nothing on the cluster until you deploy. |
