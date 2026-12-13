@@ -4,7 +4,7 @@
 #
 #   verify-checks  brand copies, the script pinning test, the release rules, the recording tapes,
 #                  the writing style (Vale), public safety (patterns and gitleaks), Markdown lint and spelling
-#                  and the fixture tests of the Staging checks (licenses, headers, third-party loads); the checks
+#                  and the fixture tests of the Staging checks (licenses, headers, third-party loads) and of the badge download; the checks
 #                  themselves run in the Staging workflow against the repository and the preview
 #   build-site     the Hugo build, the check that it rendered, and the checks of the built pages against the
 #                  security headers, the vendored scripts and the third-party hosts (the build-site action calls it)
@@ -41,13 +41,16 @@ verify-checks:
 	scripts/check-style.test.sh && scripts/check-style.sh
 	scripts/check-public-safety.test.sh && scripts/check-public-safety.sh
 	scripts/check-npm-licenses.test.sh && scripts/check-asset-licenses.test.sh && scripts/check-reuse.test.sh
-	scripts/check-headers.test.sh && scripts/check-headers-source.test.sh && scripts/check-vendored-scripts.test.sh && scripts/check-third-party.test.sh && scripts/fetch-site.test.sh && scripts/install-chrome.test.sh
+	scripts/check-headers.test.sh && scripts/check-headers-source.test.sh && scripts/check-vendored-scripts.test.sh && scripts/check-third-party.test.sh && scripts/fetch-badges.test.sh && scripts/fetch-site.test.sh && scripts/install-chrome.test.sh
 	npm ci && scripts/check-markdown.test.sh && scripts/check-markdown.sh
 
 build-site:
 	npm ci
 	@# No `hugo mod get`: it upgrades Docsy past the go.mod pin; the build downloads the pinned
 	@# module versions itself.
+	@# The two OpenSSF badges are downloaded into assets/badges/ before Hugo reads them; a service that
+	@# cannot be reached leaves a text link and a warning, never a failed build.
+	scripts/fetch-badges.sh
 	hugo --gc --minify --baseURL "$(SITE_URL)"
 	@pages=$$(find public -name index.html | wc -l); echo "pages=$$pages"; \
 	test -f public/index.html && test -f public/docs/index.html \

@@ -1,0 +1,18 @@
+{{- /* One OpenSSF badge: the service's own image, downloaded at build time by scripts/fetch-badges.sh
+into assets/badges/NAME.svg (alt text in NAME.txt) and served from the site, so the page loads
+nothing from another host. It is an <img>, never inline SVG, so a script in an image could not run.
+Usage: {{< badge name="scorecard" label="OpenSSF Scorecard" >}}
+When the image is absent (a service was unreachable at build time) the link is plain text. */ -}}
+{{- $name := .Get "name" -}}
+{{- $label := .Get "label" -}}
+{{- /* The live page each badge links to. */ -}}
+{{- $pages := dict "scorecard" "https://scorecard.dev/viewer/?uri=github.com/kubemoot/kubemoot" "best-practices" "https://www.bestpractices.dev/projects/15226" -}}
+{{- $href := index $pages $name -}}
+{{- $svg := resources.Get (printf "badges/%s.svg" $name) -}}
+{{- if $svg -}}
+{{- $alt := printf "%s badge" $label -}}
+{{- with resources.Get (printf "badges/%s.txt" $name) -}}{{- $alt = trim .Content "\n " -}}{{- end -}}
+<a class="kubemoot-badge" href="{{ $href }}"><img src="{{ $svg.RelPermalink }}" alt="{{ $alt }}" height="20"></a>
+{{- else -}}
+<a class="kubemoot-badge" href="{{ $href }}">{{ $label }}</a>
+{{- end -}}

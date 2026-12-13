@@ -9,3 +9,4 @@
 # Recording tools installed by scripts/install-tape-tools.sh
 /.tools/
 /scripts/staging-tools/node_modules/
+/assets/badges/
