@@ -1,0 +1,4 @@
+# Placeholders the install test fills in the documentation's commands (scripts/extract-commands.sh -m).
+# One NAME<TAB>VALUE per line; each whole word NAME in a command the test runs is replaced by VALUE.
+# The commands in the pages stay as written. Empty today: the pages name the crew the install creates
+# (hello) and the context (kind-kubemoot) the same way the install does.

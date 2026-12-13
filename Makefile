@@ -4,7 +4,7 @@
 #
 #   verify-checks  brand copies, the script pinning test, the release rules, the recording tapes,
 #                  the writing style (Vale), public safety (patterns and gitleaks), Markdown lint and spelling
-#                  and the fixture tests of the Staging checks (licenses, headers, third-party loads) and of the badge download (the badge render test needs Hugo and runs in build-site); the checks
+#                  and the fixture tests of the Staging checks (licenses, headers, third-party loads, the command extractor) and of the badge download (the badge render test needs Hugo and runs in build-site); the checks
 #                  themselves run in the Staging workflow against the repository and the preview
 #   build-site     the Hugo build, the check that it rendered, and the checks of the built pages against the
 #                  security headers, the vendored scripts and the third-party hosts (the build-site action calls it)
