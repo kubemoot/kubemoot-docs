@@ -126,13 +126,10 @@ ul.docs-index {
     margin: 0.2rem 0;
   }
 
+  // Underlined: a link in a line of text must differ from the text by more than color (WCAG 1.4.1).
   a {
     color: var(--bs-link-color);
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
-    }
+    text-decoration: underline;
   }
 
   .desc {
