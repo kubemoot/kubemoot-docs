@@ -1,7 +1,6 @@
 {
   "ci": {
     "collect": {
-      "_comment": "skipAudits removes is-on-https and redirects-http from the category scores: the preview is plain HTTP by design (in-cluster, no TLS), and the HTTPS redirect and HSTS live at Cloudflare's edge, so neither audit can pass there. Headers are checked by check-headers.sh. No minimum below is lowered.",
       "settings": { "preset": "desktop", "skipAudits": ["is-on-https", "redirects-http"] }
     },
     "assert": {
