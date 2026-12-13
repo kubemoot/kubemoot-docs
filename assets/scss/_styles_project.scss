@@ -70,18 +70,23 @@ $kubemoot-ring: #5b8def;
   }
 }
 
-// Landing feature cards: four across on desktop, two by two on tablet, one column on
-// phone. Docsy's feature block is col-lg-4 (three across).
+// Landing feature cards (five): one column on a phone, three over two centered on a tablet and a
+// laptop, five across on a wide screen, so no card sits alone in its row. Docsy's feature block is
+// col-lg-4 (three across).
+.td-home .td-box .row:has(> .col-lg-4) {
+  justify-content: center;
+}
+
 .td-home .td-box .row > .col-lg-4 {
   flex: 0 0 100%;
   max-width: 100%;
-  @media (min-width: 576px) {
-    flex-basis: 50%;
-    max-width: 50%;
+  @media (min-width: 768px) {
+    flex-basis: 33.3333%;
+    max-width: 33.3333%;
   }
-  @media (min-width: 992px) {
-    flex-basis: 25%;
-    max-width: 25%;
+  @media (min-width: 1400px) {
+    flex-basis: 20%;
+    max-width: 20%;
   }
 }
 
