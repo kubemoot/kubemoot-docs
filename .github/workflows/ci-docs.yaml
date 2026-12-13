@@ -39,6 +39,7 @@ on:
       - 'scripts/resolve-preview-candidate*.sh'
       - 'scripts/fetch-candidate*.sh'
       - 'scripts/check-workflow-outputs*.sh'
+      - 'scripts/check-preview-env*.sh'
       - 'scripts/sitemap-lib.sh'
       - 'scripts/test-*.py'
       - '.github/workflows/site.yaml'

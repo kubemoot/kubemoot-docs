@@ -18,7 +18,7 @@ inputs:
     required: false
     default: the site
   insecure:
-    description: Skip TLS verification (the LAN preview's certificate ends at the Gateway)
+    description: Skip TLS verification (for a preview served over TLS with a private certificate)
     required: false
     default: 'false'
   fail-if-absent:

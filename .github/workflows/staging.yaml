@@ -2,7 +2,7 @@
 # demand. Pull requests and pushes to main run only the Short CI; this workflow runs the rest:
 #   codeql          CodeQL for the chosen languages (codeql.yaml)
 #   preview-links   a full link crawl of the docs preview (the repository variable PREVIEW_URL,
-#                   LAN only, so on the in-cluster runners) once it serves the docs candidate being staged
+#                   in-cluster only, so on the in-cluster runners) once it serves the docs candidate being staged
 #   licenses        REUSE lint, npm dependency licenses against the permissive allowlist, and the
 #                   license record of every image and font
 #   preview-quality on the preview once it serves the candidate: HTML validation, third-party
@@ -37,7 +37,6 @@ concurrency:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  PREVIEW_URL: ${{ vars.PREVIEW_URL }}
 
 permissions:
   contents: read
@@ -103,7 +102,7 @@ jobs:
       ref: ${{ needs.plan.outputs.sha }}
       languages: ${{ inputs.codeql_languages }}
 
-  # The preview (the newest docs candidate, LAN only) is checked once it serves the commit being
+  # The preview (the newest docs candidate, in-cluster only) is checked once it serves the commit being
   # staged: a full crawl with kubemoot.org remapped to the preview. Internal links and anchors
   # fail the job; an external link fails it only when it is broken for good (404, 410).
   preview-links:
@@ -116,8 +115,10 @@ jobs:
     env:
       SITE_LABEL: the preview
     steps:
-      # First, so no log of this job shows the address (the preview is LAN only).
+      # First, so no log of this job shows the address (the preview address is not public).
       - name: Mask the preview address
+        env:
+          PREVIEW_URL: ${{ vars.PREVIEW_URL }}
         run: |
           [ -n "${PREVIEW_URL}" ] || { echo "::error::the repository variable PREVIEW_URL is not set"; exit 1; }
           echo "::add-mask::${PREVIEW_URL}"
@@ -134,13 +135,12 @@ jobs:
         uses: ./.github/actions/wait-for-preview
         with:
           commit: ${{ needs.plan.outputs.candidate }}
-          base-url: ${{ env.PREVIEW_URL }}
+          base-url: ${{ vars.PREVIEW_URL }}
           label: the preview
-          insecure: 'true'
 
       - name: Crawl the preview
         env:
-          CHECK_LINKS_INSECURE: '1'
+          PREVIEW_URL: ${{ vars.PREVIEW_URL }}
         run: scripts/check-links.sh --remote "${PREVIEW_URL}"
 
   # The licenses of what the repository holds and uses. No preview needed, so a hosted runner.
@@ -186,11 +186,12 @@ jobs:
     permissions:
       contents: read
     env:
-      CHECK_LINKS_INSECURE: '1'
       SITE_LABEL: the preview
     steps:
-      # First, so no log of this job shows the address (the preview is LAN only).
+      # First, so no log of this job shows the address (the preview address is not public).
       - name: Mask the preview address
+        env:
+          PREVIEW_URL: ${{ vars.PREVIEW_URL }}
         run: |
           [ -n "${PREVIEW_URL}" ] || { echo "::error::the repository variable PREVIEW_URL is not set"; exit 1; }
           echo "::add-mask::${PREVIEW_URL}"
@@ -234,11 +235,12 @@ jobs:
         uses: ./.github/actions/wait-for-preview
         with:
           commit: ${{ needs.plan.outputs.candidate }}
-          base-url: ${{ env.PREVIEW_URL }}
+          base-url: ${{ vars.PREVIEW_URL }}
           label: the preview
-          insecure: 'true'
 
       - name: Download the preview's pages
+        env:
+          PREVIEW_URL: ${{ vars.PREVIEW_URL }}
         run: scripts/fetch-site.sh "${PREVIEW_URL}" "${RUNNER_TEMP}/preview"
 
       - name: Validate the HTML
@@ -252,17 +254,21 @@ jobs:
       - name: Accessibility, WCAG 2.2 AA
         if: ${{ !cancelled() }}
         env:
+          PREVIEW_URL: ${{ vars.PREVIEW_URL }}
           CHROME_BIN: ${{ steps.tools.outputs.chrome }}
         run: scripts/check-a11y.sh "${PREVIEW_URL}"
 
       - name: Lighthouse
         if: ${{ !cancelled() }}
         env:
+          PREVIEW_URL: ${{ vars.PREVIEW_URL }}
           CHROME_PATH: ${{ steps.tools.outputs.chrome }}
         run: scripts/check-lighthouse.sh "${PREVIEW_URL}"
 
       - name: Security headers
         if: ${{ !cancelled() }}
+        env:
+          PREVIEW_URL: ${{ vars.PREVIEW_URL }}
         run: scripts/check-headers.sh "${PREVIEW_URL}"
 
   # Records the verdict on the commit. A full run records "staging"; a subset "staging/partial".

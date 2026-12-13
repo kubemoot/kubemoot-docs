@@ -3,7 +3,7 @@
 # (scripts/staging-tools/lighthouserc.json). The minimums are the scores the site had when the
 # check was added, recorded in the Docs Quality Gates note; a failure is fixed in the site and the
 # minimums are never lowered to pass. The performance score is a warning only (it is measured through
-# the LAN Gateway and varies with the runner's load); the accessibility, best-practices and SEO
+# the in-cluster preview and varies with the runner's load); the accessibility, best-practices and SEO
 # minimums fail the run. Chrome ignores certificate errors only when CHECK_LINKS_INSECURE=1.
 #   scripts/check-lighthouse.sh BASE_URL [PATH...]     (CHROME_PATH names Chrome; LHCI_RUNS = runs per page, default 3;
 #                                                       LHCI_CONFIG = the config file)
