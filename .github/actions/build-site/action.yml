@@ -16,21 +16,12 @@ inputs:
 runs:
   using: composite
   steps:
-    - id: hugo
+    # One installer for CI and developers: the version of .hugo-version, checked against the release's
+    # checksum file, into .tools/bin (the Makefile puts it first on PATH and checks the version).
+    - name: Install Hugo
       shell: bash
-      env:
-        SITE_DIR: ${{ inputs.site-dir }}
-      run: |
-        version="$(tr -d '[:space:]' < "${SITE_DIR}/.hugo-version")"
-        [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] \
-          || { echo "::error::.hugo-version holds no X.Y.Z Hugo version: ${version}"; exit 1; }
-        echo "version=${version}" >> "$GITHUB_OUTPUT"
-
-    - name: Set up Hugo
-      uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
-      with:
-        hugo-version: ${{ steps.hugo.outputs.version }}
-        extended: true
+      working-directory: ${{ inputs.site-dir }}
+      run: scripts/install-hugo.sh "${PWD}/.tools/bin"
 
     - name: Set up Node
       uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0

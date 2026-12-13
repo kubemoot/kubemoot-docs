@@ -19,6 +19,8 @@ SITE_URL ?= https://kubemoot.org/
 # scripts/wait-for-preview.sh reads to know which candidate a served site is.
 SITE_SHA ?= $(shell git rev-parse HEAD 2>/dev/null)
 TAPE_BIN ?= $(CURDIR)/.tools/bin
+# The pinned Hugo (.hugo-version) is installed into .tools/bin by scripts/install-hugo.sh and found first.
+export PATH := $(CURDIR)/.tools/bin:$(PATH)
 
 .PHONY: verify verify-checks build-site verify-links verify-serve
 
@@ -46,6 +48,7 @@ verify-checks:
 	npm ci && scripts/sass-wrapper.test.sh && scripts/check-markdown.test.sh && scripts/check-markdown.sh
 
 build-site:
+	scripts/install-hugo.test.sh && scripts/check-hugo-version.sh
 	npm ci
 	@# No `hugo mod get`: it upgrades Docsy past the go.mod pin; the build downloads the pinned
 	@# module versions itself.
