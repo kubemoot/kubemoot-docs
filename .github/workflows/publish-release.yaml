@@ -55,7 +55,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up the release helpers
-        uses: kubemoot/release-actions/setup@46be10555367466d5add34c0f37dc2ae86c40af6 # v0.12.0
+        uses: kubemoot/release-actions/setup@75c040721eec9b30753420c7f036e678e41bbebd # v0.13.4
 
       # Pull requests and pushes to main run only the short tests; CodeQL runs in the Staging
       # workflow. A public release comes only from a commit where a full Staging run passed. This
