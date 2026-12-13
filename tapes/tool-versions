@@ -16,7 +16,7 @@ FFMPEG_MAJOR=6
 
 # The shared checks of kubemoot/release-actions that the documentation checks run (the
 # public-safety scan), fetched at this commit by scripts/install-release-actions.sh: never a copy.
-RELEASE_ACTIONS_COMMIT=7613b9b852daa78ec0c16774b6d241b7c3350c48
+RELEASE_ACTIONS_COMMIT=fb77f7deb98813cb429a0b3f025d6e4dfd51e65b
 
 # The documentation check tools (scripts/install-check-tools.sh installs the release archives
 # below, linux x86_64, and fails unless each matches its sha256).
