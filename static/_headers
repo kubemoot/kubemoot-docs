@@ -6,14 +6,13 @@
 #
 # The Content-Security-Policy allows scripts, styles, fonts and connections from the site only: the
 # pages carry no inline script, no inline style block and no event handler (a script or style
-# the page needs is a file), and no 'unsafe-eval' or 'unsafe-inline'. The one inline style
-# attribute that remains, the max-width of the diagram on /docs/concepts/the-realm-and-the-crew/,
-# is allowed by its hash ('unsafe-hashes' lets a hash cover an attribute, not a block).
+# the page needs is a file), no style attribute, and no 'unsafe-eval', 'unsafe-inline' or
+# 'unsafe-hashes'.
 # Images come from the site, from data: URIs (icons in the theme's CSS) and from the two
 # OpenSSF badge hosts (scripts/third-party-hosts.txt). Strict-Transport-Security is sent here only:
 # this is the HTTPS site; the preview is a LAN site served over plain HTTP.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-hashes' 'sha256-KW1yegtwaXAwSrt22DVhA6CuLNq0UYYO+weUlk1WX7s='; img-src 'self' data: https://api.scorecard.dev https://www.bestpractices.dev; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://api.scorecard.dev https://www.bestpractices.dev; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()
