@@ -10,6 +10,23 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/test-lib.sh"
 work="$(mktemp -d)"
 trap 'stop_stubs; rm -rf "$work"' EXIT
+# A stub lhci that writes a report per URL, ending on the base URL or on another site.
+mkdir -p "$work/stub"
+cat >"$work/stub/lhci" <<'STUB'
+#!/usr/bin/env bash
+[[ "$1" == collect ]] || exit 0
+mkdir -p .lighthouseci
+final="${STUB_FINAL:-}"
+for a in "$@"; do
+  case "$a" in --collect.url=*) url="${a#--collect.url=}"; printf '{"requestedUrl":"%s","finalDisplayedUrl":"%s"}\n' "$url" "${final:-$url}" >".lighthouseci/lhr-$RANDOM.json" ;; esac
+done
+STUB
+chmod +x "$work/stub/lhci"
+stub() { env LHCI_BIN="$work/stub/lhci" CHROME_PATH=/bin/true "$@" "$here/check-lighthouse.sh" http://preview.test /docs/ /; }
+expect_status "pages that end on the base URL are measured" 0 stub
+expect_status "a page that redirects to another site is a run error" 2 stub STUB_FINAL=https://live.example.org/docs/
+expect_status "a page that redirects outside the base path is a run error" 2 stub STUB_FINAL=http://preview.test.evil.example/docs/
+expect_status "the default pages hold the install page, not the moved quickstart" 0 grep -q 'install/' "$here/check-lighthouse.sh"
 need_tool "the Staging tools (npm ci --prefix scripts/staging-tools)" test -d "$here/staging-tools/node_modules" || exit 0
 chrome="${CHROME_BIN:-$(command -v google-chrome || true)}"
 need_tool "Chrome (CHROME_BIN)" test -x "${chrome:-}" || exit 0
