@@ -89,11 +89,10 @@ jobs:
 
       # The tag rules are release-actions' own (release-lib.sh), the code Publish Release resolves tags with.
       - name: Checkout release-actions (the pinned commit)
-        # TODO: repin to the release-actions main commit once kubemoot/release-actions agent/link-checks merges
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: kubemoot/release-actions
-          ref: 2b4421fac67f3414aded370887b4bac115a2902a
+          ref: f3e84c59493d907a71270923ba3e840fd38cc5a6
           path: release-actions
           persist-credentials: false
 
@@ -107,8 +106,7 @@ jobs:
           echo "${REPO} ${out#* }" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Collect its kubemoot.org URLs
-        # TODO: repin to the release-actions main commit once kubemoot/release-actions agent/link-checks merges
-        uses: kubemoot/release-actions/check-shipped-urls@2b4421fac67f3414aded370887b4bac115a2902a # release-actions agent/link-checks
+        uses: kubemoot/release-actions/check-shipped-urls@f3e84c59493d907a71270923ba3e840fd38cc5a6 # release-actions main
         with:
           root: ${{ runner.temp }}/release
           output: ${{ runner.temp }}/urls.txt
