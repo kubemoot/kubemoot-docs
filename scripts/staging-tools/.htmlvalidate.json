@@ -7,6 +7,7 @@
     "no-implicit-close": "off",
     "no-raw-characters": "off",
     "void-style": "off",
+    "valid-id": ["error", { "relaxed": true }],
     "no-trailing-whitespace": "off"
   }
 }
