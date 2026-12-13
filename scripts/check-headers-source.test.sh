@@ -63,6 +63,8 @@ expect_status "a third-party host allowed for every kind of load fails" 1 env HO
 expect_status "a site of files only passes" 0 check same "$(page clean '<script src=/js/a.js></script><p style=max-width:640px>x</p>')"
 expect_status "an inline script the policy does not name fails" 1 check same "$(page script '<script>alert(1)</script>')"
 expect_status "an inline style block the policy does not name fails" 1 check same "$(page block '<style>p{color:red}</style>')"
+expect_status "a multi-line inline script the policy does not name fails" 1 check same "$(page mscript $'<script>\nalert(1);\nalert(2);\n</script>')"
+expect_status "a multi-line inline style block the policy does not name fails" 1 check same "$(page mblock $'<style>\np{color:red}\na{color:blue}\n</style>')"
 expect_status "a style attribute the policy does not name fails" 1 check same "$(page attr '<p style="color:red">x</p>')"
 expect_status "an event-handler attribute fails" 1 check same "$(page handler '<a href=# onclick="go()">x</a>')"
 expect_status "an empty site is an error" 2 check same "$work/empty-dir-that-is-missing"

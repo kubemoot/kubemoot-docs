@@ -115,10 +115,10 @@ check_pages() {
   while IFS= read -r -d '' page; do
     while IFS= read -r -d '' data; do
       [[ -z "${data//[[:space:]]/}" ]] || covered "$csp" script-src "$data" "an inline script" "${page#"$public"/}"
-    done < <(grep -Pzo '<script(?![^>]*\bsrc=)[^>]*>\K.*?(?=</script>)' "$page" || true)
+    done < <(grep -Pzo '(?s)<script(?![^>]*\bsrc=)[^>]*>\K.*?(?=</script>)' "$page" || true)
     while IFS= read -r -d '' data; do
       [[ -z "${data//[[:space:]]/}" ]] || covered "$csp" style-src "$data" "an inline style block" "${page#"$public"/}"
-    done < <(grep -Pzo '<style[^>]*>\K.*?(?=</style>)' "$page" || true)
+    done < <(grep -Pzo '(?s)<style[^>]*>\K.*?(?=</style>)' "$page" || true)
     while IFS= read -r data; do
       covered "$csp" style-src-attr "$data" "a style attribute" "${page#"$public"/}"
     done < <(grep -oE '<[a-zA-Z][^>]* style=("[^"]*"|[^ >]*)' "$page" | sed -E 's/.* style=//; s/^"//; s/"$//' | sort -u)
