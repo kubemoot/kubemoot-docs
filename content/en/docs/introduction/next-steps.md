@@ -36,6 +36,7 @@ A `concern` is a normal signal. An agent raises it when it sees a gap or disagre
 before it answers. It is not an error. To ask a follow-up in the same conversation, pass the conversation id the
 output printed:
 
+<!-- not-run: ID is the conversation id the previous answer printed, which the reader supplies -->
 ```sh
 kmctl --context kind-kubemoot conversation ask hello "Say that more simply." -n hello --conversation-id ID
 ```
@@ -50,6 +51,7 @@ smaller context, in [step 3](#3-change-the-model-or-add-a-model-server) if you s
 
 ## 2. Watch the discussion in the dashboard
 
+<!-- not-run: port-forward runs until the reader stops it -->
 ```sh
 kubectl --context kind-kubemoot port-forward -n kubemoot svc/kubemoot-operator-dashboard 8080:80
 ```
@@ -86,6 +88,7 @@ helped. Start at [Fitness](/docs/fitness/).
 
 ## 6. Remove it
 
+<!-- not-run: the install test removes Kubemoot in its own step (with --yes and a clean-cluster check); this one asks first and deletes the test's cluster -->
 ```sh
 kmctl uninstall --context kind-kubemoot
 ```

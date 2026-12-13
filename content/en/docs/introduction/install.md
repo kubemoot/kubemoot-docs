@@ -89,6 +89,7 @@ kmctl --context kind-kubemoot conversation ask hello 'Why does chilling chocolat
 
 ## Uninstall
 
+<!-- not-run: the install test removes Kubemoot in its own step (with --yes and a clean-cluster check); this one asks first and deletes the test's cluster -->
 ```sh
 kmctl uninstall --context kind-kubemoot
 ```
