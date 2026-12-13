@@ -18,5 +18,6 @@ LYCHEE_VERSION=0.24.2
 LYCHEE_SHA256=1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
 
 # The browser of the Staging checks on the preview (Chrome for Testing, installed by
-# scripts/install-chrome.sh with @puppeteer/browsers).
+# scripts/install-chrome.sh: the linux64 zip of that version, checked against the sha256).
 CHROME_VERSION=137.0.7151.55
+CHROME_SHA256=ffedd41a261f26e2e60e5d1692e0955c292caffafd15865344d21b845554a3d4

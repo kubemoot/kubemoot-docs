@@ -2,7 +2,9 @@
 # Lighthouse CI over a few pages of a served site: each category must reach its minimum score
 # (scripts/staging-tools/lighthouserc.json). The minimums are the scores the site had when the
 # check was added, recorded in the Docs Quality Gates note; a failure is fixed in the site and the
-# minimums are never lowered to pass.
+# minimums are never lowered to pass. The performance score is a warning only (it is measured through
+# the LAN Gateway and varies with the runner's load); the accessibility, best-practices and SEO
+# minimums fail the run. Chrome ignores certificate errors only when CHECK_LINKS_INSECURE=1.
 #   scripts/check-lighthouse.sh BASE_URL [PATH...]     (CHROME_PATH names Chrome; LHCI_RUNS = runs per page, default 3;
 #                                                       LHCI_CONFIG = the config file)
 # Exit: 0 every score reached, 1 a score is below its minimum, 2 a run error.
@@ -17,7 +19,9 @@ config="${LHCI_CONFIG:-$here/staging-tools/lighthouserc.json}"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-args=(--config="$config" --collect.settings.chromeFlags="--no-sandbox --headless=new --ignore-certificate-errors"
+flags="--no-sandbox --headless=new"
+[[ "${CHECK_LINKS_INSECURE:-0}" != 1 ]] || flags+=" --ignore-certificate-errors"
+args=(--config="$config" --collect.settings.chromeFlags="${flags}"
   --collect.numberOfRuns="${LHCI_RUNS:-3}")
 for path in "$@"; do args+=(--collect.url="${base%/}${path}"); done
 cd "$work"
