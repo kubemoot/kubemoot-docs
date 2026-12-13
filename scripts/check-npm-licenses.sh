@@ -31,7 +31,10 @@ total=0
 for lock in "$@"; do
   [[ -r "$lock" ]] || { echo "check-npm-licenses: cannot read $lock" >&2; exit 2; }
   # One "name@version<TAB>license" line per package; a missing license reads NONE.
-  rows="$(jq -r '.packages | to_entries[] | select(.key != "")
+  # The repository's own workspace packages (a key outside node_modules, or its link) are this
+  # repository's code, licensed by REUSE.toml; only installed packages are checked here.
+  rows="$(jq -r '.packages | to_entries[] | select(.key | contains("node_modules/"))
+    | select((.value.link // false) | not)
     | [(.key | sub(".*node_modules/"; "")) + "@" + (.value.version // "?"),
        ((.value.license // "NONE") | if type == "string" then . else tostring end)] | @tsv' "$lock")" \
     || { echo "check-npm-licenses: jq failed on $lock" >&2; exit 2; }
