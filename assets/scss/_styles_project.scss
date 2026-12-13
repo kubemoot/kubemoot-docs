@@ -297,3 +297,11 @@ ul.docs-index {
     color: #9ec5fe;
   }
 }
+
+// Docsy mixes a light box's link color from Bootstrap's blue (#0d6efd), which is 4.46:1 on the box's gray.
+// The light box keeps its light background in the dark theme too, so the color is fixed, not the theme's
+// link variable: Bootstrap's next shade is 6.4:1 on it.
+.td-box--light p > a,
+.td-box--light span > a {
+  color: #0a58ca;
+}
