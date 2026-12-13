@@ -4,6 +4,7 @@
 # substitution's exit status is lost and a failed script writes an empty output. Capture it first
 # (c="$(scripts/y.sh)"), so the failure fails the step. Also proves the linter on fixture lines.
 #   scripts/check-workflow-outputs.test.sh
+# shellcheck disable=SC2016 # the fixture lines hold literal $( ) text
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
