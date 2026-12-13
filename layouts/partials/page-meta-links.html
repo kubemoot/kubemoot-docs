@@ -7,7 +7,7 @@
 {{- $file := cond $shell (printf "content/en/%s" .Path) .Path -}}
 {{- $branch := $.Site.Params.github_branch | default "main" -}}
 <div class="td-page-meta ms-2 pb-1 pt-2 mb-0">
-  <a class="td-page-meta__edit" href="{{ $repo }}/edit/{{ $branch }}/{{ $file }}" target="_blank" rel="noopener"><i class="fa-solid fa-pen-to-square fa-fw"></i> Edit this page</a>
-  <a class="td-page-meta__issue" href="{{ $repo }}/issues/new?title={{ printf "Docs: %s" $.Title | urlquery }}&amp;body={{ printf "Page: %s" $.Permalink | urlquery }}" target="_blank" rel="noopener"><i class="fa-solid fa-list-check fa-fw"></i> Report a problem with this page</a>
+  <a class="td-page-meta__edit" href="{{ $repo }}/edit/{{ $branch }}/{{ $file }}" target="_blank" rel="noopener"><i class="fa-solid fa-pen-to-square"></i> Edit this page</a>
+  <a class="td-page-meta__issue" href="{{ $repo }}/issues/new?title={{ printf "Docs: %s" $.Title | urlquery }}&amp;body={{ printf "Page: %s" $.Permalink | urlquery }}" target="_blank" rel="noopener"><i class="fa-solid fa-list-check"></i> Report a problem with this page</a>
 </div>
 {{- end -}}

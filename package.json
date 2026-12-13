@@ -14,9 +14,13 @@
     "lunr": "2.3.9",
     "markdownlint-cli2": "0.24.2",
     "postcss": "^8.5.33",
-    "postcss-cli": "^12.0.0"
+    "postcss-cli": "^12.0.0",
+    "sass-embedded": "1.106.1"
   },
   "overrides": {
     "katex": "0.18.2"
-  }
+  },
+  "workspaces": [
+    "packages/hugoautogen"
+  ]
 }

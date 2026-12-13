@@ -2,11 +2,12 @@
     (.HasShortcode "blocks/cover")
     (not .Site.Params.ui.navbar_translucent_over_cover_disable)
 -}}
+{{ $dark := eq (.Param "ui.navbar_theme") "dark" -}}
+{{ if partial "chrome-render.html" (dict "page" . "region" "navbar") -}}
 {{ $baseURL := urls.Parse $.Site.Params.Baseurl -}}
-
 <nav aria-label="Main" class="td-navbar js-navbar-scroll
       {{- if $cover }} td-navbar-cover td-navbar-transparent {{- end }}"
-      {{- if eq (.Param "ui.navbar_theme") "dark" }} data-bs-theme="dark" {{- end }}>
+      {{- if $dark }} data-bs-theme="dark" {{- end }}>
 <div class="td-navbar-container container-fluid flex-column flex-md-row">
   <a class="navbar-brand" href="{{ .Site.Home.RelPermalink }}">
     {{- /**/ -}}
@@ -73,3 +74,12 @@
   </div>
 </div>
 </nav>
+{{- else -}}
+  <div class="td-chrome-placeholder" {{/**/ -}}
+    data-chrome-donor="{{ (.Site.Home.OutputFormats.Get "html").RelPermalink }}" {{/**/ -}}
+    data-chrome-region="navbar" {{/**/ -}}
+    data-canonical-path="{{ or (.OutputFormats.Get "html").RelPermalink .RelPermalink }}" {{/**/ -}}
+    data-navbar-cover="{{ $cover }}" {{/**/ -}}
+    data-navbar-theme="{{ cond $dark "dark" "" }}">{{/**/ -}}
+  </div>
+{{- end -}}

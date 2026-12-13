@@ -46,9 +46,20 @@ then build:
 ```bash
 git clone --filter=blob:none --sparse https://github.com/kubemoot/kubemoot.git ../kubemoot
 git -C ../kubemoot sparse-checkout set docs
-npm ci                 # the PostCSS toolchain Docsy needs
-hugo --gc --minify --baseURL https://kubemoot.org/   # output in ./public/
+npm ci                 # the PostCSS toolchain and the Dart Sass Docsy needs
+PATH="$PWD/scripts/bin:$PATH" hugo --gc --minify --baseURL https://kubemoot.org/   # output in ./public/
 ```
+
+`scripts/bin/sass` is the Dart Sass that Hugo runs for Docsy's stylesheets (`make build-site` puts it on
+`PATH`). Hugo is the version in `.hugo-version`.
+
+### Updating Docsy and Hugo
+
+Docsy is a direct requirement in `go.mod` (`github.com/docsy/docsy/theme`), so the Go module updater sees
+it. After a Docsy update run `hugo mod npm pack && npm install`, which refreshes `packages/hugoautogen`
+(Docsy's Bootstrap and Font Awesome versions), then re-diff `layouts/` against the theme: an override
+is version-coupled to the theme it copies, and each carries a fix that the theme may now make itself.
+Renovate updates `.hugo-version`, the one place the Hugo version lives.
 
 Without `../kubemoot/docs`, Hugo still exits 0 and builds a site with only the shell pages,
 no component docs, and no error. If the page count is far below 100, check the mount
@@ -58,7 +69,7 @@ path first.
 
 **Contributors:** run `hugo server` from this directory instead of the last command
 and open http://localhost:1313. Pages reload as you edit. Node must be on your `PATH`
-for the Docsy PostCSS step.
+for the Docsy PostCSS step, and run Hugo with `scripts/bin` first on `PATH` for the Dart Sass step.
 
 **Release candidate on a cluster:** every merge to `main` builds a candidate image and
 chart. With `gateway.enabled: false` the chart installs only a Deployment and a
@@ -92,9 +103,9 @@ image is `static/social/kubemoot.png`, a brand copy tracked in `brand.lock`.
 
 ## Diagrams
 
-The site loads no unpinned third-party script. Docsy loads jQuery and the offline
-search's `lunr` from public CDNs, each at an exact version with a subresource-integrity
-hash, so a changed file fails to run.
+The site loads no unpinned third-party script. The site serves jQuery and the offline
+search's `lunr` itself, from the npm packages pinned in `package-lock.json`, each with a
+subresource-integrity hash, so a changed file fails to run.
 
 Draw diagrams as inline SVG in the page or as an image file next to it
 (`how-the-pieces-fit-together.md` uses an SVG). Mermaid is rejected: Docsy's renderer
