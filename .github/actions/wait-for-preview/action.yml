@@ -1,0 +1,35 @@
+name: Wait for the preview
+description: >-
+  Waits until the docs preview serves the docs candidate being staged: it reads the build
+  stamp the site build writes (/docs/build-sha.txt) until it names the commit. The wait ends on
+  that state; the deadline is only a safety net. Needs the repository checked out (the script
+  is read from it) and a runner that reaches the preview (homelab-runners).
+
+inputs:
+  commit:
+    description: The commit of this repository the preview must serve
+    required: true
+  base-url:
+    description: The site to wait for (the preview, or the live site)
+    required: true
+  insecure:
+    description: Skip TLS verification (the LAN preview's certificate ends at the Gateway)
+    required: false
+    default: 'false'
+  deadline:
+    description: Safety-net deadline in seconds
+    required: false
+    default: '1800'
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        BASE_URL: ${{ inputs.base-url }}
+        COMMIT: ${{ inputs.commit }}
+        WAIT_DEADLINE: ${{ inputs.deadline }}
+        INSECURE: ${{ inputs.insecure }}
+      run: |
+        [ "${INSECURE}" = true ] && export CHECK_LINKS_INSECURE=1
+        bash scripts/wait-for-preview.sh "${BASE_URL}" "${COMMIT}"

@@ -1,0 +1,44 @@
+# Live site links: lychee over https://kubemoot.org from its sitemap, external links included,
+# every day and after each docs publish (Publish Release calls this workflow once the site is
+# deployed). A broken internal link or anchor, or an external link broken for good (404, 410),
+# turns the run red, which emails the maintainer; a flaky third-party site only warns
+# (scripts/check-links.sh --remote). After a publish the run first waits until the live site
+# serves the published commit (its build stamp), so it never checks the previous release.
+name: Live Links
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      commit:
+        description: The commit the live site must serve before it is checked, empty to check now
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  live-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Cloudflare takes the new site a moment after the deploy step ends; the build stamp says
+      # when it is the published commit.
+      - name: Wait until the live site serves the published commit
+        if: inputs.commit != ''
+        uses: ./.github/actions/wait-for-preview
+        with:
+          commit: ${{ inputs.commit }}
+          base-url: https://kubemoot.org
+          deadline: '900'
+
+      - name: Crawl the live site
+        run: scripts/check-links.sh --remote https://kubemoot.org

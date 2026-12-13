@@ -1,9 +1,11 @@
 # Staging: every check that is not in the Short CI, run when a release is being staged and on
 # demand. Pull requests and pushes to main run only the Short CI; this workflow runs the rest:
 #   codeql          CodeQL for the chosen languages (codeql.yaml)
+#   preview-links   a full link crawl of the docs preview (the repository variable PREVIEW_URL,
+#                   LAN only, so on the in-cluster runners) once it serves the docs candidate being staged
 # All are selected by default: that is the full run. A check can be run alone, for a branch or a
 # commit, by narrowing it:
-#   gh workflow run staging.yaml -f ref=agent/x -f codeql_languages=javascript-typescript,actions
+#   gh workflow run staging.yaml -f ref=agent/x -f codeql_languages=javascript-typescript,actions -f preview_checks=false
 # The result is recorded on the commit as a commit status. A full run records "staging", the
 # one Publish Release requires on the commit it publishes (require-staging.sh); a run of only
 # some checks records "staging/partial", which never satisfies the release.
@@ -20,6 +22,10 @@ on:
         description: CodeQL languages, comma-separated
         type: string
         default: 'javascript-typescript,actions'
+      preview_checks:
+        description: Run the checks against the docs preview (the full run does)
+        type: boolean
+        default: true
 
 concurrency:
   group: staging-${{ inputs.ref || github.ref }}
@@ -27,6 +33,7 @@ concurrency:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  PREVIEW_URL: ${{ vars.PREVIEW_URL }}
 
 permissions:
   contents: read
@@ -50,9 +57,11 @@ jobs:
         id: resolve
         env:
           LANGUAGES: ${{ inputs.codeql_languages }}
+          PREVIEW_CHECKS: ${{ inputs.preview_checks }}
         run: |
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           full=true
+          [ "${PREVIEW_CHECKS}" = true ] || full=false
           # A full run analyzes every language.
           for l in javascript-typescript actions; do
             case ",${LANGUAGES// /}," in *",${l},"*) ;; *) full=false ;; esac
@@ -71,9 +80,38 @@ jobs:
       ref: ${{ needs.plan.outputs.sha }}
       languages: ${{ inputs.codeql_languages }}
 
+  # The preview (the newest docs candidate, LAN only) is checked once it serves the commit being
+  # staged: a full crawl with kubemoot.org remapped to the preview. Internal links and anchors
+  # fail the job; an external link fails it only when it is broken for good (404, 410).
+  preview-links:
+    needs: plan
+    if: inputs.preview_checks
+    runs-on: homelab-runners
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout the commit being staged
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+          persist-credentials: false
+
+      - name: Wait until the preview serves the candidate
+        uses: ./.github/actions/wait-for-preview
+        with:
+          commit: ${{ needs.plan.outputs.sha }}
+          base-url: ${{ env.PREVIEW_URL }}
+          insecure: 'true'
+
+      - name: Crawl the preview
+        env:
+          CHECK_LINKS_INSECURE: '1'
+        run: scripts/check-links.sh --remote "${PREVIEW_URL}"
+
   # Records the verdict on the commit. A full run records "staging"; a subset "staging/partial".
   record:
-    needs: [plan, codeql]
+    needs: [plan, codeql, preview-links]
     if: always()
     runs-on: ubuntu-latest
     permissions:

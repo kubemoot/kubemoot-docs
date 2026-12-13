@@ -24,3 +24,29 @@ finish() {
     exit 1
   fi
 }
+
+# Local stub servers (python3 -m http.server on localhost) for the tests that need HTTP. Nothing
+# reaches the network. A test that starts one sets `trap 'stop_stubs' EXIT` (or calls stop_stubs
+# from its own trap): the servers are stopped there, never left behind.
+stub_pids=()
+
+# serve_dir DIR VAR: serves DIR on a free localhost port and sets VAR to http://127.0.0.1:PORT
+# once the server reports that it listens (the 100 x 0.1 s loop is only the safety net).
+serve_dir() {
+  local dir="$1" var="$2" log port="" _
+  log="$(mktemp)"
+  (cd "$dir" && exec python3 -u -m http.server 0 --bind 127.0.0.1 >"$log" 2>&1) &
+  stub_pids+=("$!")
+  for _ in {1..100}; do
+    port="$(sed -n 's/.* port \([0-9][0-9]*\).*/\1/p' "$log")"
+    [[ -z "$port" ]] || break
+    sleep 0.1
+  done
+  rm -f "$log"
+  [[ -n "$port" ]] || { echo "serve_dir: the stub server for $dir did not start" >&2; return 1; }
+  printf -v "$var" '%s' "http://127.0.0.1:${port}"
+}
+
+stop_stubs() {
+  [[ ${#stub_pids[@]} -eq 0 ]] || kill "${stub_pids[@]}" 2>/dev/null || true
+}
