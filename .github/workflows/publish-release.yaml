@@ -55,8 +55,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up the release helpers
-        # TODO pin: repin this release-actions pin to the main commit with the highlights change (feat(release): lead the release notes with highlights); until then the pinned lib ignores RL_HIGHLIGHTS_FILE.
-        uses: kubemoot/release-actions/setup@46be10555367466d5add34c0f37dc2ae86c40af6 # v0.12.0
+        uses: kubemoot/release-actions/setup@e26d7c5cebc51b3f754d65aadab82dd8a289c93f # release-actions main (kubemoot/release-actions#32)
 
       # Pull requests and pushes to main run only the short tests; CodeQL runs in the Staging
       # workflow. A public release comes only from a commit where a full Staging run passed. This
@@ -240,7 +239,7 @@ jobs:
       statuses: write # set the release/dry-run status on the candidate commit, this job only
     steps:
       - name: Record the dry run on the candidate commit
-        uses: kubemoot/release-actions/record-status@4f6c5cbb9b7e2a2512f59a4a20faf13c70c400f7 # release-actions main (kubemoot/release-actions#28)
+        uses: kubemoot/release-actions/record-status@e26d7c5cebc51b3f754d65aadab82dd8a289c93f # release-actions main (kubemoot/release-actions#32)
         with:
           commits: ${{ needs.publish.outputs.commit }}
           needs: ${{ toJSON(needs) }}

@@ -12,4 +12,4 @@ permissions:
 
 jobs:
   all-checks:
-    uses: kubemoot/release-actions/.github/workflows/all-checks.yaml@2567883262a937e8aa9be375fd5dd4a31369fc80 # v0.12.1
+    uses: kubemoot/release-actions/.github/workflows/all-checks.yaml@e26d7c5cebc51b3f754d65aadab82dd8a289c93f # release-actions main (kubemoot/release-actions#32)

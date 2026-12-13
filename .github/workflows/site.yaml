@@ -170,7 +170,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: kubemoot/release-actions
-          ref: f3e84c59493d907a71270923ba3e840fd38cc5a6
+          ref: e26d7c5cebc51b3f754d65aadab82dd8a289c93f # release-actions main (kubemoot/release-actions#32)
           path: release-actions
           persist-credentials: false
 
@@ -192,7 +192,7 @@ jobs:
           echo "${REPO} ${ref} @ ${commit}" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Collect its kubemoot.org URLs
-        uses: kubemoot/release-actions/check-shipped-urls@f3e84c59493d907a71270923ba3e840fd38cc5a6 # release-actions main
+        uses: kubemoot/release-actions/check-shipped-urls@e26d7c5cebc51b3f754d65aadab82dd8a289c93f # release-actions main (kubemoot/release-actions#32)
         with:
           root: ${{ runner.temp }}/candidate
           output: ${{ runner.temp }}/urls.txt
