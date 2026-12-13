@@ -48,7 +48,7 @@ expect_status "HSTS on the preview fails" 1 check hsts-preview
 fixture in-location 's/^$//' 's/(expires 30d;)/\1 add_header X-Test "1";/'
 expect_status "an add_header inside a location fails" 1 check in-location
 
-for weak in "'unsafe-eval'" "'unsafe-inline'" "https://cdn.example.net"; do
+for weak in "'unsafe-eval'" "'unsafe-inline'" "'unsafe-hashes'" "https://cdn.example.net"; do
   # The same weak source in both files, so only the policy check can fail.
   fixture "weak-$weak" "s#script-src 'self'#script-src 'self' ${weak}#" "s#script-src 'self'#script-src 'self' ${weak}#"
   expect_status "the source ${weak} in script-src fails" 1 check "weak-$weak"
@@ -60,7 +60,7 @@ expect_status "an image host the third-party list does not name fails" 1 check e
 printf 'cdn.example.net\n' >"$work/all-kinds.txt"
 expect_status "a third-party host allowed for every kind of load fails" 1 env HOSTS_FILE="$work/all-kinds.txt" HEADERS_FILE="$work/same/_headers" NGINX_CONF="$work/same/nginx.conf" "$here/check-headers-source.sh"
 
-expect_status "a site of files only passes" 0 check same "$(page clean '<script src=/js/a.js></script><p style=max-width:640px>x</p>')"
+expect_status "a site of files only passes" 0 check same "$(page clean '<script src=/js/a.js></script><p class=x>x</p>')"
 expect_status "an inline script the policy does not name fails" 1 check same "$(page script '<script>alert(1)</script>')"
 expect_status "an inline style block the policy does not name fails" 1 check same "$(page block '<style>p{color:red}</style>')"
 expect_status "a multi-line inline script the policy does not name fails" 1 check same "$(page mscript $'<script>\nalert(1);\nalert(2);\n</script>')"

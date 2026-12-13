@@ -5,11 +5,11 @@
 #      Content-Security-Policy, X-Content-Type-Options, Referrer-Policy, Permissions-Policy and X-Frame-Options;
 #      only the live site sends Strict-Transport-Security.
 #   2. The policy is as strict as the site allows: default-src and frame-ancestors, object-src 'none', no
-#      'unsafe-eval', no 'unsafe-inline', no wildcard or plain-HTTP source, and its image hosts are exactly the
+#      'unsafe-eval', no 'unsafe-inline', no 'unsafe-hashes', no wildcard or plain-HTTP source, and its image hosts are exactly the
 #      "img" hosts of scripts/third-party-hosts.txt.
-#   3. With a built site (PUBLIC_DIR): every inline script and style block, and every style attribute, has its
-#      sha256 in the policy, and no page has an event-handler attribute. A new inline script or style that
-#      the policy does not cover fails the build here, not in a visitor's browser.
+#   3. With a built site (PUBLIC_DIR): every inline script and style block has its sha256 in the policy, no
+#      page has a style attribute (the policy has no 'unsafe-hashes') or an event-handler attribute. A new
+#      inline script, style or style attribute fails the build here, not in a visitor's browser.
 #   scripts/check-headers-source.sh [PUBLIC_DIR]    (HEADERS_FILE, NGINX_CONF and HOSTS_FILE override the files)
 # Exit: 0 consistent, 1 a difference or a violation, 2 an unreadable input.
 set -euo pipefail
@@ -69,7 +69,7 @@ check_policy() {
   for token in "default-src 'self'" "frame-ancestors" "object-src 'none'" "base-uri 'self'"; do
     grep -qF "$token" <<<"$csp" || fail "the Content-Security-Policy lacks ${token}"
   done
-  for token in "'unsafe-eval'" "'unsafe-inline'" ' \* ' ' http:' ' https: '; do
+  for token in "'unsafe-eval'" "'unsafe-inline'" "'unsafe-hashes'" ' \* ' ' http:' ' https: '; do
     ! grep -qE -- "$token" <<<"$csp " || fail "the Content-Security-Policy has a weak source: ${token}"
   done
   local script_src
