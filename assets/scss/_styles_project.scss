@@ -310,3 +310,9 @@ ul.docs-index {
 .td-box--light span > a {
   color: #0a58ca;
 }
+
+// Inline diagrams set a width attribute (no style attribute); let them shrink on a narrow screen.
+.td-content svg[viewBox] {
+  max-width: 100%;
+  height: auto;
+}
