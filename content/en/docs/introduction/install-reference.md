@@ -59,7 +59,7 @@ memory first and stops, saying how much is free and what to do, when it is below
 
 Every wait polls a Kubernetes status field rather than sleeping a fixed time, so each step finishes as soon as the
 cluster is ready. The installer's manifests are the `quickstart/` directory of the Kubemoot repository; a release
-attaches them as `installer-manifests.tar.gz` with signed checksums, and `--manifests DIR` uses a checkout's copy.
+attaches them as `installer-manifests.tar.gz` with signed checksums, and `--manifests DIR` uses a checkout's copy. The `KMCTL_MANIFESTS` environment variable is the same as `--manifests`, for a run whose command line cannot carry the flag; the flag wins over the variable.
 
 ## What it asks
 
