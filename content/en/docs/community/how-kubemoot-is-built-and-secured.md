@@ -82,8 +82,13 @@ that show them.
   the project's own registry first, and **Publish Release** copies the tested image to
   GHCR by digest, never rebuilding it (see the
   [roadmap](../../introduction/roadmap/#images-built-with-cloud-native-buildpacks)).
-- **Dependabot** proposes updates to dependencies and Actions in every repository
-  ([configuration](https://github.com/kubemoot/kubemoot/blob/main/.github/dependabot.yml)).
+- **Renovate** (a hosted GitHub app) proposes updates to dependencies, Actions, container
+  images and pinned tool versions in every repository, once a week, and lists what is behind in
+  each repository's Dependency Dashboard issue
+  ([shared configuration](https://github.com/kubemoot/.github/blob/main/default.json)).
+  GitHub's Dependabot still raises security alerts. A repository workflow merges a patch
+  update or a security fix after the required checks pass; minor updates wait for a maintainer,
+  and major updates wait for approval on the dashboard.
 - **Signatures and provenance.** `kmctl` and CrewForge releases carry a keyless
   [Sigstore](https://www.sigstore.dev/) signature and SLSA build provenance. Every
   container image and Helm chart published to GHCR carries both, and the Kubemoot and
