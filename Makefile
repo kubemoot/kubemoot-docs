@@ -19,6 +19,8 @@ SITE_URL ?= https://kubemoot.org/
 # scripts/wait-for-preview.sh reads to know which candidate a served site is.
 SITE_SHA ?= $(shell git rev-parse HEAD 2>/dev/null)
 TAPE_BIN ?= $(CURDIR)/.tools/bin
+# The shared release-actions checks, at the commit pinned in tapes/tool-versions.
+RELEASE_ACTIONS_DIR ?= $(CURDIR)/.tools/release-actions
 # The pinned Hugo (.hugo-version) is installed into .tools/bin by scripts/install-hugo.sh and found first.
 export PATH := $(CURDIR)/.tools/bin:$(PATH)
 
@@ -42,7 +44,11 @@ verify-checks:
 	scripts/release.test.sh
 	scripts/install-check-tools.test.sh
 	scripts/check-style.test.sh && scripts/check-style.sh
-	scripts/check-public-safety.test.sh && scripts/check-public-safety.sh
+	scripts/install-release-actions.test.sh
+	scripts/install-release-actions.sh "$(RELEASE_ACTIONS_DIR)"
+	scripts/install-check-tools.sh "$(TAPE_BIN)" gitleaks
+	RELEASE_ACTIONS_DIR="$(RELEASE_ACTIONS_DIR)" GITLEAKS_BIN="$(TAPE_BIN)/gitleaks" scripts/check-public-safety.test.sh
+	GITLEAKS_BIN="$(TAPE_BIN)/gitleaks" PRIVATE_ADDRESSES=true bash "$(RELEASE_ACTIONS_DIR)/public-safety/public-safety.sh"
 	scripts/check-npm-licenses.test.sh && scripts/check-asset-licenses.test.sh && scripts/check-reuse.test.sh
 	scripts/check-headers.test.sh && scripts/check-headers-source.test.sh && scripts/check-vendored-scripts.test.sh && scripts/check-third-party.test.sh && scripts/fetch-badges.test.sh && scripts/fetch-site.test.sh && scripts/install-chrome.test.sh
 	npm ci && scripts/sass-wrapper.test.sh && scripts/check-markdown.test.sh && scripts/check-markdown.sh

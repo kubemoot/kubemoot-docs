@@ -14,6 +14,10 @@ TTYD_VERSION=1.7.7
 TTYD_SHA256=8a217c968aba172e0dbf3f34447218dc015bc4d5e59bf51db2f2cd12b7be4f55
 FFMPEG_MAJOR=6
 
+# The shared checks of kubemoot/release-actions that the documentation checks run (the
+# public-safety scan), fetched at this commit by scripts/install-release-actions.sh: never a copy.
+RELEASE_ACTIONS_COMMIT=7613b9b852daa78ec0c16774b6d241b7c3350c48
+
 # The documentation check tools (scripts/install-check-tools.sh installs the release archives
 # below, linux x86_64, and fails unless each matches its sha256).
 # renovate: datasource=github-releases depName=vale-cli/vale extractVersion=^v(?<version>.+)$
