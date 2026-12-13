@@ -14,6 +14,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 base="${1:?usage: check-lighthouse.sh BASE_URL [PATH...]}"
 shift
 [[ $# -gt 0 ]] || set -- / /docs/ /docs/introduction/quickstart/
+command -v jq >/dev/null || { echo "check-lighthouse: jq is required" >&2; exit 2; }
 [[ -x "${CHROME_PATH:-}" ]] || { echo "check-lighthouse: CHROME_PATH is not an executable Chrome" >&2; exit 2; }
 config="${LHCI_CONFIG:-$here/staging-tools/lighthouserc.json}"
 work="$(mktemp -d)"
@@ -32,4 +33,21 @@ lhci="$here/staging-tools/node_modules/.bin/lhci"
 rc=0
 "$lhci" collect "${args[@]}" >&2 || rc=$?
 ((rc == 0)) || { echo "check-lighthouse: lighthouse failed to collect (exit $rc)" >&2; exit 2; }
-"$lhci" assert "${args[@]}" || { echo "check-lighthouse: a score is below its minimum (see above)" >&2; exit 1; }
+# failing_audits: for each page Lighthouse measured, the scored audits that cost points in a gated
+# category (one line each: category, audit id, score, title), so a failure names its cause.
+failing_audits() {
+  local lhr
+  for lhr in .lighthouseci/lhr-*.json; do
+    [[ -e "$lhr" ]] || continue
+    jq -r '. as $r | .finalDisplayedUrl as $u
+      | ["accessibility", "best-practices", "seo"][] as $c
+      | $r.categories[$c].auditRefs[] | select(.weight > 0) | $r.audits[.id] as $a
+      | select($a.score != null and $a.score < 1)
+      | "check-lighthouse: \($u) \($c) \($a.id) score \($a.score): \($a.title)"' "$lhr"
+  done | sort -u >&2
+}
+"$lhci" assert "${args[@]}" || {
+  failing_audits
+  echo "check-lighthouse: a score is below its minimum (the audits that cost points are listed above)" >&2
+  exit 1
+}

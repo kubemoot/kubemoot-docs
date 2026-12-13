@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tests scripts/check-lighthouse.sh against a local stub site and a real Chrome: a well-formed page
-# reaches the minimum scores; a page without a title, language, viewport or alt text does not; a
+# reaches the minimum scores; a page without a title, language, viewport or alt text does not, and
+# the failure names the audits that cost points; a
 # missing Chrome is a run error. Needs Chrome (CHROME_BIN or google-chrome) and the Staging tools.
 #   scripts/check-lighthouse.test.sh
 set -euo pipefail
@@ -28,6 +29,8 @@ serve_dir "$work" site_url
 export CHROME_PATH="$chrome" LHCI_RUNS=1
 expect_status "a well-formed page reaches the minimum scores" 0 "$here/check-lighthouse.sh" "$site_url" /good/
 expect_status "a page without title, language and alt text falls below them" 1 "$here/check-lighthouse.sh" "$site_url" /bad/
+"$here/check-lighthouse.sh" "$site_url" /bad/ 2>"$work/bad.err" || true
+expect_status "a failure names the audits that cost points" 0 grep -q "check-lighthouse: .* image-alt score 0" "$work/bad.err"
 expect_status "a missing Chrome is a run error" 2 env CHROME_PATH=/nonexistent "$here/check-lighthouse.sh" "$site_url" /good/
 
 finish
