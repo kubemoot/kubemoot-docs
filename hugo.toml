@@ -15,7 +15,7 @@ defaultContentLanguage = "en"
 
 [languages]
   [languages.en]
-    languageName = "English"
+    label = "English"
     weight = 1
     title = "Kubemoot"
 
@@ -36,9 +36,7 @@ defaultContentLanguage = "en"
 [module]
   proxy = "direct"
   [[module.imports]]
-    path = "github.com/google/docsy"
-  [[module.imports]]
-    path = "github.com/google/docsy/dependencies"
+    path = "github.com/docsy/docsy/theme"
   # Site shell mounts - always present in every environment:
   [[module.mounts]]
     source = "content/en"
@@ -70,8 +68,9 @@ defaultContentLanguage = "en"
     # The roadmap, FAQ, related-projects, how-the-pieces-fit-together, and install pages are site pages
     # (install.md answers the old /docs/introduction/quickstart/ URL with an alias)
     # (content/en/docs/introduction/); the exclusions keep a pinned kubemoot release
-    # that still ships its own copy from competing with them.
-    files = ['! **/CLAUDE.md', '! README.md', '! introduction/roadmap.md', '! introduction/faq.md', '! introduction/related-projects.md', '! introduction/how-the-pieces-fit-together.md', '! introduction/quickstart.md']
+    # that still ships its own copy from competing with them. Hugo 0.166 matches `**/` against one or more
+    # directories, so a top-level CLAUDE.md needs its own pattern; scripts/check-mount-exclusions.sh checks the build.
+    files = ['! CLAUDE.md', '! **/CLAUDE.md', '! README.md', '! introduction/roadmap.md', '! introduction/faq.md', '! introduction/related-projects.md', '! introduction/how-the-pieces-fit-together.md', '! introduction/quickstart.md']
 
 [params]
   description = "Kubemoot is a Kubernetes operator that runs crews of open LLM agents. They deliberate to a consensus answer, with prompts governed by ADL as custom resources."

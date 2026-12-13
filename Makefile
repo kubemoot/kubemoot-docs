@@ -34,6 +34,7 @@ verify: verify-checks
 verify-checks:
 	scripts/brand-sync.sh check && scripts/brand-sync.test.sh
 	scripts/check-site.test.sh
+	scripts/check-go-mod.test.sh && scripts/check-go-mod.sh
 	scripts/install-tape-tools.sh "$(TAPE_BIN)"
 	PATH="$(TAPE_BIN):$$PATH" scripts/check-tapes.sh --validate
 	scripts/release.test.sh
@@ -42,7 +43,7 @@ verify-checks:
 	scripts/check-public-safety.test.sh && scripts/check-public-safety.sh
 	scripts/check-npm-licenses.test.sh && scripts/check-asset-licenses.test.sh && scripts/check-reuse.test.sh
 	scripts/check-headers.test.sh && scripts/check-headers-source.test.sh && scripts/check-vendored-scripts.test.sh && scripts/check-third-party.test.sh && scripts/fetch-badges.test.sh && scripts/fetch-site.test.sh && scripts/install-chrome.test.sh
-	npm ci && scripts/check-markdown.test.sh && scripts/check-markdown.sh
+	npm ci && scripts/sass-wrapper.test.sh && scripts/check-markdown.test.sh && scripts/check-markdown.sh
 
 build-site:
 	npm ci
@@ -51,7 +52,7 @@ build-site:
 	@# The two OpenSSF badges are downloaded into assets/badges/ before Hugo reads them; a service that
 	@# cannot be reached leaves a text link and a warning, never a failed build.
 	scripts/fetch-badges.sh
-	hugo --gc --minify --baseURL "$(SITE_URL)"
+	PATH="$(CURDIR)/scripts/bin:$$PATH" hugo --gc --minify --baseURL "$(SITE_URL)"
 	@pages=$$(find public -name index.html | wc -l); echo "pages=$$pages"; \
 	test -f public/index.html && test -f public/docs/index.html \
 	  && test -f public/docs/introduction/quickstart/index.html \
@@ -62,7 +63,7 @@ build-site:
 	@# The build fails when a page needs more than the Content-Security-Policy allows (an inline script,
 	@# style or handler), when the two header files differ, when a vendored script differs from its
 	@# pin, or when a page loads from a third-party host.
-	scripts/check-headers-source.sh public && scripts/check-vendored-scripts.sh public && scripts/check-third-party.sh public && scripts/badge-render.test.sh
+	scripts/check-headers-source.sh public && scripts/check-vendored-scripts.sh public && scripts/check-third-party.sh public && scripts/check-mount-exclusions.test.sh && scripts/check-mount-exclusions.sh public && scripts/badge-render.test.sh
 
 verify-links:
 	scripts/check-links.test.sh && scripts/wait-for-preview.test.sh && scripts/resolve-preview-candidate.test.sh \

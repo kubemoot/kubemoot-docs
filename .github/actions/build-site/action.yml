@@ -3,6 +3,7 @@ description: >-
   Builds the Hugo site with the Hugo version in .hugo-version and the Node version in
   .nvmrc, and checks that it rendered. hugo.toml mounts the component docs from
   ../kubemoot/docs, so the kubemoot docs checkout sits beside the site directory.
+  Renovate updates .hugo-version (a file holding only the version, so it carries no comment).
 
 inputs:
   site-dir:
