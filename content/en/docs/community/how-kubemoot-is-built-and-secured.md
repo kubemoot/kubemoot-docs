@@ -96,8 +96,8 @@ that show them.
 - **This site loads no third-party code.** Every script the pages run, jQuery and the
   search library included, is served from the site at a pinned version, and a check compares
   each with its published hash. A strict Content-Security-Policy allows scripts, styles,
-  fonts, and connections from the site only, with no inline script and no `eval`, and the
-  only outside resources are the two OpenSSF badge images. The site also sends
+  fonts, images, and connections from the site only, with no inline script and no `eval`,
+  so a page loads nothing from an outside host. The site also sends
   `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, a frame ban, and (on
   [kubemoot.org](https://kubemoot.org/)) HTTP Strict Transport Security. The build fails
   when a page needs more than the policy allows
@@ -157,12 +157,14 @@ configuration lives in a maintainer-only repository.
 
 ## Badges
 
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/kubemoot/kubemoot/badge)](https://scorecard.dev/viewer/?uri=github.com/kubemoot/kubemoot)
+{{< badge name="scorecard" label="OpenSSF Scorecard" >}}
 
-The live results are in the
+Both badges are drawn at each build of this site from the public results of the two
+services and served from the site, so the page loads no image from an outside host. Each
+badge links to its live page. The live results are in the
 [Scorecard viewer](https://scorecard.dev/viewer/?uri=github.com/kubemoot/kubemoot).
 
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/15226/badge)](https://www.bestpractices.dev/projects/15226)
+{{< badge name="best-practices" label="OpenSSF Best Practices" >}}
 
 Kubemoot meets the OpenSSF Best Practices "passing" criteria. The answer and evidence
 for each criterion are on the

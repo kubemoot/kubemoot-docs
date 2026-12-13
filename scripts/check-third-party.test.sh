@@ -46,4 +46,13 @@ expect_status "a host with a reason comment passes" 0 env HOSTS="$work/reason.tx
 mkdir -p "$work/empty"
 expect_status "a directory without pages is an error" 2 check "$work/empty"
 
+# The repository's own list is empty: the badge hosts it once allowed fail like any other host.
+expect_status "the repository's host list names no host" 1 grep -qvE '^[[:space:]]*(#|$)' "$here/third-party-hosts.txt"
+for badge in 'https://api.scorecard.dev/projects/github.com/kubemoot/kubemoot/badge' 'https://www.bestpractices.dev/projects/15226/badge' 'https://img.shields.io/x.svg'; do
+  expect_status "an image from $badge fails against the repository's list" 1 env HOSTS="$here/third-party-hosts.txt" "$here/check-third-party.sh" \
+    "$(page "own-badge-${badge//[^a-z]/}" "<img src=\"$badge\">")"
+done
+expect_status "a badge linked only by its page passes against the repository's list" 0 env HOSTS="$here/third-party-hosts.txt" "$here/check-third-party.sh" \
+  "$(page badge-link '<a href="https://www.bestpractices.dev/projects/15226"><svg role=img aria-label="x"></svg></a>')"
+
 finish

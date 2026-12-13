@@ -53,6 +53,7 @@ on:
       - 'scripts/vendored-scripts.txt'
       - 'scripts/third-party-hosts.txt'
       - 'scripts/check-third-party*.sh'
+      - 'scripts/fetch-badges*.sh'
       - 'scripts/check-html*.sh'
       - 'scripts/check-a11y*.sh'
       - 'scripts/check-lighthouse*.sh'

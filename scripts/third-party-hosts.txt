@@ -1,8 +1,8 @@
 # The hosts the built pages may load scripts, styles, frames, fonts or images from, besides the
-# site itself, one per line. A page that loads from any other host fails
-# scripts/check-third-party.sh. A host listed here must also pass scripts/check-scripts.sh (a
-# pinned version and a subresource-integrity hash on every script). A line is "HOST" (every kind
-# of load) or "HOST img" (images only), and ends with a "#" and the reason. The Content-Security-Policy
-# in static/_headers lists the same hosts under img-src (scripts/check-headers-source.sh).
-api.scorecard.dev img # the OpenSSF Scorecard badge on the home and community pages, a live score kept on purpose
-www.bestpractices.dev img # the OpenSSF Best Practices badge on the home and community pages, a live status kept on purpose
+# site itself, one per line. This list is intentionally empty: the site loads nothing from an
+# outside host (the two OpenSSF badges are downloaded at build time by scripts/fetch-badges.sh and served
+# from the site), and a page that loads from any other host fails scripts/check-third-party.sh.
+# A line is "HOST" (every kind of load) or "HOST img" (images only), and ends with a "#" and the
+# reason. A host added here must also be added to img-src of the Content-Security-Policy in
+# static/_headers and nginx.conf (scripts/check-headers-source.sh), and a script host must pass
+# scripts/check-scripts.sh.
