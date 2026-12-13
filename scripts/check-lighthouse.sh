@@ -34,20 +34,22 @@ rc=0
 "$lhci" collect "${args[@]}" >&2 || rc=$?
 ((rc == 0)) || { echo "check-lighthouse: lighthouse failed to collect (exit $rc)" >&2; exit 2; }
 # failing_audits: for each page Lighthouse measured, the scored audits that cost points in a gated
-# category (one line each: category, audit id, score, title), so a failure names its cause.
+# category (one line each: category, audit id, score, title), so a failure names its cause. Best
+# effort: it never changes the exit status. The categories are the ones lighthouserc.json gates
+# with "error"; keep the two lists together.
 failing_audits() {
   local lhr
   for lhr in .lighthouseci/lhr-*.json; do
     [[ -e "$lhr" ]] || continue
     jq -r '. as $r | .finalDisplayedUrl as $u
       | ["accessibility", "best-practices", "seo"][] as $c
-      | $r.categories[$c].auditRefs[] | select(.weight > 0) | $r.audits[.id] as $a
+      | ($r.categories[$c].auditRefs // [])[] | select(.weight > 0) | $r.audits[.id] as $a
       | select($a.score != null and $a.score < 1)
-      | "check-lighthouse: \($u) \($c) \($a.id) score \($a.score): \($a.title)"' "$lhr"
-  done | sort -u >&2
+      | "check-lighthouse: \($u) \($c) \($a.id) score \($a.score): \($a.title)"' "$lhr" || true
+  done | sort -u >&2 || true
 }
 "$lhci" assert "${args[@]}" || {
-  failing_audits
+  failing_audits || true
   echo "check-lighthouse: a score is below its minimum (the audits that cost points are listed above)" >&2
   exit 1
 }
