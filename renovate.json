@@ -1,0 +1,54 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>kubemoot/.github"
+  ],
+  "packageRules": [
+    {
+      "description": "scorecard-action v2.6.0 cannot be pulled (its ghcr.io index references deleted manifests, ossf/scorecard-action#1752); take the next release",
+      "matchPackageNames": [
+        "ossf/scorecard-action"
+      ],
+      "allowedVersions": "!/^v?2\\.6\\.0$/"
+    },
+    {
+      "description": "Node majors are bumped by hand: a major moves .nvmrc and the workflows together",
+      "matchDepNames": [
+        "node"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Docsy is an indirect Hugo module in go.mod (the site imports it through hugo.toml); Renovate skips indirect modules by default",
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchDepTypes": [
+        "indirect"
+      ],
+      "matchPackageNames": [
+        "github.com/google/docsy",
+        "github.com/google/docsy/**"
+      ],
+      "enabled": true
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Hugo's version file holds only X.Y.Z (the build action reads it whole), so it cannot carry a comment; Renovate updates it from Hugo's GitHub releases",
+      "managerFilePatterns": [
+        "/(^|/)\\.hugo-version$/"
+      ],
+      "matchStrings": [
+        "^\\s*(?<currentValue>\\d+\\.\\d+\\.\\d+)\\s*$"
+      ],
+      "depNameTemplate": "gohugoio/hugo",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    }
+  ]
+}
