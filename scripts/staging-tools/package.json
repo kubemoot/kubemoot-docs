@@ -6,7 +6,6 @@
   "type": "module",
   "devDependencies": {
     "@lhci/cli": "0.15.1",
-    "@puppeteer/browsers": "2.10.5",
     "axe-core": "4.10.3",
     "html-validate": "9.7.1",
     "puppeteer-core": "24.10.0"

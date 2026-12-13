@@ -45,11 +45,11 @@ async function main(argv) {
       const page = await browser.newPage();
       const response = await page.goto(url, { waitUntil: "networkidle0", timeout: 60000 });
       if (!response || !response.ok()) {
-        console.error(`a11y-check: ${url} answered ${response ? response.status() : "nothing"}`);
+        console.error(`a11y-check: ${new URL(url).pathname} answered ${response ? response.status() : "nothing"}`);
         return EXIT_ERROR;
       }
       const violations = await violationsOf(page);
-      violations.forEach((v) => console.error(`a11y-check: ${url}: ${v}`));
+      violations.forEach((v) => console.error(`a11y-check: ${new URL(url).pathname}: ${v}`));
       failed += violations.length > 0 ? 1 : 0;
       await page.close();
     }
