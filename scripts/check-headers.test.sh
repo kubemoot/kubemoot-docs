@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Tests scripts/check-headers.sh against a local stub site (test-header-server.py): all the security
 # headers pass; a site without them fails and each missing header is named; a CSP without
-# frame-ancestors fails; an unreachable site is a run error.
+# frame-ancestors fails; an unreachable site is a run error; the HTTP to HTTPS redirect (required on the
+# live site, switched on here with REQUIRE_REDIRECT) passes on a 301 or 308 to the https address and fails on
+# another status, another target, no Location or a plain page.
 #   scripts/check-headers.test.sh
 set -euo pipefail
 
@@ -27,5 +29,27 @@ expect_status "a CSP without frame-ancestors fails" 1 "$here/check-headers.sh" "
 expect_status "HSTS is required when asked for" 1 env REQUIRE_HSTS=1 "$here/check-headers.sh" "$full_url"
 expect_status "HSTS is not required of the preview by default" 0 env REQUIRE_HSTS=0 "$here/check-headers.sh" "$full_url"
 expect_status "an unreachable site is a run error" 2 "$here/check-headers.sh" http://127.0.0.1:9
+
+# The redirect: the stub for the HTTP address answers as the live site's does; the site under test
+# is full_url, so the https address expected is full_url with https.
+https_url="https://${full_url#*://}/"
+redirect_check() {
+  env REQUIRE_REDIRECT=1 REDIRECT_HTTP_URL="$1" "$here/check-headers.sh" "$full_url"
+}
+r301="" r308="" r302="" rwrong="" rnoloc=""
+REDIRECT_STATUS=301 REDIRECT_TO="$https_url" serve_dir "$work" r301 "$here/test-header-server.py"
+REDIRECT_STATUS=308 REDIRECT_TO="$https_url" serve_dir "$work" r308 "$here/test-header-server.py"
+REDIRECT_STATUS=302 REDIRECT_TO="$https_url" serve_dir "$work" r302 "$here/test-header-server.py"
+REDIRECT_STATUS=301 REDIRECT_TO="http://example.invalid/" serve_dir "$work" rwrong "$here/test-header-server.py"
+REDIRECT_STATUS=301 serve_dir "$work" rnoloc "$here/test-header-server.py"
+expect_status "a 301 to the https address passes" 0 redirect_check "$r301"
+expect_status "a 308 to the https address passes" 0 redirect_check "$r308"
+expect_status "a 302 fails" 1 redirect_check "$r302"
+expect_status "a 301 to another address fails" 1 redirect_check "$rwrong"
+expect_status "a 301 without a Location fails" 1 redirect_check "$rnoloc"
+expect_status "a plain page on the HTTP address fails" 1 redirect_check "$full_url"
+expect_status "the failure names the status" 0 grep -q "answers 302" <<<"$(redirect_check "$r302" 2>&1 || true)"
+expect_status "an unreachable HTTP address is a run error" 2 redirect_check "http://127.0.0.1:9"
+expect_status "the redirect is not required of the preview by default" 0 env -u REQUIRE_REDIRECT "$here/check-headers.sh" "$full_url"
 
 finish

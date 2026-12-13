@@ -1,6 +1,8 @@
 """A stub site for the header checks: serves the working directory and answers every response
 (the 404 page included) with the security headers its mode asks for. Prints the port it listens
-on, like python3 -m http.server. HEADER_MODE: full, none, or nocsp-frame (a CSP without frame-ancestors)."""
+on, like python3 -m http.server. HEADER_MODE: full, none, or nocsp-frame (a CSP without frame-ancestors).
+REDIRECT_STATUS (a number) makes every answer a redirect with that status to REDIRECT_TO, the way the live
+site's HTTP address answers; REDIRECT_TO unset sends no Location header."""
 import http.server
 import os
 
@@ -23,6 +25,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         for name, value in HEADERS[os.environ.get("HEADER_MODE", "full")].items():
             self.send_header(name, value)
         super().end_headers()
+
+    def do_GET(self):
+        status = os.environ.get("REDIRECT_STATUS")
+        if not status:
+            return super().do_GET()
+        self.send_response(int(status))
+        target = os.environ.get("REDIRECT_TO")
+        if target:
+            self.send_header("Location", target)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def log_message(self, *args):
         pass
