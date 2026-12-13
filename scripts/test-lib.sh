@@ -30,12 +30,15 @@ finish() {
 # from its own trap): the servers are stopped there, never left behind.
 stub_pids=()
 
-# serve_dir DIR VAR: serves DIR on a free localhost port and sets VAR to http://127.0.0.1:PORT
+# serve_dir DIR VAR [SCRIPT]: serves DIR on a free localhost port and sets VAR to http://127.0.0.1:PORT
 # once the server reports that it listens (the 100 x 0.1 s loop is only the safety net).
 serve_dir() {
   local dir="$1" var="$2" log port="" _
+  local -a server=(-m http.server 0 --bind 127.0.0.1)
+  # An optional third argument is a Python script that prints the same "port N" line.
+  [[ -z "${3:-}" ]] || server=("$3")
   log="$(mktemp)"
-  (cd "$dir" && exec python3 -u -m http.server 0 --bind 127.0.0.1 >"$log" 2>&1) &
+  (cd "$dir" && exec python3 -u "${server[@]}" >"$log" 2>&1) &
   stub_pids+=("$!")
   for _ in {1..100}; do
     port="$(sed -n 's/.* port \([0-9][0-9]*\).*/\1/p' "$log")"

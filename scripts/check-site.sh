@@ -5,6 +5,9 @@
 #   scripts/check-site.sh [PUBLIC_DIR]
 set -euo pipefail
 
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/sitemap-lib.sh
+. "$here/sitemap-lib.sh"
 public="${1:-public}"
 base="https://kubemoot.org/"
 fail=0
@@ -20,7 +23,7 @@ done
 
 grep -q '^Sitemap: https://kubemoot.org/sitemap.xml' "$public/robots.txt" 2>/dev/null ||
   bad "robots.txt does not point at the sitemap"
-if grep -o '<loc>[^<]*</loc>' "$public/sitemap.xml" 2>/dev/null | grep -qv '<loc>https://kubemoot.org/'; then
+if sitemap_locs "$(cat "$public/sitemap.xml" 2>/dev/null)" | grep -qv '^https://kubemoot\.org/'; then
   bad "sitemap.xml has a URL outside https://kubemoot.org/"
 fi
 

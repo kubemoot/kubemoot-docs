@@ -29,6 +29,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       # Cloudflare takes the new site a moment after the deploy step ends; the build stamp says
       # when it is the published commit.
@@ -38,7 +39,47 @@ jobs:
         with:
           commit: ${{ inputs.commit }}
           base-url: https://kubemoot.org
+          fail-if-absent: 'true'
           deadline: '900'
 
       - name: Crawl the live site
         run: scripts/check-links.sh --remote https://kubemoot.org
+
+  # The URLs the repositories shipped in their newest published release, against the live site: a
+  # page that was in the docs of that sitting must still be there.
+  published-urls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: kubemoot, repo: kubemoot/kubemoot, spec: 'final:operator-chart-v[0-9]*'}
+          - {name: crews, repo: kubemoot/crews, spec: 'final:*-crew-v[0-9]*'}
+          - {name: kmctl, repo: kubemoot/kmctl, spec: 'final:v[0-9]*'}
+          - {name: vscode-crewforge, repo: kubemoot/vscode-crewforge, spec: 'final:v[0-9]*'}
+          - {name: kubemoot-docs, repo: kubemoot/kubemoot-docs, spec: 'final:docs-v[0-9]*'}
+    steps:
+      - name: Checkout the checks
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: checks
+          persist-credentials: false
+
+      - name: Fetch the newest published release of ${{ matrix.name }} (read-only, public)
+        env:
+          REPO: ${{ matrix.repo }}
+          SPEC: ${{ matrix.spec }}
+        run: |
+          out="$(checks/scripts/fetch-candidate.sh "https://github.com/${REPO}.git" "${SPEC}" "${RUNNER_TEMP}/release")"
+          echo "${REPO} ${out#* }" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Collect its kubemoot.org URLs
+        # TODO: repin to the release-actions main commit once kubemoot/release-actions agent/link-checks merges
+        uses: kubemoot/release-actions/check-shipped-urls@2b4421fac67f3414aded370887b4bac115a2902a # release-actions agent/link-checks
+        with:
+          root: ${{ runner.temp }}/release
+          output: ${{ runner.temp }}/urls.txt
+
+      - name: Check them against the live site
+        run: checks/scripts/check-links.sh --live-urls "${RUNNER_TEMP}/urls.txt"

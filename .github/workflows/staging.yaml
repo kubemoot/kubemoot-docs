@@ -43,15 +43,21 @@ jobs:
   # the full run.
   plan:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # the candidate build's run, to fail at once when it failed
     outputs:
       sha: ${{ steps.resolve.outputs.sha }}
       full: ${{ steps.resolve.outputs.full }}
+      candidate: ${{ steps.candidate.outputs.candidate }}
     steps:
       - name: Checkout the ref
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref }}
           persist-credentials: false
+          fetch-depth: 0
+          fetch-tags: true
 
       - name: Resolve the commit and the run kind
         id: resolve
@@ -68,6 +74,17 @@ jobs:
           done
           echo "full=${full}" >> "$GITHUB_OUTPUT"
           echo "Staging $(git rev-parse HEAD) (full run: ${full})"
+
+      # The docs candidate the preview must serve for this commit: the newest docs-v*-rc.* tag that
+      # is an ancestor of it. Fails at once when no candidate exists or the candidate's build failed.
+      - name: Resolve the docs candidate
+        id: candidate
+        if: inputs.preview_checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ steps.resolve.outputs.sha }}
+        run: echo "candidate=$(scripts/resolve-preview-candidate.sh "${SHA}")" >> "$GITHUB_OUTPUT"
 
   codeql:
     needs: plan
@@ -90,18 +107,29 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
+    env:
+      SITE_LABEL: the preview
     steps:
+      # First, so no log of this job shows the address (the preview is LAN only).
+      - name: Mask the preview address
+        run: |
+          [ -n "${PREVIEW_URL}" ] || { echo "::error::the repository variable PREVIEW_URL is not set"; exit 1; }
+          echo "::add-mask::${PREVIEW_URL}"
+
       - name: Checkout the commit being staged
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.plan.outputs.sha }}
           persist-credentials: false
+          fetch-depth: 0
+          fetch-tags: true
 
       - name: Wait until the preview serves the candidate
         uses: ./.github/actions/wait-for-preview
         with:
-          commit: ${{ needs.plan.outputs.sha }}
+          commit: ${{ needs.plan.outputs.candidate }}
           base-url: ${{ env.PREVIEW_URL }}
+          label: the preview
           insecure: 'true'
 
       - name: Crawl the preview

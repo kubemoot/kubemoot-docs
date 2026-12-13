@@ -158,18 +158,6 @@ jobs:
           rl_promote_single docs-v "Kubemoot docs" "${OUT_DIR}" >> "$GITHUB_OUTPUT"
           cat "${OUT_DIR}/notes.md" >> "$GITHUB_STEP_SUMMARY"
 
-      # A shipped URL that 404s is caught here, before publish: every https://kubemoot.org URL in
-      # the tracked files and the generated release notes must answer on the live site, or on the
-      # docs preview when its page ships in the docs release published in the same sitting.
-      # In-cluster runners reach the preview (the repository variable PREVIEW_URL).
-      - name: Check the URLs the release ships
-        if: ${{ inputs.dry_run }}
-        # TODO: repin to the release-actions main commit once kubemoot/release-actions agent/link-checks merges
-        uses: kubemoot/release-actions/check-shipped-urls@c0af12522bce64ec357a6a1603846de412f88ef8 # release-actions agent/link-checks
-        with:
-          extra-paths: release-files
-          preview-base: ${{ vars.PREVIEW_URL }}
-
       # The public site documents released Kubemoot: its docs/ come from the latest
       # published Kubemoot release (operator-chart-vA.B.C, or before the first release
       # the latest vX.Y.Z operator release), not from Kubemoot's main.
@@ -198,6 +186,7 @@ jobs:
       ref: ${{ needs.publish.outputs.commit }}
       kubemoot_ref: ${{ needs.publish.outputs.kubemoot_ref }}
       deploy: ${{ !inputs.dry_run }}
+      check_shipped: ${{ inputs.dry_run }}
     secrets: inherit
 
   release:
