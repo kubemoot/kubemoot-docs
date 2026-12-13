@@ -4,7 +4,8 @@ on, like python3 -m http.server. HEADER_MODE: full, none, or nocsp-frame (a CSP 
 import http.server
 import os
 
-CSP = "default-src 'self'; frame-ancestors 'none'"
+# The image source holds ": " twice ("data: https://"), as the site's own policy does.
+CSP = "default-src 'self'; img-src 'self' data: https://badges.example.org; frame-ancestors 'none'"
 HEADERS = {
     "full": {
         "Content-Security-Policy": CSP,

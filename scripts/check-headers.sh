@@ -22,7 +22,8 @@ failures=0
 
 # header NAME HEADERS: the value of the header NAME, lowercased name match, empty when absent.
 header() {
-  awk -F': ' -v name="$1" 'tolower($1) == name { sub(/\r$/, "", $2); print $2 }' <<<"$2" | tail -n 1
+  # The value is everything after the first ": " (a policy such as "img-src data: https://x" holds more of them).
+  awk -v name="$1" '{ sep = index($0, ": ") } sep > 0 && tolower(substr($0, 1, sep - 1)) == name { value = substr($0, sep + 2); sub(/\r$/, "", value); print value }' <<<"$2" | tail -n 1
 }
 
 # need PAGE LABEL VALUE PATTERN: fails the check when VALUE does not match the extended regex PATTERN.
