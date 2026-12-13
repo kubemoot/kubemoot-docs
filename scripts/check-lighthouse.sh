@@ -6,10 +6,12 @@
 # the in-cluster preview and varies with the runner's load); the accessibility, best-practices and SEO
 # minimums fail the run. Chrome ignores certificate errors only when CHECK_LINKS_INSECURE=1.
 #   scripts/check-lighthouse.sh BASE_URL [PATH...]     (CHROME_PATH names Chrome; LHCI_RUNS = runs per page, default 3;
-#                                                       LHCI_CONFIG = the config file)
+#                                                       LHCI_CONFIG = the config file; LHCI_BIN = the lhci to run, for the tests only)
 # The audits is-on-https and redirects-http are skipped (lighthouserc.json): the preview is plain HTTP and the
 # redirect lives at the Cloudflare edge. A measured page whose final URL leaves BASE_URL is a run error, so a
-# redirect can never measure another site.
+# redirect can never measure another site; a run that leaves no report is an error too, so the check never
+# passes without looking. The scheme, host and port must match; a default port (:80 on http, :443 on https) is
+# dropped from both sides first.
 # Exit: 0 every score reached, 1 a score is below its minimum, 2 a run error.
 set -euo pipefail
 
@@ -19,6 +21,10 @@ shift
 [[ $# -gt 0 ]] || set -- / /docs/ /docs/introduction/install/
 command -v jq >/dev/null || { echo "check-lighthouse: jq is required" >&2; exit 2; }
 [[ -x "${CHROME_PATH:-}" ]] || { echo "check-lighthouse: CHROME_PATH is not an executable Chrome" >&2; exit 2; }
+# lighthouserc.json skips the audits is-on-https and redirects-http (collect.settings.skipAudits), which removes
+# them from the category scores: the preview is plain HTTP by design (in-cluster, no TLS), and the HTTPS redirect
+# and HSTS live at the Cloudflare edge, so neither can pass there. check-headers.sh checks the headers. No minimum
+# is lowered. (JSON takes no comments, and lhci may reject an unknown key, so the reason lives here.)
 config="${LHCI_CONFIG:-$here/staging-tools/lighthouserc.json}"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -37,11 +43,15 @@ rc=0
 "$lhci" collect "${args[@]}" >&2 || rc=$?
 ((rc == 0)) || { echo "check-lighthouse: lighthouse failed to collect (exit $rc)" >&2; exit 2; }
 # Every measured page must end on the base URL: a redirect elsewhere would score another site.
-for lhr in .lighthouseci/lhr-*.json; do
-  [[ -e "$lhr" ]] || continue
-  final="$(jq -r '.finalDisplayedUrl // .finalUrl' "$lhr")"
-  [[ "$final" == "${base%/}/"* || "$final" == "${base%/}" ]] \
-    || { echo "check-lighthouse: $(jq -r '.requestedUrl' "$lhr") ended on ${final}, outside ${base%/}/" >&2; exit 2; }
+# norm URL: the URL without a default port.
+norm() { sed -E 's#^(http://[^/:]+):80(/|$)#\1\2#; s#^(https://[^/:]+):443(/|$)#\1\2#' <<<"$1"; }
+nbase="$(norm "${base%/}")"
+reports=(.lighthouseci/lhr-*.json)
+[[ -e "${reports[0]}" ]] || { echo "check-lighthouse: lighthouse wrote no report, so no page was checked" >&2; exit 2; }
+for lhr in "${reports[@]}"; do
+  final="$(norm "$(jq -r '.finalDisplayedUrl // .finalUrl' "$lhr")")"
+  [[ "$final" == "${nbase}/"* || "$final" == "$nbase" ]] \
+    || { echo "check-lighthouse: $(jq -r '.requestedUrl' "$lhr") ended on ${final}, outside ${nbase}/" >&2; exit 2; }
 done
 # failing_audits: for each page Lighthouse measured, the scored audits that cost points in a gated
 # category (one line each: category, audit id, score, title), so a failure names its cause. Best
