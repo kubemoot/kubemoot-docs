@@ -52,6 +52,16 @@ defaultContentLanguage = "en"
   [[module.mounts]]
     source = "layouts"
     target = "layouts"
+  # The two scripts Docsy loads from CDNs (jQuery and lunr) come from the npm packages pinned in
+  # package-lock.json and are served from the site. layouts/partials/head.html loads them with the
+  # integrity hashes of those files; scripts/check-vendored-scripts.sh checks the files against the
+  # hashes Docsy published.
+  [[module.mounts]]
+    source = "node_modules/jquery/dist/jquery.min.js"
+    target = "assets/vendor/jquery.min.js"
+  [[module.mounts]]
+    source = "node_modules/lunr/lunr.min.js"
+    target = "assets/vendor/lunr.min.js"
   # Component docs from the sibling path. Locally `kubemoot` is a sibling
   # submodule; in CI the build places the checked-out docs there first.
   [[module.mounts]]
