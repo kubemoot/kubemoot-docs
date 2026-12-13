@@ -29,6 +29,8 @@ printf '<html>home</html>\n' > "${site}/index.html"
 printf '<html>docs</html>\n' > "${site}/docs/index.html"
 printf '<html>not found</html>\n' > "${site}/404.html"
 printf 'body{}\n' > "${site}/css/main.1234.css"
+mkdir -p "${site}/badges"
+printf '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>\n' > "${site}/badges/scorecard.svg"
 
 check "the repository's nginx.conf passes" 0 "$(status "${here}/check-nginx.sh" "$site" "$conf")"
 

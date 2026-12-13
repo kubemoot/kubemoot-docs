@@ -30,6 +30,18 @@ printf '<html><body>not an image</body></html>\n' >"$site/html.svg"
 printf '<html xmlns="http://www.w3.org/1999/xhtml"></html>\n' >"$site/root.svg"
 printf '<svg xmlns="http://www.w3.org/2000/svg"><rect></svg>\n' >"$site/broken.svg"
 printf '<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY a "b">]><svg xmlns="http://www.w3.org/2000/svg">&a;</svg>\n' >"$site/entity.svg"
+svg '<svg:script xmlns:svg="http://www.w3.org/2000/svg">alert(1)</svg:script>' >"$site/prefixed.svg"
+svg '<style>a{background:u&#114;l(http://evil.example.net/y)}</style>' >"$site/style-entity-url.svg"
+svg '<style>@im&#112;ort "http://evil.example.net/x";</style>' >"$site/style-entity-import.svg"
+svg '<style>a{background:url(#x)}</style>' >"$site/style-url.svg"
+svg '<rect style="fill:url(http://evil.example.net/p)"/>' >"$site/style-attr.svg"
+svg '<SCRIPT>alert(1)</SCRIPT>' >"$site/upper.svg"
+svg '<a xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="javascript:alert(1)"><rect/></a>' >"$site/xlink.svg"
+svg '<use href="http://evil.example.net/x.svg#a"/>' >"$site/use-href.svg"
+svg '<x:p xmlns:x="http://www.w3.org/1999/xhtml">x</x:p>' >"$site/other-ns.svg"
+svg '<set attributeName="x" to="1"/>' >"$site/not-allowed.svg"
+printf '<!DOCTYPE svg [<!ENTITY e SYSTEM "file:///etc/passwd">]><svg xmlns="http://www.w3.org/2000/svg">&e;</svg>\n' >"$site/doctype-entity.svg"
+printf '<!doctype svg><svg xmlns="http://www.w3.org/2000/svg"/>\n' >"$site/doctype.svg"
 printf '{"score": 7.5, "note": "<script>alert(1)</script>"}' >"$site/score.json"
 printf '{"score": 10}' >"$site/score10.json"
 printf '{"score": 11}' >"$site/high.json"
@@ -81,7 +93,7 @@ expect_status "an unknown level gives the generic alt text" 0 alt_is best-practi
 expect_status "the image stays when only the value is bad" 0 present scorecard.svg
 
 # Each refused image: exit 0, a warning, no file (the other badge is unaffected).
-for refused in wrongtype.txt big.svg script.svg foreign.svg handler.svg href.svg url.svg html.svg root.svg broken.svg entity.svg none.svg; do
+for refused in wrongtype.txt big.svg script.svg foreign.svg handler.svg href.svg url.svg html.svg root.svg broken.svg entity.svg prefixed.svg style-entity-url.svg style-entity-import.svg style-url.svg style-attr.svg upper.svg xlink.svg use-href.svg other-ns.svg not-allowed.svg doctype-entity.svg doctype.svg none.svg; do
   expect_status "$refused exits 0" 0 run "$refused" good.svg score.json level.json
   expect_status "$refused leaves no scorecard image" 0 absent scorecard.svg
   expect_status "$refused leaves no scorecard alt text" 0 absent scorecard.txt
