@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # REUSE lint (reuse.software): every file of the repository declares its license and copyright, by
-# a header or by REUSE.toml, and every license used has its text in LICENSES/. The repository is
-# Apache-2.0 throughout, the documentation content included (the site footer's License link opens
-# LICENSE). The reuse tool is pinned by hash (scripts/requirements-reuse.txt).
+# a header or by REUSE.toml, and every license used has its text in LICENSES/. The documentation
+# is CC-BY-4.0, the code and brand copies Apache-2.0, the IBM Plex fonts OFL-1.1. The reuse tool is pinned by hash (scripts/requirements-reuse.txt).
 #   scripts/check-reuse.sh [REPO_DIR]
 # Exit: 0 compliant, 1 not compliant, 2 the tool could not run.
 set -euo pipefail

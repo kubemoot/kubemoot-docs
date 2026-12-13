@@ -190,4 +190,4 @@ section) here. See [CONTRIBUTING](CONTRIBUTING.md).
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+The documentation (the prose under `content/` and the images that illustrate it) is licensed under [CC BY 4.0](LICENSES/CC-BY-4.0.txt). The site code (layouts, scripts, workflows, configuration, theme overrides) and the brand copies are under the Apache License 2.0: see [LICENSE](LICENSE) and [NOTICE](NOTICE). Any IBM Plex font file added here is under the SIL Open Font License 1.1 (REUSE.toml already records it; add its text to LICENSES/ with the file). Each file's license is recorded in [REUSE.toml](REUSE.toml).
