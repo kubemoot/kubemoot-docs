@@ -33,8 +33,13 @@ trap 'rm -rf "$work"' EXIT
 # which then crashes (TARGET_CRASHED); Chrome writes that memory to /tmp instead.
 flags="--no-sandbox --headless=new --disable-dev-shm-usage"
 [[ "${CHECK_LINKS_INSECURE:-0}" != 1 ]] || flags+=" --ignore-certificate-errors"
-args=(--config="$config" --collect.settings.chromeFlags="${flags}"
-  --collect.numberOfRuns="${LHCI_RUNS:-3}")
+# Chrome's flags go into a copy of the config: a --collect.settings.* option on the command line
+# replaces the config's whole settings object, which silently dropped skipAudits.
+[[ -r "$config" ]] || { echo "check-lighthouse: cannot read $config" >&2; exit 2; }
+jq --arg flags "$flags" '.ci.collect.settings.chromeFlags = $flags' "$config" >"$work/lighthouserc.json" \
+  || { echo "check-lighthouse: $config is not valid JSON" >&2; exit 2; }
+skipped="$(jq -c '.ci.collect.settings.skipAudits // []' "$work/lighthouserc.json")"
+args=(--config="$work/lighthouserc.json" --collect.numberOfRuns="${LHCI_RUNS:-3}")
 for path in "$@"; do args+=(--collect.url="${base%/}${path}"); done
 cd "$work"
 lhci="${LHCI_BIN:-$here/staging-tools/node_modules/.bin/lhci}"
@@ -42,6 +47,14 @@ lhci="${LHCI_BIN:-$here/staging-tools/node_modules/.bin/lhci}"
 rc=0
 "$lhci" collect "${args[@]}" >&2 || rc=$?
 ((rc == 0)) || { echo "check-lighthouse: lighthouse failed to collect (exit $rc)" >&2; exit 2; }
+# A skipped audit must be absent from every report; if it is present, the settings were ignored.
+for lhr in .lighthouseci/lhr-*.json; do
+  [[ -e "$lhr" ]] || continue
+  if jq -e --argjson skip "$skipped" '[$skip[] as $id | .audits[$id] // empty] | length > 0' "$lhr" >/dev/null; then
+    echo "check-lighthouse: $lhr holds an audit the config skips; Lighthouse ignored the settings" >&2
+    exit 2
+  fi
+done
 # Every measured page must end on the base URL: a redirect elsewhere would score another site.
 # norm URL: the URL without a default port.
 norm() { sed -E 's#^(http://[^/:]+):80(/|$)#\1\2#; s#^(https://[^/:]+):443(/|$)#\1\2#' <<<"$1"; }

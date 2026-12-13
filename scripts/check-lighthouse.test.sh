@@ -17,14 +17,21 @@ cat >"$work/stub/lhci" <<'STUB'
 [[ "$1" == collect ]] || exit 0
 mkdir -p .lighthouseci
 final="${STUB_FINAL:-}"
+audits='{}'; [[ -z "${STUB_AUDIT:-}" ]] || audits="{\"$STUB_AUDIT\": {\"score\": 0}}"
+for a in "$@"; do case "$a" in --config=*) [[ -z "${STUB_CONFIG:-}" ]] || cp "${a#--config=}" "$STUB_CONFIG" ;; esac; done
 for a in "$@"; do
-  case "$a" in --collect.url=*) url="${a#--collect.url=}"; [[ -z "${STUB_URLS:-}" ]] || echo "$url" >>"$STUB_URLS"; [[ -z "${STUB_NOREPORT:-}" ]] || continue; printf '{"requestedUrl":"%s","finalDisplayedUrl":"%s"}\n' "$url" "${final:-$url}" >".lighthouseci/lhr-$RANDOM.json" ;; esac
+  case "$a" in --collect.url=*) url="${a#--collect.url=}"; [[ -z "${STUB_URLS:-}" ]] || echo "$url" >>"$STUB_URLS"; [[ -z "${STUB_NOREPORT:-}" ]] || continue; printf '{"requestedUrl":"%s","finalDisplayedUrl":"%s","audits":%s}\n' "$url" "${final:-$url}" "$audits" >".lighthouseci/lhr-$RANDOM.json" ;; esac
 done
 STUB
 chmod +x "$work/stub/lhci"
 stub() { env LHCI_BIN="$work/stub/lhci" CHROME_PATH=/bin/true "$@" "$here/check-lighthouse.sh" http://preview.test /docs/ /; }
 base_stub() { env LHCI_BIN="$work/stub/lhci" CHROME_PATH=/bin/true "${@:2}" "$here/check-lighthouse.sh" "$1" /; }
 expect_status "pages that end on the base URL are measured" 0 stub
+expect_status "a report holding a skipped audit is a run error" 2 stub STUB_AUDIT=is-on-https
+expect_status "an audit that is not skipped is fine in a report" 0 stub STUB_AUDIT=image-alt
+stub STUB_CONFIG="$work/used.json" >/dev/null 2>&1 || true
+expect_status "the config lhci reads keeps skipAudits" 0 jq -e '.ci.collect.settings.skipAudits | index("is-on-https") and index("redirects-http")' "$work/used.json"
+expect_status "the config lhci reads carries Chrome's flags" 0 jq -e '.ci.collect.settings.chromeFlags | contains("--disable-dev-shm-usage")' "$work/used.json"
 expect_status "a page that redirects to another site is a run error" 2 stub STUB_FINAL=https://live.example.org/docs/
 expect_status "a page that redirects outside the base path is a run error" 2 stub STUB_FINAL=http://preview.test.evil.example/docs/
 expect_status "a scheme flip to https is a run error" 2 base_stub http://preview.test STUB_FINAL=https://preview.test/
