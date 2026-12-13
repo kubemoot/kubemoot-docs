@@ -8,20 +8,19 @@
 #   preview-quality on the preview once it serves the candidate: HTML validation, third-party
 #                   loads, accessibility (axe, WCAG 2.2 AA), Lighthouse CI and the security headers
 # All are selected by default: that is the full run. A check can be run alone, for a branch or a
-# commit, by narrowing it:
-#   gh workflow run staging.yaml -f ref=agent/x -f codeql_languages=javascript-typescript,actions -f preview_checks=false
+# tag, by narrowing it:
+#   gh workflow run staging.yaml --ref agent/x -f codeql_languages=javascript-typescript,actions -f preview_checks=false
 # The result is recorded on the commit as a commit status. A full run records "staging", the
 # one Publish Release requires on the commit it publishes (require-staging.sh); a run of only
 # some checks records "staging/partial", which never satisfies the release.
+# Staging stages the commit the run starts on (gh workflow run --ref <branch or tag>) and has no
+# input that names another ref: a run on main would check out and run that other ref's code in
+# main's cache scope, where it could poison caches that later runs of main restore.
 name: Staging
 
 on:
   workflow_dispatch:
     inputs:
-      ref:
-        description: Branch or commit to stage (default the branch the workflow runs on)
-        type: string
-        default: ''
       codeql_languages:
         description: CodeQL languages, comma-separated
         type: string
@@ -32,7 +31,7 @@ on:
         default: true
 
 concurrency:
-  group: staging-${{ inputs.ref || github.ref }}
+  group: staging-${{ github.ref }}
   cancel-in-progress: false
 
 env:
@@ -57,7 +56,6 @@ jobs:
       - name: Checkout the ref
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.ref }}
           persist-credentials: false
           fetch-depth: 0
           fetch-tags: true
@@ -99,7 +97,6 @@ jobs:
       security-events: write
       actions: read
     with:
-      ref: ${{ needs.plan.outputs.sha }}
       languages: ${{ inputs.codeql_languages }}
 
   # The preview (the newest docs candidate, in-cluster only) is checked once it serves the commit being
@@ -126,7 +123,6 @@ jobs:
       - name: Checkout the commit being staged
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.plan.outputs.sha }}
           persist-credentials: false
           fetch-depth: 0
           fetch-tags: true
@@ -155,7 +151,6 @@ jobs:
       - name: Checkout the commit being staged
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.plan.outputs.sha }}
           persist-credentials: false
 
       - name: Test the license checks
@@ -200,7 +195,6 @@ jobs:
       - name: Checkout the commit being staged
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.plan.outputs.sha }}
           persist-credentials: false
           fetch-depth: 0
           fetch-tags: true
