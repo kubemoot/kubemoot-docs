@@ -38,7 +38,7 @@ curl -fsSL https://example.org | sh -
 kubectl get pods \
   -n hello \
   -o wide
-echo kubectl not-a-command
+echo hello
 ```
 
 ```bash
@@ -130,7 +130,7 @@ MD
 expect_status "a fence that never closes is an error" 1 "$extract" "$p"
 
 p="$(page nested <<'MD'
-````md
+````text
 ```sh
 kmctl inside-a-longer-fence
 ```
@@ -145,14 +145,102 @@ expect_output "a longer fence holds shorter ones, and a tilde fence counts" "run
 
 p="$(page placeholders <<'MD'
 ```sh
-kmctl crew ask CREW "about CREWS" -n CREW_NS
+kmctl crew ask CREW "about crews" -n CREW_NS
 ```
 MD
 )"
 printf '# a comment\n\nCREW\thello\nCREW_NS\thello-ns\n' >"$work/map.tsv"
-expect_output "a map fills whole-word placeholders only" "run${tab}${p}:2${tab}kmctl crew ask hello \"about CREWS\" -n hello-ns" "$extract" -m "$work/map.tsv" "$p"
+expect_output "a map fills whole-word placeholders only" "run${tab}${p}:2${tab}kmctl crew ask hello \"about crews\" -n hello-ns" "$extract" -m "$work/map.tsv" "$p"
 printf 'CREW only one field\n' >"$work/bad-map.tsv"
 expect_status "a map line without a tab is an error" 1 "$extract" -m "$work/bad-map.tsv" "$p"
+
+expect_output "a leftover placeholder after the map is an error" "extract-commands: ${p}:2: a placeholder in a command to run (a <...> or ALLCAPS word): fill it from the map file, or mark the block not-run: kmctl crew ask CREW \"about crews\" -n hello-ns" "$extract" -m <(printf 'CREW_NS\thello-ns\n') "$p"
+
+# bad_page NAME WHY BODY: a page whose block holds BODY (a fence line of its own language first) fails with WHY.
+bad_page() {
+  local file
+  file="$(page "$1" <<<"$3")"
+  expect_status "$2" 1 "$extract" "$file"
+}
+fence='```'
+bad_page nolang "a command in a fence with no language is an error" "${fence}
+kubectl get pods
+${fence}"
+bad_page powershell "a command in a fence with an unknown language is an error" "${fence}powershell
+kubectl get pods
+${fence}"
+bad_page zsh "a command with a prompt in a fence with an unknown language is an error" "${fence}zsh
+\$ kubectl get pods
+${fence}"
+bad_page prompt "a prompt line in a sh block is an error" "${fence}sh
+\$ kubectl get pods
+${fence}"
+bad_page env "a command behind an environment assignment is an error" "${fence}sh
+FOO=1 kubectl get pods
+${fence}"
+bad_page sudo "a command behind sudo is an error" "${fence}bash
+sudo kmctl uninstall --yes
+${fence}"
+bad_page consoleenv "a console command behind an environment assignment is an error" "${fence}console
+\$ FOO=1 kubectl get pods
+${fence}"
+bad_page stale "a not-run comment on a block with no command is an error in any language" "<!-- not-run: stale -->
+${fence}yaml
+kind: Pod
+${fence}"
+bad_page tabreason "a tab in a not-run reason is an error" "<!-- not-run: a${tab}b -->
+${fence}sh
+kmctl uninstall
+${fence}"
+bad_page placeholder "a <...> placeholder in a command to run is an error" "${fence}sh
+kmctl crew delete <name>
+${fence}"
+bad_page caps "an ALLCAPS placeholder in a command to run is an error" "${fence}sh
+kmctl crew delete NAME
+${fence}"
+while IFS= read -r meta; do
+  bad_page "meta" "a shell metacharacter is an error: ${meta}" "${fence}sh
+${meta}
+${fence}"
+done <<'METAS'
+kubectl get pods; rm -rf /
+kubectl get pods && echo x
+kubectl get pods | sh
+kubectl get $(id)
+kubectl get `id`
+kubectl get pods > /tmp/x
+kubectl get pods < /etc/passwd
+kubectl get pods &
+kubectl get ${HOME}
+kubectl get (x)
+METAS
+p="$(page okcases <<MD
+\`\`\`sh
+# paths and quotes are fine
+chmod +x ~/.local/bin/kind ~/.local/bin/kubectl
+kubectl get crew hello -o jsonpath='{.metadata.annotations.kubemoot\\.ai/example-questions}'
+kmctl ask hello 'Why is the sky blue?' -n hello
+\`\`\`
+
+\`\`\`text
+kubectl in an output block is ignored
+\`\`\`
+
+<!-- not-run: shown only -->
+\`\`\`zsh
+\$ kubectl get pods
+\`\`\`
+
+<!-- not-run: placeholder <name> -->
+\`\`\`sh
+kmctl crew delete <name>; echo NAME
+\`\`\`
+MD
+)"
+expect_status "paths, quotes, data blocks and opted-out blocks of any language pass" 0 "$extract" "$p"
+out="$("$extract" "$p")"
+expect_status "the opted-out blocks are listed as skips" 0 test "$(grep -c '^skip' <<<"$out")" = 2
+expect_status "no command is run twice or lost" 0 test "$(grep -c '^run' <<<"$out")" = 2
 
 expect_status "no pages is a usage error" 2 "$extract"
 expect_status "an unreadable page is a run error" 2 "$extract" "$work/missing.md"

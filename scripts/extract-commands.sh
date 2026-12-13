@@ -5,17 +5,24 @@
 #
 # Which blocks count: fences with the language sh, bash or console. In sh and bash blocks a line that
 # starts with kmctl or kubectl is a command; in console blocks only a line that starts with "$ " is
-# (the prompt is dropped). A backslash at the end of a line joins it to the next one. Everything else
-# (comments, output, curl lines, other languages) is ignored.
+# (the prompt is dropped). A backslash at the end of a line joins it to the next one. Other lines
+# (comments, output, curl lines) are ignored. Nothing is skipped silently: a kmctl or kubectl command
+# in a fence with no language or a language that is not a command language (text, yaml, json and the
+# like are) is an error, so is a "$ " prompt in a sh or bash block, and so is a line that holds kmctl or
+# kubectl as a word without starting with it (FOO=1 kubectl, sudo kmctl).
 #
 # A block that must not run, for one with a placeholder the reader fills in or a command that never
 # returns, is opted out with an HTML comment on the line right before its opening fence:
 #   <!-- not-run: REASON -->
-# A missing reason is an error, and so is an opt-out on a block without a kmctl or kubectl command, so
-# an opt-out cannot outlive its command.
+# A missing reason (or one with a tab in it) is an error, and so is an opt-out on a block without a
+# kmctl or kubectl command, so an opt-out cannot outlive its command. It works for a block in any language.
 #
 # Placeholders the test can fill: MAP_FILE holds one NAME<TAB>VALUE per line (# starts a comment); each
 # whole word NAME in a command to run is replaced by VALUE. The commands in the pages stay as written.
+# A command to run that still holds a <...> or an ALLCAPS placeholder after that is an error.
+#
+# The commands run through a shell, so a command to run may not hold ; & | ` $ ( ) < > (quotes are
+# fine): a page cannot make the test run something else.
 #
 # Output, one tab separated record per command:
 #   run   PAGE:LINE   COMMAND
@@ -42,11 +49,13 @@ done
 
 # The awk program: a line reader that tracks fences, an opt-out comment and the lines of the open block.
 read -r -d '' program <<'AWK' || true
-function fail(message) {
-  printf "extract-commands: %s:%d: %s\n", FILENAME, FNR, message > "/dev/stderr"
+function fail_at(line, message) {
+  printf "extract-commands: %s:%d: %s\n", FILENAME, line, message > "/dev/stderr"
   bad = 1
   exit 1
 }
+
+function fail(message) { fail_at(FNR, message) }
 
 function trim(text) {
   sub(/^[ \t]+/, "", text)
@@ -95,18 +104,74 @@ function load_map(    line, fields) {
   }
 }
 
-# command_of TEXT LANG: the command a joined line holds, or empty.
-function command_of(text, lang) {
-  text = trim(text)
-  if (lang == "console") {
-    if (substr(text, 1, 2) != "$ ") return ""
-    text = trim(substr(text, 3))
+function is_tool_char(c) { return c ~ /^[A-Za-z0-9_.\/-]$/ }
+
+# has_tool TEXT: true when kmctl or kubectl stands in TEXT as a word of its own (not part of a path or a name).
+function has_tool(text,    names, i, name, pos, rest, before, after, offset) {
+  split("kmctl kubectl", names, " ")
+  for (i = 1; i <= 2; i++) {
+    name = names[i]
+    rest = text
+    offset = 0
+    while ((pos = index(rest, name)) > 0) {
+      before = (offset + pos > 1) ? substr(text, offset + pos - 1, 1) : ""
+      after = substr(rest, pos + length(name), 1)
+      if (!is_tool_char(before) && !is_tool_char(after)) return 1
+      offset += pos + length(name) - 1
+      rest = substr(text, offset + 1)
+    }
   }
-  return (text ~ /^(kmctl|kubectl)([ \t]|$)/) ? text : ""
+  return 0
+}
+
+function starts_with_tool(text) { return text ~ /^(kmctl|kubectl)([ \t]|$)/ }
+
+# Languages whose blocks hold no commands to run: output, data and the like.
+function is_data_language(lang) {
+  return lang ~ /^(text|txt|plaintext|output|yaml|yml|json|jsonc|toml|ini|diff|log)$/
+}
+
+# strict_command TEXT LANG LINE: the command a line of a block that must run holds (empty when none); fails on a line
+# that would be skipped silently.
+function strict_command(text, lang, line,    body) {
+  text = trim(text)
+  if (lang == "sh" || lang == "bash") {
+    if (substr(text, 1, 2) == "$ ") fail_at(line, "a prompt line in a " lang " block: write the command without \"$ \", or use a console block")
+    body = text
+  } else if (lang == "console") {
+    if (substr(text, 1, 2) != "$ ") return ""
+    body = trim(substr(text, 3))
+  } else {
+    body = (substr(text, 1, 2) == "$ ") ? trim(substr(text, 3)) : text
+    if (starts_with_tool(body) && !is_data_language(lang)) {
+      fail_at(line, "a kmctl or kubectl command in a fence with " (lang == "" ? "no language" : "the language " lang) ": use sh, bash or console, or mark the block not-run")
+    }
+    return ""
+  }
+  if (starts_with_tool(body)) return body
+  if (has_tool(body)) fail_at(line, "the line holds kmctl or kubectl without starting with it, so the test would skip it: " body)
+  return ""
+}
+
+# optout_command TEXT: a command of a block marked not-run: any language, an optional prompt.
+function optout_command(text) {
+  text = trim(text)
+  if (substr(text, 1, 2) == "$ ") text = trim(substr(text, 3))
+  return starts_with_tool(text) ? text : ""
+}
+
+# check_command COMMAND LINE: fails on a command the test must not run.
+function check_command(command, line) {
+  if (command ~ /<[^<>]*>/ || command ~ /(^|[^A-Za-z0-9_])[A-Z][A-Z0-9_]+([^A-Za-z0-9_]|$)/) {
+    fail_at(line, "a placeholder in a command to run (a <...> or ALLCAPS word): fill it from the map file, or mark the block not-run: " command)
+  }
+  if (command ~ /[;&|`$()<>]/) {
+    fail_at(line, "a shell metacharacter (; & | ` $ ( ) < >) in a command to run: " command)
+  }
 }
 
 # Joins lines that end in a backslash with the line after them; each record is "LINE<TAB>TEXT".
-function joined(    i, text, start, result, count) {
+function joined(    i, text, start, count) {
   count = 0
   for (i = 1; i <= block_lines; i++) {
     text = trim(block[i])
@@ -117,24 +182,26 @@ function joined(    i, text, start, result, count) {
       text = trim(text) " " trim(block[i])
     }
     count++
-    result[count] = start "\t" text
+    joined_line[count] = start "\t" text
+    joined_start[count] = start
+    joined_text[count] = text
   }
   join_count = count
-  for (i = 1; i <= count; i++) joined_line[i] = result[i]
 }
 
-function emit(lang,    i, parts, command, found) {
+function emit(lang,    i, command, found) {
   joined()
   found = 0
   for (i = 1; i <= join_count; i++) {
-    split(joined_line[i], parts, "\t")
-    command = command_of(substr(joined_line[i], length(parts[1]) + 2), lang)
+    command = (reason == "") ? strict_command(joined_text[i], lang, joined_start[i]) : optout_command(joined_text[i])
     if (command == "") continue
     found++
     if (reason == "") {
-      printf "run\t%s:%s\t%s\n", FILENAME, parts[1], fill(command)
+      command = fill(command)
+      check_command(command, joined_start[i])
+      printf "run\t%s:%s\t%s\n", FILENAME, joined_start[i], command
     } else {
-      printf "skip\t%s:%s\t%s\t%s\n", FILENAME, parts[1], reason, command
+      printf "skip\t%s:%s\t%s\t%s\n", FILENAME, joined_start[i], reason, command
     }
   }
   if (reason != "" && found == 0) {
@@ -143,7 +210,7 @@ function emit(lang,    i, parts, command, found) {
 }
 
 function end_block() {
-  if (lang == "sh" || lang == "bash" || lang == "console") emit(lang)
+  emit(lang)
   in_fence = 0
   reason = ""
 }
@@ -157,6 +224,7 @@ function parse_not_run(line,    body) {
   if (line !~ /^[ \t]*<!--[ \t]*not-run[ \t]*:/ || body == "") {
     fail("a not-run comment needs a reason: <!-- not-run: REASON -->")
   }
+  if (body ~ /\t/) fail("a not-run reason may not hold a tab")
   return body
 }
 
