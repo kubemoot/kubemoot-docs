@@ -5,13 +5,6 @@
   ],
   "packageRules": [
     {
-      "description": "scorecard-action v2.6.0 cannot be pulled (its ghcr.io index references deleted manifests, ossf/scorecard-action#1752); take the next release",
-      "matchPackageNames": [
-        "ossf/scorecard-action"
-      ],
-      "allowedVersions": "!/^v?2\\.6\\.0$/"
-    },
-    {
       "description": "Node majors are bumped by hand: a major moves .nvmrc and the workflows together",
       "matchDepNames": [
         "node"
@@ -20,20 +13,6 @@
         "major"
       ],
       "enabled": false
-    },
-    {
-      "description": "Docsy is an indirect Hugo module in go.mod (the site imports it through hugo.toml); Renovate skips indirect modules by default",
-      "matchManagers": [
-        "gomod"
-      ],
-      "matchDepTypes": [
-        "indirect"
-      ],
-      "matchPackageNames": [
-        "github.com/google/docsy",
-        "github.com/google/docsy/**"
-      ],
-      "enabled": true
     }
   ],
   "customManagers": [
