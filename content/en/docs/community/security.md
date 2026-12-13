@@ -43,8 +43,8 @@ when staging a release, they run without anyone starting them:
 
 - **CodeQL** code scanning, for every language in each repository, when a release
   is being staged (the Staging workflow that Publish Release requires).
-- **Dependabot** security updates and version updates for each repository's
-  dependencies and GitHub Actions.
+- **Dependabot** security alerts and security updates, and **Renovate** version updates
+  (weekly, with a Dependency Dashboard) for each repository's dependencies and GitHub Actions.
 - **Secret scanning** with push protection, which blocks a push that contains a known
   credential format.
 - **OpenSSF Scorecard**, on every push to `main` and weekly. The results are public, for
