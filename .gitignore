@@ -10,3 +10,4 @@
 /.tools/
 /scripts/staging-tools/node_modules/
 /assets/badges/
+/data/badges.json

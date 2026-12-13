@@ -2,7 +2,8 @@
 into assets/badges/NAME.svg (alt text in NAME.txt) and served from the site, so the page loads
 nothing from another host. It is an <img>, never inline SVG, so a script in an image could not run.
 Usage: {{< badge name="scorecard" label="OpenSSF Scorecard" >}}
-When the image is absent (a service was unreachable at build time) the link is plain text. */ -}}
+data/badges.json (written by the script) says whether the image is fresh or reused (the last
+published copy: an asterisk and a title say the value may not be current). When the image is absent (a service was unreachable at build time) the link is plain text. */ -}}
 {{- $name := .Get "name" -}}
 {{- $label := .Get "label" -}}
 {{- /* The live page each badge links to. */ -}}
@@ -12,7 +13,11 @@ When the image is absent (a service was unreachable at build time) the link is p
 {{- if $svg -}}
 {{- $alt := printf "%s badge" $label -}}
 {{- with resources.Get (printf "badges/%s.txt" $name) -}}{{- $alt = trim .Content "\n " -}}{{- end -}}
+{{- if eq (index (site.Data.badges | default dict) $name) "reused" -}}
+<a class="kubemoot-badge" href="{{ $href }}" title="This value may not be current: the latest result could not be read at build time."><img src="{{ $svg.RelPermalink }}" alt="{{ $alt }}" height="20"><span class="kubemoot-badge-stale" aria-hidden="true">*</span></a>
+{{- else -}}
 <a class="kubemoot-badge" href="{{ $href }}"><img src="{{ $svg.RelPermalink }}" alt="{{ $alt }}" height="20"></a>
+{{- end -}}
 {{- else -}}
 <a class="kubemoot-badge" href="{{ $href }}">{{ $label }}</a>
 {{- end -}}

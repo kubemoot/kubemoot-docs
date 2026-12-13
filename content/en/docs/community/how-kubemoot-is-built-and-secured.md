@@ -161,7 +161,9 @@ configuration lives in a maintainer-only repository.
 
 Both badges are drawn at each build of this site from the public results of the two
 services and served from the site, so the page loads no image from an outside host. Each
-badge links to its live page. The live results are in the
+badge links to its live page. When a service cannot be read during a build, the page keeps
+the last published badge and marks it with an asterisk, or shows a plain text link if there
+is none. The live results are in the
 [Scorecard viewer](https://scorecard.dev/viewer/?uri=github.com/kubemoot/kubemoot).
 
 {{< badge name="best-practices" label="OpenSSF Best Practices" >}}
