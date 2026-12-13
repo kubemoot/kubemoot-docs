@@ -12,6 +12,9 @@
 # one `make build-site` fails and a developer's `make verify` skips the build and the serve
 # checks; in CI (CI is set) the serve checks fail rather than skip.
 SITE_URL ?= https://kubemoot.org/
+# The commit the site is built from; the build stamps it into /docs/build-sha.txt, which
+# scripts/wait-for-preview.sh reads to know which candidate a served site is.
+SITE_SHA ?= $(shell git rev-parse HEAD 2>/dev/null)
 TAPE_BIN ?= $(CURDIR)/.tools/bin
 
 .PHONY: verify verify-checks build-site verify-links verify-serve
@@ -46,9 +49,11 @@ build-site:
 	  && test -f public/docs/introduction/quickstart/index.html \
 	  && [ "$$pages" -ge 60 ] \
 	  || { echo "the site did not render ($$pages pages); the component docs mount is probably empty" >&2; exit 1; }
+	@test -n "$(SITE_SHA)" || { echo "build-site: no commit to stamp (not a git checkout and no SITE_SHA)" >&2; exit 1; }
+	@echo "$(SITE_SHA)" > public/docs/build-sha.txt
 
 verify-links:
-	scripts/check-links.test.sh && scripts/check-links.sh public
+	scripts/check-links.test.sh && scripts/wait-for-preview.test.sh && scripts/check-links.sh public
 
 verify-serve:
 	@if [ "$$(id -u)" -eq 0 ] || sudo -n true 2>/dev/null || [ -n "$$NGINX_BIN" ]; then \

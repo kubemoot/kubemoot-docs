@@ -215,6 +215,17 @@ jobs:
               --title "${title}" --notes-file "release-files/${notes}"
           done < release-files/releases.tsv
 
+  # After the deploy: the live site is crawled from its sitemap once it serves the published
+  # commit (live-links.yaml waits by state), external links included. A failure turns the run red.
+  live-links:
+    needs: [publish, release]
+    if: ${{ !inputs.dry_run }}
+    uses: ./.github/workflows/live-links.yaml
+    with:
+      commit: ${{ needs.publish.outputs.commit }}
+    permissions:
+      contents: read
+
   # A dry run records its verdict on the candidate commit as the release/dry-run commit
   # status, for the release preflight. A real publish records nothing. The commit is
   # unknown only when the run failed before it resolved one; then nothing is recorded.

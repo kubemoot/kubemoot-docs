@@ -3,6 +3,9 @@
 # (page links, root-relative links, absolute kubemoot.org links, anchors, a directory link
 # with an anchor, and an external link that is not fetched); a missing page, a broken
 # anchor, and a broken anchor on a directory link each fail.
+# The remote mode (--remote) is tested against local stub servers standing in for the preview and
+# for an external site: resolving links pass, a broken internal link or anchor fails, an external
+# link that answers 404 fails, one that is unreachable only warns, a missing sitemap is a run error.
 #   scripts/check-links.test.sh
 set -euo pipefail
 
@@ -10,7 +13,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/test-lib.sh
 . "$here/test-lib.sh"
 work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
+trap 'stop_stubs; rm -rf "$work"' EXIT
 
 # site NAME LINK...: a two-page site; the home page holds the links, the install page has
 # the heading anchor "uninstall".
@@ -40,5 +43,36 @@ printf -- '- [gone](https://kubemoot.org/docs/gone/)\n' >"$llms/llms.txt"
 expect_status "a broken link in llms.txt fails" 1 "$here/check-links.sh" "$llms"
 mkdir -p "$work/empty"
 expect_status "a directory without index.html fails" 2 "$here/check-links.sh" "$work/empty"
+
+# preview NAME PAGE_HTML...: a stub "preview" whose sitemap lists /docs/ (PAGE_HTML is its body)
+# with the heading anchor "top" on /docs/a/; sets preview_url.
+preview() {
+  local dir="$work/preview-$1"
+  mkdir -p "$dir/docs/a"
+  printf '<h1 id="top">a</h1>\n' >"$dir/docs/a/index.html"
+  printf '<html><body>%s</body></html>\n' "$2" >"$dir/docs/index.html"
+  printf '<urlset><url><loc>https://kubemoot.org/docs/</loc></url></urlset>' >"$dir/sitemap.xml"
+  serve_dir "$dir" preview_url
+}
+mkdir -p "$work/external"
+echo ok >"$work/external/index.html"
+external_url=""
+preview_url=""
+serve_dir "$work/external" external_url
+remote() { expect_status "$1" "$2" env CHECK_LINKS_DEADLINE=60 "$here/check-links.sh" --remote "$preview_url"; }
+
+preview good "<a href=\"https://kubemoot.org/docs/a/#top\">a</a><a href=\"/docs/a/\">b</a><a href=\"${external_url}/\">e</a>"
+remote "remote: resolving internal and external links pass" 0
+preview page '<a href="https://kubemoot.org/docs/nowhere/">x</a>'
+remote "remote: a missing internal page fails" 1
+preview anchor '<a href="https://kubemoot.org/docs/a/#missing">x</a>'
+remote "remote: a broken internal anchor fails" 1
+preview gone "<a href=\"${external_url}/gone\">x</a>"
+remote "remote: an external 404 fails" 1
+preview flaky '<a href="http://127.0.0.1:9/down">x</a>'
+remote "remote: an unreachable external link only warns" 0
+expect_status "remote: a missing sitemap is a run error" 2 env CHECK_LINKS_DEADLINE=60 "$here/check-links.sh" --remote "$external_url"
+expect_status "remote: a missing lychee binary fails" 2 env LYCHEE_BIN=/nonexistent "$here/check-links.sh" --remote "$preview_url"
+expect_status "remote: a missing base URL is a usage error" 2 "$here/check-links.sh" --remote
 
 finish
