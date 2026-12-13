@@ -1,0 +1,14 @@
+{{- /* Docsy's feature block with its title an h2 (not h4): the block follows the page title, and a skipped level fails axe heading-order. */ -}}
+{{ $icon := .Get "icon" | default "fa-lightbulb" -}}
+<div class="col-lg-4 mb-5 mb-lg-0 text-center">
+<div class="mb-4 h1">
+  <i class="{{ if not (or (hasPrefix $icon "fas ") (hasPrefix $icon "fab ")) }}fas {{ end }}{{ $icon }}"></i>
+</div>
+<h2 class="h3">
+  {{- .Get "title" | markdownify -}}
+</h2>
+<div class="mb-0">
+{{ .Inner }}
+</div>
+{{ with .Get "url" }}<p><a href="{{ . }}">{{ with $.Get "url_text" }}{{ . }}{{ else }}{{ T "ui_read_more" }}{{ end }}</a></p>{{ end }}
+</div>

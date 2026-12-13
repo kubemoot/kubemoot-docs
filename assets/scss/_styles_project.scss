@@ -324,3 +324,12 @@ ul.docs-index {
   font-weight: bold;
   text-decoration: none;
 }
+
+// The section index's entry titles are h2 for the heading order and look like Docsy's h5.
+.section-index h2.entry-title {
+  margin-bottom: 0;
+
+  a {
+    font-weight: $font-weight-bold;
+  }
+}
