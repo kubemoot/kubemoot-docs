@@ -1,19 +1,28 @@
-name: Wait for the preview
+name: Wait for the site
 description: >-
-  Waits until the docs preview serves the docs candidate being staged: it reads the build
-  stamp the site build writes (/docs/build-sha.txt) until it names the commit. The wait ends on
-  that state; the deadline is only a safety net. Needs the repository checked out (the script
-  is read from it) and a runner that reaches the preview (homelab-runners).
+  Waits until a served site (the docs preview, or the live site) serves the docs candidate being
+  staged, or a descendant of it: it reads the build stamp the site build writes
+  (/docs/build-sha.txt) until it names that commit or a commit that descends from it. The wait ends
+  on that state; the deadline is only a safety net. Needs the repository checked out in full
+  (the descendant test reads its history) and a runner that reaches the site.
 
 inputs:
   commit:
-    description: The commit of this repository the preview must serve
+    description: The candidate commit of this repository the site must serve, or a descendant of it
     required: true
   base-url:
     description: The site to wait for (the preview, or the live site)
     required: true
+  label:
+    description: What the log calls the site
+    required: false
+    default: the site
   insecure:
     description: Skip TLS verification (the LAN preview's certificate ends at the Gateway)
+    required: false
+    default: 'false'
+  fail-if-absent:
+    description: Fail at once when the site has no build stamp at all
     required: false
     default: 'false'
   deadline:
@@ -28,8 +37,10 @@ runs:
       env:
         BASE_URL: ${{ inputs.base-url }}
         COMMIT: ${{ inputs.commit }}
+        SITE_LABEL: ${{ inputs.label }}
         WAIT_DEADLINE: ${{ inputs.deadline }}
         INSECURE: ${{ inputs.insecure }}
+        WAIT_FAIL_IF_ABSENT: ${{ inputs.fail-if-absent == 'true' && '1' || '0' }}
       run: |
         [ "${INSECURE}" = true ] && export CHECK_LINKS_INSECURE=1
         bash scripts/wait-for-preview.sh "${BASE_URL}" "${COMMIT}"

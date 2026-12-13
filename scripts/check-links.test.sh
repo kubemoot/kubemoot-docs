@@ -75,4 +75,37 @@ expect_status "remote: a missing sitemap is a run error" 2 env CHECK_LINKS_DEADL
 expect_status "remote: a missing lychee binary fails" 2 env LYCHEE_BIN=/nonexistent "$here/check-links.sh" --remote "$preview_url"
 expect_status "remote: a missing base URL is a usage error" 2 "$here/check-links.sh" --remote
 
+# A sitemap that lists a page outside the site is a run error, not a crawl of another site.
+mkdir -p "$work/foreign"
+printf '<urlset><url><loc>https://other.example/page/</loc></url></urlset>' >"$work/foreign/sitemap.xml"
+foreign_url=""
+serve_dir "$work/foreign" foreign_url
+expect_status "remote: a sitemap page outside the site is a run error" 2 env CHECK_LINKS_DEADLINE=60 "$here/check-links.sh" --remote "$foreign_url"
+
+# An internal link that times out fails, an external one only warns.
+slow_ext="$work/slow-ext"
+mkdir -p "$slow_ext"
+slow_ext_url=""
+serve_dir "$slow_ext" slow_ext_url "$here/test-slow-server.py"
+slow_internal="$work/slow-internal"
+mkdir -p "$slow_internal/docs"
+printf '<a href="/slow">x</a>' >"$slow_internal/docs/index.html"
+printf '<urlset><url><loc>https://kubemoot.org/docs/</loc></url></urlset>' >"$slow_internal/sitemap.xml"
+slow_internal_url=""
+serve_dir "$slow_internal" slow_internal_url "$here/test-slow-server.py"
+expect_status "remote: an internal link that times out fails" 1 env CHECK_LINKS_TIMEOUT=1 CHECK_LINKS_DEADLINE=120 "$here/check-links.sh" --remote "$slow_internal_url"
+preview slowext "<a href=\"${slow_ext_url}/slow\">x</a>"
+expect_status "remote: an external link that times out only warns" 0 env CHECK_LINKS_TIMEOUT=1 CHECK_LINKS_DEADLINE=120 "$here/check-links.sh" --remote "$preview_url"
+
+# URL lists: against the build (offline) and against the live site (a stub).
+urls() { printf '%s\n' "${@:2}" >"$work/$1.txt"; echo "$work/$1.txt"; }
+expect_status "urls: URLs present in the build pass" 0 "$here/check-links.sh" --urls "$(urls ok \
+  https://kubemoot.org/docs/install/ https://kubemoot.org/docs/install/#uninstall)" "$work/good"
+expect_status "urls: a URL missing from the build fails" 1 "$here/check-links.sh" --urls "$(urls gone https://kubemoot.org/docs/introduction/install/)" "$work/good"
+expect_status "urls: a missing anchor fails" 1 "$here/check-links.sh" --urls "$(urls anchor https://kubemoot.org/docs/install/#nope)" "$work/good"
+: >"$work/blank.txt"
+expect_status "urls: an empty list is a run error" 2 "$here/check-links.sh" --urls "$work/blank.txt" "$work/good"
+expect_status "live-urls: URLs the site serves pass" 0 env CHECK_LINKS_LIVE="$preview_url" CHECK_LINKS_DEADLINE=60 "$here/check-links.sh" --live-urls "$(urls liveok https://kubemoot.org/docs/a/)" 
+expect_status "live-urls: a URL the site lacks fails" 1 env CHECK_LINKS_LIVE="$preview_url" CHECK_LINKS_DEADLINE=60 "$here/check-links.sh" --live-urls "$(urls livegone https://kubemoot.org/docs/nowhere/)"
+
 finish

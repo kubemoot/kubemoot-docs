@@ -47,6 +47,11 @@ on:
         required: false
         default: false
         type: boolean
+      check_shipped:
+        description: 'Check the URLs the other repositories ship against this build (the Publish Release dry run)'
+        required: false
+        default: false
+        type: boolean
 
 # Builds from main replace each other; a deploy is never cancelled.
 concurrency:
@@ -130,6 +135,61 @@ jobs:
           name: site
           path: site/public
           retention-days: 7
+
+  # The Publish Release dry run: every https://kubemoot.org URL that the repositories to be published
+  # ship (their newest release candidate, crews' main) must exist in the site built above, which is
+  # the site the publish will deploy. The check is offline against that build: nothing is fetched
+  # from the live site or the preview. A URL that only the docs release of this sitting carries (the
+  # 0.98 install page) passes because the site carries it; one that no site carries fails the dry run.
+  shipped-urls:
+    needs: build
+    if: inputs.check_shipped
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: kubemoot, repo: kubemoot/kubemoot, spec: operator-chart-v}
+          - {name: crews, repo: kubemoot/crews, spec: main}
+          - {name: kmctl, repo: kubemoot/kmctl, spec: v}
+          - {name: vscode-crewforge, repo: kubemoot/vscode-crewforge, spec: v}
+          - {name: kubemoot-docs, repo: kubemoot/kubemoot-docs, spec: docs-v}
+    steps:
+      - name: Checkout the checks
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          path: checks
+          persist-credentials: false
+
+      - name: Download the built site
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: public
+
+      - name: Fetch the candidate commit of ${{ matrix.name }} (read-only, public)
+        id: candidate
+        env:
+          REPO: ${{ matrix.repo }}
+          SPEC: ${{ matrix.spec }}
+        run: |
+          out="$(checks/scripts/fetch-candidate.sh "https://github.com/${REPO}.git" "${SPEC}" "${RUNNER_TEMP}/candidate")"
+          read -r commit ref <<<"${out}"
+          echo "${REPO} ${ref} @ ${commit}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Collect its kubemoot.org URLs
+        # TODO: repin to the release-actions main commit once kubemoot/release-actions agent/link-checks merges
+        uses: kubemoot/release-actions/check-shipped-urls@2b4421fac67f3414aded370887b4bac115a2902a # release-actions agent/link-checks
+        with:
+          root: ${{ runner.temp }}/candidate
+          output: ${{ runner.temp }}/urls.txt
+
+      - name: Check them against the site about to be published
+        run: checks/scripts/check-links.sh --urls "${RUNNER_TEMP}/urls.txt" public
 
   deploy:
     needs: build

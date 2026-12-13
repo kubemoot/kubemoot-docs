@@ -53,7 +53,8 @@ build-site:
 	@echo "$(SITE_SHA)" > public/docs/build-sha.txt
 
 verify-links:
-	scripts/check-links.test.sh && scripts/wait-for-preview.test.sh && scripts/check-links.sh public
+	scripts/check-links.test.sh && scripts/wait-for-preview.test.sh && scripts/resolve-preview-candidate.test.sh \
+	  && scripts/fetch-candidate.test.sh && scripts/check-links.sh public
 
 verify-serve:
 	@if [ "$$(id -u)" -eq 0 ] || sudo -n true 2>/dev/null || [ -n "$$NGINX_BIN" ]; then \
