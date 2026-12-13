@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Tests scripts/fetch-candidate.sh against a local fixture repository: the newest rc tag that is an
-# ancestor of main is checked out (rc.10 after rc.9, a tag on a side branch ignored), main's tip is
-# fetched on request, a prefix without a tag is an error, and an unreachable repository is a usage error.
+# Tests scripts/fetch-candidate.sh against a local fixture repository and a stub release-lib (the
+# real rl_latest_rc and rl_latest_final are tested in release-actions; this tests the wiring): the
+# newest rc tag that is an ancestor of main is checked out (a tag on a side branch ignored), the
+# newest final tag and main's tip on request, a prefix without a tag is an error, a missing
+# RELEASE_LIB and an unreachable repository are usage errors.
 #   scripts/fetch-candidate.test.sh
 set -euo pipefail
 
@@ -33,15 +35,21 @@ tag_at v0.8.0 "2025-01-01T00:00:00" "$tagged"
 git clone -q --bare "$work/seed" "$src"
 git -C "$src" config uploadpack.allowFilter true
 
-fetch() { "$here/fetch-candidate.sh" "file://$src" "$@"; }
+# The stub: the same signatures as release-lib.sh, strict tags, sort -V, reachable from COMMIT.
+cat >"$work/release-lib.sh" <<'LIB'
+rl_latest_rc() { git tag --merged "$2" --list "${1}[0-9]*-rc.*" | grep -E "^${1}[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$" | sort -V | tail -n 1 || true; }
+rl_latest_final() { git tag --merged "$2" --list "${1}[0-9]*" | grep -E "^${1}[0-9]+\.[0-9]+\.[0-9]+$" | sort -V | tail -n 1 || true; }
+LIB
+fetch() { RELEASE_LIB="$work/release-lib.sh" "$here/fetch-candidate.sh" "file://$src" "$@"; }
 expect_status "the newest rc tag below main is checked out" 0 test "$(fetch v "$work/a" | cut -d' ' -f1)" = "$tagged"
 expect_status "the checkout holds that commit's files and not later ones" 0 bash -c "test -f '$work/a/two.txt' && ! test -f '$work/a/three.txt'"
 expect_status "a tag on a side branch is not chosen" 0 test "$(fetch v "$work/b" | cut -d' ' -f2)" = "v1.0.0-rc.10"
 expect_status "main's tip is fetched on request" 0 test "$(fetch main "$work/c" | cut -d' ' -f1)" = "$tip"
-expect_status "the newest published tag is chosen by date, candidates excluded" 0 test "$(fetch 'final:v[0-9]*' "$work/f" | cut -d' ' -f2)" = "v0.9.1"
-expect_status "a glob without a published tag is an error" 1 fetch 'final:nothing-v[0-9]*' "$work/g"
+expect_status "the newest published tag is chosen by version, candidates excluded" 0 test "$(fetch final:v "$work/f" | cut -d' ' -f2)" = "v0.9.1"
+expect_status "a glob without a published tag is an error" 1 fetch final:nothing-v "$work/g"
 expect_status "a prefix without a tag is an error" 1 fetch nothing-v "$work/d"
-expect_status "an unreachable repository is an error" 2 "$here/fetch-candidate.sh" "file://$work/missing.git" v "$work/e"
+expect_status "a missing release-lib is an error" 2 env -u RELEASE_LIB "$here/fetch-candidate.sh" "file://$src" v "$work/h"
+expect_status "an unreachable repository is an error" 2 env RELEASE_LIB="$work/release-lib.sh" "$here/fetch-candidate.sh" "file://$work/missing.git" v "$work/e"
 expect_status "a missing argument is a usage error" 2 "$here/fetch-candidate.sh"
 
 finish

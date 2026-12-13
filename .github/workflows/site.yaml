@@ -165,6 +165,16 @@ jobs:
           path: checks
           persist-credentials: false
 
+      # The tag rules are release-actions' own (release-lib.sh), the code Publish Release resolves tags with.
+      - name: Checkout release-actions (the pinned commit)
+        # TODO: repin to the release-actions main commit once kubemoot/release-actions agent/link-checks merges
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kubemoot/release-actions
+          ref: 2b4421fac67f3414aded370887b4bac115a2902a
+          path: release-actions
+          persist-credentials: false
+
       - name: Download the built site
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -176,6 +186,7 @@ jobs:
         env:
           REPO: ${{ matrix.repo }}
           SPEC: ${{ matrix.spec }}
+          RELEASE_LIB: ${{ github.workspace }}/release-actions/release-lib.sh
         run: |
           out="$(checks/scripts/fetch-candidate.sh "https://github.com/${REPO}.git" "${SPEC}" "${RUNNER_TEMP}/candidate")"
           read -r commit ref <<<"${out}"
