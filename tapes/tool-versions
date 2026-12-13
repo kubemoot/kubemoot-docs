@@ -2,18 +2,27 @@
 # release tags below and verifies the checksums (linux x86_64); scripts/check-tapes.sh
 # fails when the installed tools differ. ffmpeg comes from the system package manager and
 # is checked by major version only.
+#
+# Renovate updates each *_VERSION below that has a renovate: comment (a dashboard-approved pull
+# request). It cannot compute a checksum, so update the *_SHA256 beside the version in the same
+# pull request. CHROME_VERSION and FFMPEG_MAJOR are updated by hand.
+# renovate: datasource=github-releases depName=charmbracelet/vhs extractVersion=^v(?<version>.+)$
 VHS_VERSION=0.12.1
 VHS_SHA256=eb33787a5b1cebf91fe0b18bd231e2d71d36c1ff4babd99ddac1a6ab411efd10
+# renovate: datasource=github-releases depName=tsl0922/ttyd
 TTYD_VERSION=1.7.7
 TTYD_SHA256=8a217c968aba172e0dbf3f34447218dc015bc4d5e59bf51db2f2cd12b7be4f55
 FFMPEG_MAJOR=6
 
 # The documentation check tools (scripts/install-check-tools.sh installs the release archives
 # below, linux x86_64, and fails unless each matches its sha256).
+# renovate: datasource=github-releases depName=vale-cli/vale extractVersion=^v(?<version>.+)$
 VALE_VERSION=3.31.0
 VALE_SHA256=78a1eb4c3ba135e90867cad31d4c3833aa14fb996a1ac1c8c15b1bdadf95c407
+# renovate: datasource=github-releases depName=gitleaks/gitleaks extractVersion=^v(?<version>.+)$
 GITLEAKS_VERSION=8.30.1
 GITLEAKS_SHA256=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+# renovate: datasource=github-releases depName=lycheeverse/lychee extractVersion=^lychee-v(?<version>.+)$
 LYCHEE_VERSION=0.24.2
 LYCHEE_SHA256=1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
 
