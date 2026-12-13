@@ -4,7 +4,7 @@
 #
 #   verify-checks  brand copies, the script pinning test, the release rules, the recording tapes,
 #                  the writing style (Vale), public safety (patterns and gitleaks), Markdown lint and spelling
-#                  and the fixture tests of the Staging checks (licenses, headers, third-party loads) and of the badge download; the checks
+#                  and the fixture tests of the Staging checks (licenses, headers, third-party loads) and of the badge download (the badge render test needs Hugo and runs in build-site); the checks
 #                  themselves run in the Staging workflow against the repository and the preview
 #   build-site     the Hugo build, the check that it rendered, and the checks of the built pages against the
 #                  security headers, the vendored scripts and the third-party hosts (the build-site action calls it)
@@ -41,7 +41,7 @@ verify-checks:
 	scripts/check-style.test.sh && scripts/check-style.sh
 	scripts/check-public-safety.test.sh && scripts/check-public-safety.sh
 	scripts/check-npm-licenses.test.sh && scripts/check-asset-licenses.test.sh && scripts/check-reuse.test.sh
-	scripts/check-headers.test.sh && scripts/check-headers-source.test.sh && scripts/check-vendored-scripts.test.sh && scripts/check-third-party.test.sh && scripts/fetch-badges.test.sh && scripts/badge-render.test.sh && scripts/fetch-site.test.sh && scripts/install-chrome.test.sh
+	scripts/check-headers.test.sh && scripts/check-headers-source.test.sh && scripts/check-vendored-scripts.test.sh && scripts/check-third-party.test.sh && scripts/fetch-badges.test.sh && scripts/fetch-site.test.sh && scripts/install-chrome.test.sh
 	npm ci && scripts/check-markdown.test.sh && scripts/check-markdown.sh
 
 build-site:
@@ -62,7 +62,7 @@ build-site:
 	@# The build fails when a page needs more than the Content-Security-Policy allows (an inline script,
 	@# style or handler), when the two header files differ, when a vendored script differs from its
 	@# pin, or when a page loads from a third-party host.
-	scripts/check-headers-source.sh public && scripts/check-vendored-scripts.sh public && scripts/check-third-party.sh public
+	scripts/check-headers-source.sh public && scripts/check-vendored-scripts.sh public && scripts/check-third-party.sh public && scripts/badge-render.test.sh
 
 verify-links:
 	scripts/check-links.test.sh && scripts/wait-for-preview.test.sh && scripts/resolve-preview-candidate.test.sh \
