@@ -93,6 +93,15 @@ that show them.
   [Verify images and charts](../releases/#verify-images-and-charts).
 - **Secret scanning with push protection** is on for every public repository and blocks
   a push that contains a known credential format.
+- **This site loads no third-party code.** Every script the pages run, jQuery and the
+  search library included, is served from the site at a pinned version, and a check compares
+  each with its published hash. A strict Content-Security-Policy allows scripts, styles,
+  fonts, and connections from the site only, with no inline script and no `eval`, and the
+  only outside resources are the two OpenSSF badge images. The site also sends
+  `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, a frame ban, and (on
+  [kubemoot.org](https://kubemoot.org/)) HTTP Strict Transport Security. The build fails
+  when a page needs more than the policy allows
+  ([headers](https://github.com/kubemoot/kubemoot-docs/blob/main/static/_headers)).
 
 ## How the code is checked
 

@@ -7,7 +7,7 @@
 #                  and the fixture tests of the Staging checks (licenses, headers, third-party loads); the checks
 #                  themselves run in the Staging workflow against the repository and the preview
 #   build-site     the Hugo build, the check that it rendered, and the checks of the built pages against the
-#                  vendored scripts and the third-party hosts (the build-site action calls it)
+#                  security headers, the vendored scripts and the third-party hosts (the build-site action calls it)
 #   verify-links   the offline link and anchor check over the built site (scripts/check-links.sh)
 #   verify-serve   nginx serves the built site with the image's nginx.conf (needs nginx; a
 #                  developer host without passwordless sudo for nginx skips it)
@@ -41,7 +41,7 @@ verify-checks:
 	scripts/check-style.test.sh && scripts/check-style.sh
 	scripts/check-public-safety.test.sh && scripts/check-public-safety.sh
 	scripts/check-npm-licenses.test.sh && scripts/check-asset-licenses.test.sh && scripts/check-reuse.test.sh
-	scripts/check-headers.test.sh && scripts/check-vendored-scripts.test.sh && scripts/check-third-party.test.sh && scripts/fetch-site.test.sh && scripts/install-chrome.test.sh
+	scripts/check-headers.test.sh && scripts/check-headers-source.test.sh && scripts/check-vendored-scripts.test.sh && scripts/check-third-party.test.sh && scripts/fetch-site.test.sh && scripts/install-chrome.test.sh
 	npm ci && scripts/check-markdown.test.sh && scripts/check-markdown.sh
 
 build-site:
@@ -56,8 +56,10 @@ build-site:
 	  || { echo "the site did not render ($$pages pages); the component docs mount is probably empty" >&2; exit 1; }
 	@test -n "$(SITE_SHA)" || { echo "build-site: no commit to stamp (not a git checkout and no SITE_SHA)" >&2; exit 1; }
 	@echo "$(SITE_SHA)" > public/docs/build-sha.txt
-	@# The build fails when a vendored script differs from its pin, or when a page loads from a third-party host.
-	scripts/check-vendored-scripts.sh public && scripts/check-third-party.sh public
+	@# The build fails when a page needs more than the Content-Security-Policy allows (an inline script,
+	@# style or handler), when the two header files differ, when a vendored script differs from its
+	@# pin, or when a page loads from a third-party host.
+	scripts/check-headers-source.sh public && scripts/check-vendored-scripts.sh public && scripts/check-third-party.sh public
 
 verify-links:
 	scripts/check-links.test.sh && scripts/wait-for-preview.test.sh && scripts/resolve-preview-candidate.test.sh \

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Serves a built site with the image's nginx.conf and checks what the cluster relies on:
 # the probe endpoint, the /docs redirect, the docs landing, the cache headers, the 404
-# page and the hidden dotfiles. Runs nginx the way the Paketo nginx buildpack does
+# page, the security headers and the hidden dotfiles. Runs nginx the way the Paketo nginx buildpack does
 # (`-p <app dir> -c nginx.conf -g "pid ...;"`, the site in public/), from a copy of the
 # site in a temporary, read-only app directory. CI runs it with the runner's
 # distribution nginx, not the Paketo nginx the image ships; both read the same
@@ -39,8 +39,9 @@ nginx_cmd() {
 
 # header NAME FILE: the values of every NAME header in FILE, joined with ", ".
 header() {
-  awk -F': ' -v name="$1" '
-    tolower($1) == name { sub(/\r$/, "", $2); out = out (out == "" ? "" : ", ") $2 }
+  awk -v name="$1" '
+    { sep = index($0, ": ") }
+    sep > 0 && tolower(substr($0, 1, sep - 1)) == name { value = substr($0, sep + 2); sub(/\r$/, "", value); out = out (out == "" ? "" : ", ") value }
     END { print out }
   ' "$2"
 }
@@ -57,6 +58,28 @@ fetch() {
   head -c 200 "$body" | tr '\n' ' '
   echo
   rm -f "$headers" "$body"
+}
+
+# response_header PATH NAME: the NAME header of a GET of PATH (empty when absent).
+response_header() {
+  local headers value
+  headers="$(mktemp)"
+  curl -s -o /dev/null -D "$headers" "http://127.0.0.1:${PORT:-8080}$1"
+  value="$(header "$2" "$headers")"
+  rm -f "$headers"
+  echo "$value"
+}
+
+# check_security_headers PATH: the security headers static/_headers also sets are on the response (PATH may be a 404).
+check_security_headers() {
+  local name
+  for name in content-security-policy x-content-type-options referrer-policy permissions-policy x-frame-options; do
+    check "$1 sends ${name}" "yes" "$([ -n "$(response_header "$1" "$name")" ] && echo yes || echo no)"
+  done
+  local csp
+  csp="$(response_header "$1" content-security-policy)"
+  check "$1 sends frame-ancestors in its policy" "yes" "$([[ "$csp" == *frame-ancestors* ]] && echo yes || echo no)"
+  check "$1 sends no HSTS (the live site's HTTPS is Cloudflare's)" "" "$(response_header "$1" strict-transport-security)"
 }
 
 # wait_until_serving PID: true once nginx answers the probe; false when nginx exits first.
@@ -109,6 +132,8 @@ main() {
   mapfile -t r < <(fetch /docs/)
   check "the docs landing answers 200" "200" "${r[0]}"
   check "HTML is revalidated" "no-cache" "${r[2]}"
+  check_security_headers /docs/
+  check_security_headers /no-such-page/
   asset="$(cd "$public" && find . -name '*.css' -print -quit | sed 's#^\.##')"
   [ -n "$asset" ] || die "no stylesheet in ${public}"
   mapfile -t r < <(fetch "$asset")

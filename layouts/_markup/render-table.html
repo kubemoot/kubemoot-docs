@@ -1,0 +1,26 @@
+{{- /* Markdown tables. Two changes from Hugo's default output:
+       1. A wide table scrolls sideways (Docsy's .table-responsive), and a scrollable region must be reachable by keyboard
+          (WCAG 2.1.1, axe scrollable-region-focusable), so the table takes tabindex="0" and a name that says what it holds.
+       2. Column alignment is a Bootstrap class, not a style attribute, so the Content-Security-Policy needs no inline style. */ -}}
+{{- $names := slice -}}
+{{- range .THead -}}{{- range . -}}{{- $names = $names | append (.Text | plainify | htmlUnescape) -}}{{- end -}}{{- end -}}
+<table tabindex="0" aria-label="Table: {{ delimit $names ", " }}"{{ range $k, $v := .Attributes }} {{ $k }}="{{ $v }}"{{ end }}>
+  <thead>
+    {{- range .THead }}
+    <tr>
+      {{- range . }}
+      <th{{ if eq .Alignment "right" }} class="text-end"{{ else if eq .Alignment "center" }} class="text-center"{{ end }}>{{ .Text }}</th>
+      {{- end }}
+    </tr>
+    {{- end }}
+  </thead>
+  <tbody>
+    {{- range .TBody }}
+    <tr>
+      {{- range . }}
+      <td{{ if eq .Alignment "right" }} class="text-end"{{ else if eq .Alignment "center" }} class="text-center"{{ end }}>{{ .Text }}</td>
+      {{- end }}
+    </tr>
+    {{- end }}
+  </tbody>
+</table>

@@ -9,32 +9,13 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)"  content="#000000">
 
-{{/* Styles to set canvas colors and avoid transitions */ -}}
-<style>
-  {{/* Set system colors as default */ -}}
-  html { background: Canvas; color: CanvasText; }
-  {{/* Define reasonable dark defaults */ -}}
-  @media (prefers-color-scheme: dark) {
-    html { background: #0b0d12; color: #e6e6e6; }
-  }
-  {{/* Avoid transitions until theme CSS is loaded */ -}}
-  html[data-theme-init] * { transition: none !important; }
-</style>
-
-{{/* Set theme attribute before CSS loads to prevent flash */ -}}
-<script>
-  (function() {
-    const themeKey = 'td-color-theme';
-    const storedTheme = localStorage.getItem(themeKey);
-    let theme = storedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-
-    if (theme === 'auto') {
-      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-
-    document.documentElement.setAttribute('data-bs-theme', theme);
-  })();
-</script>
+{{- /* The canvas colors and the transition guard Docsy inlines here are in assets/scss/_styles_project.scss, and the
+       theme attribute script is assets/js/theme-init.js: the page carries no inline style or script, so the
+       Content-Security-Policy needs no 'unsafe-inline'. The script stays synchronous and ahead of the CSS, so the
+       theme is set before the first paint. */ -}}
+{{ with resources.Get "js/theme-init.js" | minify | fingerprint -}}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+{{ end -}}
 {{ end -}}
 
 {{ range .AlternativeOutputFormats -}}
