@@ -63,6 +63,8 @@ remote() { expect_status "$1" "$2" env CHECK_LINKS_DEADLINE=60 "$here/check-link
 
 preview good "<a href=\"https://kubemoot.org/docs/a/#top\">a</a><a href=\"/docs/a/\">b</a><a href=\"${external_url}/\">e</a>"
 remote "remote: resolving internal and external links pass" 0
+preview bare '<a href="https://kubemoot.org">home</a><a href="https://kubemoot.org?x=1">q</a>'
+expect_status "remote: a bare host in a page is read from the preview, never from kubemoot.org" 0 env HTTPS_PROXY=http://127.0.0.1:9 CHECK_LINKS_DEADLINE=60 "$here/check-links.sh" --remote "$preview_url"
 preview page '<a href="https://kubemoot.org/docs/nowhere/">x</a>'
 remote "remote: a missing internal page fails" 1
 preview anchor '<a href="https://kubemoot.org/docs/a/#missing">x</a>'
@@ -104,8 +106,16 @@ expect_status "urls: URLs present in the build pass" 0 "$here/check-links.sh" --
 expect_status "urls: a URL missing from the build fails" 1 "$here/check-links.sh" --urls "$(urls gone https://kubemoot.org/docs/introduction/install/)" "$work/good"
 expect_status "urls: a missing anchor fails" 1 "$here/check-links.sh" --urls "$(urls anchor https://kubemoot.org/docs/install/#nope)" "$work/good"
 : >"$work/blank.txt"
+expect_status "urls: a bare host passes (it is the home page)" 0 "$here/check-links.sh" --urls "$(urls bare https://kubemoot.org)" "$work/good"
+expect_status "urls: a query-only URL passes" 0 "$here/check-links.sh" --urls "$(urls query 'https://kubemoot.org?ref=docs')" "$work/good"
+expect_status "urls: a fragment-only URL is checked on the home page and fails when missing" 1 "$here/check-links.sh" --urls "$(urls hostfrag 'https://kubemoot.org#nope')" "$work/good"
+expect_status "urls: a line outside the site fails" 1 "$here/check-links.sh" --urls "$(urls foreign https://kubemoot.org/docs/install/ https://example.com/x)" "$work/good"
+expect_status "urls: a look-alike host fails" 1 "$here/check-links.sh" --urls "$(urls alike https://kubemoot.org.example/docs/install/)" "$work/good"
+expect_status "urls: duplicate lines are counted once" 0 "$here/check-links.sh" --urls "$(urls dup https://kubemoot.org/docs/install/ https://kubemoot.org/docs/install/)" "$work/good"
 expect_status "urls: an empty list is a run error" 2 "$here/check-links.sh" --urls "$work/blank.txt" "$work/good"
 expect_status "live-urls: URLs the site serves pass" 0 env CHECK_LINKS_LIVE="$preview_url" CHECK_LINKS_DEADLINE=60 "$here/check-links.sh" --live-urls "$(urls liveok https://kubemoot.org/docs/a/)" 
+expect_status "live-urls: a bare host goes to the site given, not to kubemoot.org" 0 env HTTPS_PROXY=http://127.0.0.1:9 CHECK_LINKS_LIVE="$preview_url" CHECK_LINKS_DEADLINE=60 "$here/check-links.sh" --live-urls "$(urls livebare https://kubemoot.org)"
+expect_status "live-urls: a line outside the site fails" 1 env CHECK_LINKS_LIVE="$preview_url" "$here/check-links.sh" --live-urls "$(urls liveforeign https://example.com/x)"
 expect_status "live-urls: a URL the site lacks fails" 1 env CHECK_LINKS_LIVE="$preview_url" CHECK_LINKS_DEADLINE=60 "$here/check-links.sh" --live-urls "$(urls livegone https://kubemoot.org/docs/nowhere/)"
 
 finish

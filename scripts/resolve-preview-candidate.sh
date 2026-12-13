@@ -4,6 +4,10 @@
 # file is served by an earlier candidate). When the staged commit has its own candidate build still
 # running (a "Release Docs Site" run for exactly this commit) it waits for that run to end, by state,
 # and fails at once if it failed: the candidate then does not exist, and no preview will serve it.
+# A staged commit that changed a file the candidate build triggers on (the push paths of
+# release-docs.yaml) has a build of its own even before the run appears, so "no run yet" is waited
+# for too; a commit that changed none (a workflow or script change) has none, and an earlier
+# candidate serves it.
 #   scripts/resolve-preview-candidate.sh STAGED_COMMIT
 # Env: WAIT_REPO (the checkout holding the tags, default .), GH_REPO and GH_TOKEN (for gh),
 #   WAIT_INTERVAL (seconds between reads of the run, default 20), WAIT_DEADLINE (safety net, default 3600).
@@ -27,12 +31,35 @@ run_state() {
     else "failure" end' <<<"$runs"
 }
 
+# builds_candidate: the staged commit changed a file release-docs.yaml builds a candidate for.
+builds_candidate() {
+  local -a specs=()
+  local line path
+  while IFS= read -r line; do
+    path="${line#*- }"
+    path="${path//\'/}"
+    case "$path" in
+      '!'*) specs+=(":(exclude,glob)${path#!}") ;;
+      *) specs+=(":(glob)${path}") ;;
+    esac
+  done < <(git -C "$repo" show "${staged}:.github/workflows/release-docs.yaml" \
+    | awk '/^  push:/ {p=1; next} p && /^  [a-z_]+:/ {exit} p && /^      - / {print}')
+  ((${#specs[@]} > 0)) || { echo "resolve-preview-candidate: release-docs.yaml lists no push paths" >&2; exit 2; }
+  [[ -n "$(git -C "$repo" diff --name-only "${staged}^" "$staged" -- "${specs[@]}")" ]]
+}
+
 state="$(run_state)"
+if [[ "$state" = none ]] && builds_candidate; then
+  state=running
+fi
 while [[ "$state" = running ]]; do
   ((SECONDS < deadline)) || { echo "resolve-preview-candidate: the candidate build of ${staged} did not end within ${deadline}s" >&2; exit 1; }
   echo "resolve-preview-candidate: the candidate build of ${staged} is running" >&2
   sleep "$interval"
   state="$(run_state)"
+  if [[ "$state" = none ]] && builds_candidate; then
+    state=running
+  fi
 done
 if [[ "$state" = failure ]]; then
   echo "resolve-preview-candidate: the candidate build of ${staged} failed; no preview will serve it" >&2

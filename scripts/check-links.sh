@@ -42,6 +42,18 @@ say() { echo "check-links: $*" >&2; }
 # The statuses that mean a page is gone for good, not flaky.
 permanent='[404, 410]'
 
+# offline_args PUBLIC_DIR: sets offline_args, the lychee options of every offline check.
+offline_args_for() {
+  local public="$1"
+  offline_args=(--offline --include-fragments --no-progress --root-dir "$public"
+    --remap "^https://kubemoot\\.org\$ file://${public}/"
+    --remap "^https://kubemoot\\.org([?#].*)\$ file://${public}/\${1}"
+    --remap "^https://kubemoot.org/([^#]*/)#(.+)\$ file://${public}/\${1}index.html#\${2}"
+    --remap "^https://kubemoot.org/([^#]*/[^/#.]+)#(.+)\$ file://${public}/\${1}/index.html#\${2}"
+    --remap "^https://kubemoot.org/ file://${public}/"
+    --remap "^(file://[^#]*/[^/#.]+)#(.+)\$ \${1}/index.html#\${2}")
+}
+
 # offline PUBLIC_DIR INPUT...: lychee over local inputs, links resolved against the build.
 # Remaps (the first that matches applies, they do not chain): the site's own absolute URLs
 # become files in the build; a directory link with an anchor (the last path segment has no
@@ -51,13 +63,8 @@ permanent='[404, 410]'
 offline() {
   local public="$1" rc=0
   shift
-  "$lychee" --offline --include-fragments --no-progress --format compact \
-    --root-dir "$public" \
-    --remap "^https://kubemoot.org/([^#]*/)#(.+)\$ file://${public}/\${1}index.html#\${2}" \
-    --remap "^https://kubemoot.org/([^#]*/[^/#.]+)#(.+)\$ file://${public}/\$1/index.html#\$2" \
-    --remap "^https://kubemoot.org/ file://${public}/" \
-    --remap "^(file://[^#]*/[^/#.]+)#(.+)\$ \$1/index.html#\$2" \
-    "$@" || rc=$?
+  offline_args_for "$public"
+  "$lychee" "${offline_args[@]}" --format compact "$@" || rc=$?
   case "$rc" in
     0) ;;
     2) say "broken internal links or anchors (see above)"; return 1 ;;
@@ -87,10 +94,16 @@ crawl() {
   local base="$1" json rc=0
   shift
   local -a args=(--include-fragments --no-progress --format json --max-retries 2 --timeout "${CHECK_LINKS_TIMEOUT:-30}"
-    --accept '200..=299,429' --remap "^${site}/ ${base}/")
+    --accept '200..=299,429'
+    --remap "^https://kubemoot\\.org\$ ${base}/" --remap "^https://kubemoot\\.org([?#].*)\$ ${base}/\${1}"
+    --remap "^${site}/ ${base}/")
   [[ "${CHECK_LINKS_INSECURE:-0}" = 1 ]] && args+=(--insecure)
   json="$(timeout "${CHECK_LINKS_DEADLINE:-1800}" "$lychee" "${args[@]}" "$@")" || rc=$?
   case "$rc" in 0|2) ;; *) say "lychee failed with exit status $rc"; return 2 ;; esac
+  if [[ -n "${EXPECT_TOTAL:-}" ]] && [[ "$(jq -r '.total' <<<"$json")" != "$EXPECT_TOTAL" ]]; then
+    say "lychee checked $(jq -r '.total' <<<"$json") link(s) but the list holds ${EXPECT_TOTAL}"
+    return 2
+  fi
   classify "$base" "$json" || { say "broken internal links, or external links broken for good (FAIL above)"; return 1; }
 }
 
@@ -103,6 +116,40 @@ remote() {
   say "crawling $(wc -l <<<"$pages") page(s) on $(site_label "$base")"
   mapfile -t list <<<"$pages"
   crawl "$base" "${list[@]}"
+}
+
+# normalize_urls IN OUT: the URL list as a hard gate takes it: blank lines dropped, a bare
+# https://kubemoot.org (or one with only a query or a fragment) made https://kubemoot.org/, duplicates
+# removed. Any line that is not under https://kubemoot.org/ afterwards fails (exit 1): the list is
+# only ever checked against this site, so a foreign URL is an error, not a skipped line.
+normalize_urls() {
+  local bad
+  sed -E -e 's/^[[:space:]]+//' -e 's/[[:space:]]+$//' -e '/^$/d' -e 's#^(https://kubemoot\.org)([?\#]|$)#\1/\2#' "$1" | sort -u >"$2"
+  bad="$(grep -v '^https://kubemoot\.org/' "$2" || true)"
+  if [[ -n "$bad" ]]; then
+    say "the URL list holds a line that is not under https://kubemoot.org/: $(head -n 1 <<<"$bad")"
+    return 1
+  fi
+}
+
+# offline_urls PUBLIC FILE: the offline check of a normalized URL list with the totals verified:
+# lychee must have read exactly one link per line and found every one.
+offline_urls() {
+  local public="$1" urlfile="$2" json n rc=0
+  n="$(wc -l <"$urlfile")"
+  command -v jq >/dev/null || { say "jq is required"; return 2; }
+  offline_args_for "$public"
+  json="$("$lychee" "${offline_args[@]}" --format json "$urlfile")" || rc=$?
+  case "$rc" in 0|2) ;; *) say "lychee failed with exit status $rc"; return 2 ;; esac
+  if [[ "$(jq -r '.total' <<<"$json")" != "$n" ]]; then
+    say "lychee read $(jq -r '.total' <<<"$json") link(s) but the list holds ${n}"
+    return 2
+  fi
+  if [[ "$(jq -r '.successful' <<<"$json")" != "$n" ]]; then
+    jq -r '.error_map | to_entries[] | .value[] | "FAIL " + .url + ": " + .status.text' <<<"$json" >&2
+    say "URLs missing from the build about to be published (FAIL above)"
+    return 1
+  fi
 }
 
 # url_file FILE: FILE exists and holds at least one URL.
@@ -121,13 +168,19 @@ main() {
       command -v jq >/dev/null || { say "jq is required"; return 2; }
       url_file "${2:-}" || return 2
       lychee="$(tool_bin lychee)"
-      crawl "${CHECK_LINKS_LIVE:-$site}" "$2" ;;
+      norm="$(mktemp)"
+      trap 'rm -f "${norm:-}"' EXIT
+      normalize_urls "$2" "$norm" || return 1
+      EXPECT_TOTAL="$(wc -l <"$norm")" crawl "${CHECK_LINKS_LIVE:-$site}" "$norm" ;;
     --urls)
       url_file "${2:-}" || return 2
       public="$(cd "${3:-$here/../public}" && pwd)"
       [[ -f "$public/index.html" ]] || { say "$public has no index.html; build the site first"; return 2; }
       lychee="$(tool_bin lychee)"
-      offline "$public" "$2" ;;
+      norm="$(mktemp)"
+      trap 'rm -f "${norm:-}"' EXIT
+      normalize_urls "$2" "$norm" || return 1
+      offline_urls "$public" "$norm" ;;
     *)
       public="$(cd "${1:-$here/../public}" && pwd)"
       [[ -f "$public/index.html" ]] || { say "$public has no index.html; build the site first (make build-site)"; return 2; }

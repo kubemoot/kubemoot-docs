@@ -14,6 +14,18 @@ trap 'rm -rf "$work"' EXIT
 repo="$work/repo"
 git init -q "$repo"
 commit() { git -C "$repo" -c user.name=t -c user.email=t@t commit -q --allow-empty -m "$1"; git -C "$repo" rev-parse HEAD; }
+mkdir -p "$repo/.github/workflows" "$repo/content" "$repo/scripts"
+cat >"$repo/.github/workflows/release-docs.yaml" <<'YAML'
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.md'
+      - 'content/**'
+      - '!**/CLAUDE.md'
+  workflow_dispatch:
+YAML
+git -C "$repo" add .github
 a="$(commit a)"
 git -C "$repo" tag docs-v0.1.0-rc.9
 b="$(commit b)"
@@ -29,7 +41,7 @@ mkdir -p "$work/bin"
 printf '#!/usr/bin/env bash\ncat "%s/runs"\n' "$work" >"$work/bin/gh"
 chmod +x "$work/bin/gh"
 runs() { printf '%s\n' "$1" >"$work/runs"; }
-resolve() { env PATH="$work/bin:$PATH" WAIT_REPO="$repo" WAIT_INTERVAL=0.2 WAIT_DEADLINE=3 "$here/resolve-preview-candidate.sh" "$@"; }
+resolve() { env PATH="$work/bin:$PATH" WAIT_REPO="$repo" WAIT_INTERVAL=0.2 WAIT_DEADLINE=4 "$here/resolve-preview-candidate.sh" "$@"; }
 printed() { resolve "$1" 2>/dev/null; }
 
 runs '[]'
@@ -50,6 +62,25 @@ runs '[{"status":"in_progress","conclusion":null}]'
 finisher=$!
 expect_status "a running build is waited for and then resolves" 0 resolve "$c"
 wait "$finisher"
+# A staged commit that changed a site file has a candidate build of its own: no run yet is waited for.
+echo page >"$repo/content/page.md"
+git -C "$repo" add content
+site="$(commit site)"
+runs '[]'
+expect_status "a site commit whose build has not appeared hits the safety deadline, not an older candidate" 1 resolve "$site"
+(sleep 1; runs '[{"status":"in_progress","conclusion":null}]'; sleep 1; runs '[{"status":"completed","conclusion":"success"}]'; git -C "$repo" tag docs-v0.1.0-rc.11 "$site") &
+appearer=$!
+expect_status "a site commit's build is waited for from its appearance to its tag" 0 test "$(printed "$site")" = "$site"
+wait "$appearer"
+echo notes >"$repo/scripts/notes.sh"
+git -C "$repo" add scripts
+code="$(commit script-only)"
+runs '[]'
+expect_status "a commit that changed no site file is served by the earlier candidate" 0 test "$(printed "$code")" = "$site"
+echo claude >"$repo/CLAUDE.md"
+git -C "$repo" add CLAUDE.md
+claude="$(commit claude)"
+expect_status "a CLAUDE.md change is excluded and builds no candidate" 0 test "$(printed "$claude")" = "$site"
 expect_status "a short commit is a usage error" 2 resolve abc123
 
 finish
