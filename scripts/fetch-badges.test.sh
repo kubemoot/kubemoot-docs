@@ -12,6 +12,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/test-lib.sh"
 work="$(mktemp -d)"
 trap 'stop_stubs; rm -rf "$work"' EXIT
+export BADGE_STATE_FILE="$work/state.json"
 site="$work/site"
 mkdir -p "$site"
 
@@ -38,13 +39,22 @@ printf '{"badge_level": "passing"}' >"$site/level.json"
 printf '{"badge_level": "in_progress"}' >"$site/progress.json"
 printf '{"badge_level": "platinum"}' >"$site/unknown.json"
 base=''
+mkdir -p "$work/pub-good/badges" "$work/pub-bad/badges"
+cp "$site/good.svg" "$work/pub-good/badges/scorecard.svg"
+cp "$site/good.svg" "$work/pub-good/badges/best-practices.svg"
+cp "$site/script.svg" "$work/pub-bad/badges/scorecard.svg"
+cp "$site/wrongtype.txt" "$work/pub-bad/badges/best-practices.txt"
 serve_dir "$site" base
+pub_good=''
+pub_bad=''
+serve_dir "$work/pub-good" pub_good
+serve_dir "$work/pub-bad" pub_bad
 
 # run SC_BADGE BP_BADGE SC_API BP_API: file names in the stub (or "none" for a missing one); output in $work/log.
 run() {
   rm -rf "$work/out"
   SCORECARD_BADGE_URL="$base/$1" BESTPRACTICES_BADGE_URL="$base/$2" SCORECARD_URL="$base/$3" BESTPRACTICES_URL="$base/$4" \
-    BADGE_PROTO='=http' "$here/fetch-badges.sh" "$work/out" >"$work/log" 2>&1
+    BADGE_PROTO='=http' PUBLISHED_URL="${PUBLISHED:-http://127.0.0.1:9}" "$here/fetch-badges.sh" "$work/out" >"$work/log" 2>&1
 }
 present() { [[ -s "$work/out/$1" ]]; }
 absent() { [[ ! -e "$work/out/$1" ]]; }
@@ -78,6 +88,36 @@ for refused in wrongtype.txt big.svg script.svg foreign.svg handler.svg href.svg
   expect_status "$refused warns" 0 logged '::warning::fetch-badges: OpenSSF Scorecard'
   expect_status "$refused leaves the other badge" 0 present best-practices.svg
 done
+
+# The published copy is the fallback when the fresh image fails.
+export PUBLISHED="$pub_good"
+expect_status "a failed fresh image exits 0" 0 run script.svg none.svg score.json level.json
+expect_status "the published scorecard is used" 0 cmp -s "$site/good.svg" "$work/out/scorecard.svg"
+expect_status "the published badge has the generic alt text" 0 alt_is scorecard "OpenSSF Scorecard badge (value may not be current)"
+expect_status "the published best practices badge is used for a missing fresh one" 0 present best-practices.svg
+expect_status "the reuse warns that the value may be out of date" 0 logged 'last published badge, whose value may be out of date'
+expect_status "a good fresh image still wins over the published one" 0 run good.svg good.svg score.json level.json
+expect_status "a good fresh image keeps its value alt text" 0 alt_is scorecard "OpenSSF Scorecard: 7.5"
+export PUBLISHED="http://127.0.0.1:9"
+expect_status "fresh and published both failing exits 0" 0 run none.svg none.svg score.json level.json
+expect_status "both failing leaves no image" 0 absent scorecard.svg
+expect_status "both failing warns of the text link" 0 logged 'published copy is not usable'
+export PUBLISHED="$pub_bad"
+expect_status "a published copy that fails the checks exits 0" 0 run none.svg none.svg score.json level.json
+expect_status "an unsafe published scorecard is not used" 0 absent scorecard.svg
+expect_status "a published copy of the wrong type is not used" 0 absent best-practices.svg
+export PUBLISHED="http://127.0.0.1:9"
+
+# The state file tells the shortcode fresh, reused or absent for each badge.
+state_is() { [[ "$(jq -r ".\"$1\"" "$BADGE_STATE_FILE")" = "$2" ]]; }
+export PUBLISHED="$pub_good"
+run good.svg none.svg score.json level.json
+expect_status "a downloaded badge is fresh" 0 state_is scorecard fresh
+expect_status "a badge from the published copy is reused" 0 state_is best-practices reused
+export PUBLISHED="http://127.0.0.1:9"
+run good.svg script.svg score.json level.json
+expect_status "a badge that could not be had is absent" 0 state_is best-practices absent
+expect_status "the state file is valid JSON for both badges" 0 jq -e 'has("scorecard") and has("best-practices")' "$BADGE_STATE_FILE"
 
 # An unreachable service (nothing listens) exits 0 with no files and warnings.
 expect_status "an unreachable service exits 0" 0 env SCORECARD_BADGE_URL=http://127.0.0.1:9/b BESTPRACTICES_BADGE_URL=http://127.0.0.1:9/b \

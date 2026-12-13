@@ -10,11 +10,14 @@
 # A download is untrusted: it is kept only when its content type is image/svg+xml, it is under
 # 32 KiB, it parses as XML with an svg root, and it holds no script, foreignObject, frame, DOCTYPE
 # or entity, no on* attribute, and no href or url() that leaves the file. The image changes with
-# the score, so nothing is pinned by hash. On any failure no file is written, a ::warning:: is
-# printed, and the exit is 0: layouts/shortcodes/badge.html then shows a plain text link.
+# the score, so nothing is pinned by hash. When the fresh image fails, the copy the published site
+# serves (PUBLISHED_URL/badges/NAME.svg) is checked the same way and reused with a ::warning:: and a
+# alt text that says the value may not be current. When that fails too, no file is written, a ::warning:: is printed, and the exit is 0:
+# layouts/shortcodes/badge.html then shows a plain text link.
 #   scripts/fetch-badges.sh [OUT_DIR]     (default assets/badges)
 #   SCORECARD_BADGE_URL, BESTPRACTICES_BADGE_URL, SCORECARD_URL and BESTPRACTICES_URL override the
-#   endpoints and BADGE_PROTO the allowed schemes (default =https); the tests serve localhost stubs.
+#   endpoints, PUBLISHED_URL the live site and BADGE_PROTO the allowed schemes (default =https); the tests serve localhost stubs.
+# and data/badges.json (BADGE_STATE_FILE) with the state of each badge: fresh, reused or absent.
 # Exit: 0 always for a service problem, 2 for a missing tool.
 set -euo pipefail
 
@@ -24,6 +27,7 @@ proto="${BADGE_PROTO:-=https}"
 max_bytes=32768
 scorecard_badge="${SCORECARD_BADGE_URL:-https://api.scorecard.dev/projects/github.com/kubemoot/kubemoot/badge}"
 bestpractices_badge="${BESTPRACTICES_BADGE_URL:-https://www.bestpractices.dev/projects/15226/badge}"
+published="${PUBLISHED_URL:-https://kubemoot.org}"
 scorecard_api="${SCORECARD_URL:-https://api.scorecard.dev/projects/github.com/kubemoot/kubemoot}"
 bestpractices_api="${BESTPRACTICES_URL:-https://www.bestpractices.dev/projects/15226.json}"
 
@@ -31,6 +35,8 @@ for tool in curl jq awk python3; do
   command -v "$tool" >/dev/null || { echo "fetch-badges: $tool is required" >&2; exit 2; }
 done
 mkdir -p "$out"
+state_file="${BADGE_STATE_FILE:-$here/../data/badges.json}"
+mkdir -p "$(dirname "$state_file")"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
@@ -99,16 +105,36 @@ alt_text() {
   fi
 }
 
-# fetch_badge NAME LABEL BADGE_URL EXTRACTOR API_URL: writes NAME.svg and NAME.txt, or neither.
+# fetched URL FILE: the image at URL in FILE, safe to serve; else a non-zero status.
+fetched() {
+  download "$1" "$2" && svg_is_safe "$2"
+}
+
+# fetch_badge NAME LABEL BADGE_URL EXTRACTOR API_URL: writes NAME.svg and NAME.txt, or neither. When the
+# service's image fails, the copy the published site serves now is tried with the same checks (the build
+# starts clean, so that copy is the last good badge); its value cannot be confirmed, so its alt says so.
 fetch_badge() {
   local name="$1" label="$2" tmp="$work/$1.svg"
   rm -f "$out/$name.svg" "$out/$name.txt"
-  download "$3" "$tmp" || { warn "$label could not be downloaded as an SVG image"; return 0; }
-  svg_is_safe "$tmp" || { warn "$label was refused because the image is not a plain SVG"; return 0; }
-  alt_text "$label" "$4" "$5" >"$out/$name.txt"
+  if fetched "$3" "$tmp"; then
+    alt_text "$label" "$4" "$5" >"$out/$name.txt"
+    state[$name]=fresh
+    echo "fetch-badges: $(cat "$out/$name.txt")"
+  elif fetched "$published/badges/$name.svg" "$tmp"; then
+    echo "$label badge (value may not be current)" >"$out/$name.txt"
+    state[$name]=reused
+    echo "::warning::fetch-badges: $label could not be fetched fresh; the site shows the last published badge, whose value may be out of date"
+  else
+    warn "$label could not be fetched and the published copy is not usable"
+    return 0
+  fi
   cp "$tmp" "$out/$name.svg"
-  echo "fetch-badges: $(cat "$out/$name.txt")"
 }
 
+declare -A state=([scorecard]=absent [best-practices]=absent)
 fetch_badge scorecard "OpenSSF Scorecard" "$scorecard_badge" score_of "$scorecard_api"
 fetch_badge best-practices "OpenSSF Best Practices" "$bestpractices_badge" level_of "$bestpractices_api"
+
+# The state of each badge for the shortcode: fresh (just downloaded), reused (the last published copy,
+# its value may not be current) or absent (a text link).
+jq -n --arg sc "${state[scorecard]}" --arg bp "${state[best-practices]}" '{scorecard: $sc, "best-practices": $bp}' >"$state_file"

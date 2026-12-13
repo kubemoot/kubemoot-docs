@@ -316,3 +316,11 @@ ul.docs-index {
   max-width: 100%;
   height: auto;
 }
+
+// The mark of a reused (last published) OpenSSF badge: it takes the color of the text around it, so
+// its contrast is the page's own in both themes.
+.kubemoot-badge-stale {
+  color: inherit;
+  font-weight: bold;
+  text-decoration: none;
+}

@@ -41,7 +41,7 @@ verify-checks:
 	scripts/check-style.test.sh && scripts/check-style.sh
 	scripts/check-public-safety.test.sh && scripts/check-public-safety.sh
 	scripts/check-npm-licenses.test.sh && scripts/check-asset-licenses.test.sh && scripts/check-reuse.test.sh
-	scripts/check-headers.test.sh && scripts/check-headers-source.test.sh && scripts/check-vendored-scripts.test.sh && scripts/check-third-party.test.sh && scripts/fetch-badges.test.sh && scripts/fetch-site.test.sh && scripts/install-chrome.test.sh
+	scripts/check-headers.test.sh && scripts/check-headers-source.test.sh && scripts/check-vendored-scripts.test.sh && scripts/check-third-party.test.sh && scripts/fetch-badges.test.sh && scripts/badge-render.test.sh && scripts/fetch-site.test.sh && scripts/install-chrome.test.sh
 	npm ci && scripts/check-markdown.test.sh && scripts/check-markdown.sh
 
 build-site:
