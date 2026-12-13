@@ -24,6 +24,8 @@ for header in Content-Security-Policy X-Content-Type-Options Referrer-Policy Per
   expect_status "a missing ${header} is named" 0 grep -q "${header}" <<<"$named"
 done
 expect_status "a CSP without frame-ancestors fails" 1 "$here/check-headers.sh" "$weak_url"
+expect_status "HSTS is required when asked for" 1 env REQUIRE_HSTS=1 "$here/check-headers.sh" "$full_url"
+expect_status "HSTS is not required of the preview by default" 0 env REQUIRE_HSTS=0 "$here/check-headers.sh" "$full_url"
 expect_status "an unreachable site is a run error" 2 "$here/check-headers.sh" http://127.0.0.1:9
 
 finish

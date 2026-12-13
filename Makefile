@@ -4,6 +4,8 @@
 #
 #   verify-checks  brand copies, the script pinning test, the release rules, the recording tapes,
 #                  the writing style (Vale), public safety (patterns and gitleaks), Markdown lint and spelling
+#                  and the fixture tests of the Staging checks (licenses, headers, third-party loads); the checks
+#                  themselves run in the Staging workflow against the repository and the preview
 #   build-site     the Hugo build and the check that it rendered (the build-site action calls it)
 #   verify-links   the offline link and anchor check over the built site (scripts/check-links.sh)
 #   verify-serve   nginx serves the built site with the image's nginx.conf (needs nginx; a
@@ -37,6 +39,8 @@ verify-checks:
 	scripts/install-check-tools.test.sh
 	scripts/check-style.test.sh && scripts/check-style.sh
 	scripts/check-public-safety.test.sh && scripts/check-public-safety.sh
+	scripts/check-npm-licenses.test.sh && scripts/check-asset-licenses.test.sh && scripts/check-reuse.test.sh
+	scripts/check-headers.test.sh && scripts/check-third-party.test.sh && scripts/fetch-site.test.sh && scripts/install-chrome.test.sh
 	npm ci && scripts/check-markdown.test.sh && scripts/check-markdown.sh
 
 build-site:
