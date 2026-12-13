@@ -6,7 +6,7 @@
 {{ .Scratch.Add "docsy-search" 1 -}}
 
 <div class="td-search">
-  <div class="td-search__icon"></div>
+  <div class="td-search__icon" aria-hidden="true"></div>
   <input type="search" {{/**/ -}}
     class="td-search__input form-control td-search-input" {{/**/ -}}
     placeholder='{{ T "ui_search" }}' {{/**/ -}}
@@ -38,7 +38,7 @@
 {{ $offlineSearchLink := $offlineSearchIndex.RelPermalink -}}
 
 <div class="td-search td-search--offline">
-  <div class="td-search__icon"></div>
+  <div class="td-search__icon" aria-hidden="true"></div>
   <input
     type="search"
     class="td-search__input form-control"
@@ -50,7 +50,7 @@
       Hugo's absurlreplacer requires `src`, `href`, `action` or `srcset` suffix for the attribute name.
       If the absurlreplacer is not applied, the URL will start with `/`.
       It causes the json file loading error when when relativeURLs is enabled.
-      https://github.com/google/docsy/issues/181
+      https://github.com/docsy/docsy/issues/181
     */}}
     data-offline-search-index-json-src="{{ $offlineSearchLink }}"
     data-offline-search-base-href="/"
