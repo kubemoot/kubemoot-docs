@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Tests scripts/check-npm-licenses.sh on fixture lockfiles: permissive licenses pass, an OR
 # expression passes when one side is allowed, a disallowed license, an AND expression with a
-# disallowed side, and a package with no license each fail, and an unreadable lockfile is an error.
+# disallowed side, and a package with no license each fail, the repository's own workspace packages
+# are not checked, and an unreadable lockfile is an error.
 #   scripts/check-npm-licenses.test.sh
 set -euo pipefail
 
@@ -26,6 +27,10 @@ expect_status "an AND with a disallowed side fails" 1 "$here/check-npm-licenses.
 expect_status "a package without a license fails" 1 "$here/check-npm-licenses.sh" "$(lock none NONE)"
 printf 'b@2.0.0\tfixture exception\n' >"$work/exceptions.txt"
 expect_status "a package accepted by an exception passes" 0 env EXCEPTIONS="$work/exceptions.txt" "$here/check-npm-licenses.sh" "$(lock exc GPL-3.0-only)"
+printf '{"packages": {"": {"name": "site"}, "node_modules/a": {"version": "1.0.0", "license": "MIT"}, "node_modules/ws": {"resolved": "packages/ws", "link": true}, "packages/ws": {"name": "ws", "version": "0.1.0"}}}\n' >"$work/workspace.json"
+expect_status "the repository's own workspace package and its link are not checked" 0 "$here/check-npm-licenses.sh" "$work/workspace.json"
+printf '{"packages": {"": {"name": "site"}, "node_modules/ws": {"resolved": "packages/ws", "link": true}, "node_modules/nested/node_modules/c": {"version": "3.0.0"}}}\n' >"$work/nested.json"
+expect_status "an installed package without a license still fails beside a workspace link" 1 "$here/check-npm-licenses.sh" "$work/nested.json"
 printf '{"packages": {"": {"name": "site"}}}\n' >"$work/empty.json"
 expect_status "a lockfile without packages is an error" 2 "$here/check-npm-licenses.sh" "$work/empty.json"
 printf 'not json' >"$work/broken.json"

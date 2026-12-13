@@ -19,7 +19,9 @@ config="${LHCI_CONFIG:-$here/staging-tools/lighthouserc.json}"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-flags="--no-sandbox --headless=new"
+# --disable-dev-shm-usage: the runner pods give /dev/shm too little room for a Chrome tab,
+# which then crashes (TARGET_CRASHED); Chrome writes that memory to /tmp instead.
+flags="--no-sandbox --headless=new --disable-dev-shm-usage"
 [[ "${CHECK_LINKS_INSECURE:-0}" != 1 ]] || flags+=" --ignore-certificate-errors"
 args=(--config="$config" --collect.settings.chromeFlags="${flags}"
   --collect.numberOfRuns="${LHCI_RUNS:-3}")
