@@ -1,6 +1,6 @@
 // Runs axe-core in Chrome over the given pages at WCAG 2.2 level AA (the tags wcag2a, wcag2aa,
-// wcag21a, wcag21aa and wcag22aa; axe best-practice rules are not included) and fails when
-// a page has a violation.
+// wcag21a, wcag21aa and wcag22aa) plus the best-practice rule heading-order, which Lighthouse scores and the WCAG tags do
+// not include, and fails when a page has a violation.
 //   node a11y-check.mjs [--insecure] PAGE_URL...        (CHROME_BIN names the Chrome to launch)
 // Exit: 0 no violations, 1 violations, 2 a run error (no Chrome, no page given, a page that did not load).
 import { readFileSync } from "node:fs";
@@ -10,6 +10,7 @@ import puppeteer from "puppeteer-core";
 const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const WCAG_22_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+const EXTRA_RULES = ["heading-order"];
 const EXIT_VIOLATIONS = 1;
 const EXIT_ERROR = 2;
 
@@ -20,7 +21,11 @@ export async function violationsOf(page) {
     (tags) => globalThis.axe.run(document, { runOnly: { type: "tag", values: tags } }),
     WCAG_22_AA,
   );
-  return results.violations.map(
+  const extra = await page.evaluate(
+    (rules) => globalThis.axe.run(document, { runOnly: { type: "rule", values: rules } }),
+    EXTRA_RULES,
+  );
+  return [...results.violations, ...extra.violations].map(
     (v) => `${v.id} (${v.impact}): ${v.help}, ${v.nodes.length} element(s), e.g. ${v.nodes[0].html.slice(0, 100)}`,
   );
 }
