@@ -48,17 +48,25 @@ jobs:
   # The URLs the repositories shipped in their newest published release, against the live site: a
   # page that was in the docs of that sitting must still be there.
   published-urls:
+    # Only after the live site serves the published commit (the wait above), whatever the crawl found.
+    needs: live-links
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {name: kubemoot, repo: kubemoot/kubemoot, spec: 'final:operator-chart-v[0-9]*'}
-          - {name: crews, repo: kubemoot/crews, spec: 'final:*-crew-v[0-9]*'}
-          - {name: kmctl, repo: kubemoot/kmctl, spec: 'final:v[0-9]*'}
-          - {name: vscode-crewforge, repo: kubemoot/vscode-crewforge, spec: 'final:v[0-9]*'}
-          - {name: kubemoot-docs, repo: kubemoot/kubemoot-docs, spec: 'final:docs-v[0-9]*'}
+          - {name: kubemoot, repo: kubemoot/kubemoot, spec: 'final:operator-chart-v'}
+          # Each crew is released from its own tag line, so each crew's newest final tag is checked.
+          - {name: chat-crew, repo: kubemoot/crews, spec: 'final:chat-crew-v'}
+          - {name: coach-crew, repo: kubemoot/crews, spec: 'final:coach-crew-v'}
+          - {name: homelab-pilot-crew, repo: kubemoot/crews, spec: 'final:homelab-pilot-crew-v'}
+          - {name: kubemoot-fitness-crew, repo: kubemoot/crews, spec: 'final:kubemoot-fitness-crew-v'}
+          - {name: oguide-crew, repo: kubemoot/crews, spec: 'final:oguide-crew-v'}
+          - {name: kmctl, repo: kubemoot/kmctl, spec: 'final:v'}
+          - {name: vscode-crewforge, repo: kubemoot/vscode-crewforge, spec: 'final:v'}
+          - {name: kubemoot-docs, repo: kubemoot/kubemoot-docs, spec: 'final:docs-v'}
     steps:
       - name: Checkout the checks
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -66,10 +74,21 @@ jobs:
           path: checks
           persist-credentials: false
 
+      # The tag rules are release-actions' own (release-lib.sh), the code Publish Release resolves tags with.
+      - name: Checkout release-actions (the pinned commit)
+        # TODO: repin to the release-actions main commit once kubemoot/release-actions agent/link-checks merges
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kubemoot/release-actions
+          ref: 2b4421fac67f3414aded370887b4bac115a2902a
+          path: release-actions
+          persist-credentials: false
+
       - name: Fetch the newest published release of ${{ matrix.name }} (read-only, public)
         env:
           REPO: ${{ matrix.repo }}
           SPEC: ${{ matrix.spec }}
+          RELEASE_LIB: ${{ github.workspace }}/release-actions/release-lib.sh
         run: |
           out="$(checks/scripts/fetch-candidate.sh "https://github.com/${REPO}.git" "${SPEC}" "${RUNNER_TEMP}/release")"
           echo "${REPO} ${out#* }" | tee -a "$GITHUB_STEP_SUMMARY"

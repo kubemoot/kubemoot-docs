@@ -84,7 +84,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           SHA: ${{ steps.resolve.outputs.sha }}
-        run: echo "candidate=$(scripts/resolve-preview-candidate.sh "${SHA}")" >> "$GITHUB_OUTPUT"
+        run: |
+          c="$(scripts/resolve-preview-candidate.sh "${SHA}")"
+          echo "candidate=${c}" >> "$GITHUB_OUTPUT"
 
   codeql:
     needs: plan

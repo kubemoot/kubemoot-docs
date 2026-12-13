@@ -23,16 +23,21 @@ sitemap_locs() {
 }
 
 sitemap_pages() {
-  local base="$1" xml path pages
+  local base="$1" public="${SITEMAP_PUBLIC_URL:-https://kubemoot.org}" xml path url pages=""
   for path in /sitemap.xml /docs/sitemap.xml; do
     if xml="$(site_curl "${base}${path}")"; then
-      pages="$(sitemap_locs "$xml" | sed "s|^${SITEMAP_PUBLIC_URL:-https://kubemoot.org}|${base}|")"
-      # A page outside BASE would be fetched from, and its links checked on, another site.
-      if grep -qvF -e "${base}/" <<<"$pages"; then
-        echo "sitemap: $(site_label "$base") lists a page that is not under it" >&2
-        return 2
-      fi
-      printf '%s\n' "$pages"
+      # Literal, anchored prefix tests (quoted patterns match as text, never as a regular expression).
+      while IFS= read -r url; do
+        [[ -n "$url" ]] || continue
+        [[ "$url" != "$public"* ]] || url="${base}${url#"$public"}"
+        # A page outside BASE would be fetched from, and its links checked on, another site.
+        if [[ "$url" != "${base}/"* ]]; then
+          echo "sitemap: $(site_label "$base") lists a page that is not under it" >&2
+          return 2
+        fi
+        pages+="${url}"$'\n'
+      done < <(sitemap_locs "$xml")
+      printf '%s' "$pages"
       return 0
     fi
   done
