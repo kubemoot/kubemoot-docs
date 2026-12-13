@@ -139,3 +139,164 @@ ul.docs-index {
     color: var(--bs-secondary-color);
   }
 }
+
+// Code colors. Docsy's Chroma styles (td/chroma/_light.scss, _dark.scss) leave some token colors below the
+// 4.5:1 contrast of WCAG 2.2 AA on the code background (comments are 2.6:1 on the light one). Each color
+// here keeps its hue and moves in lightness to 4.6:1 or more; the tokens already above 4.5:1 keep Docsy's
+// color, and the rest of the palette is unchanged. Light code sits on #f0f0f0, dark code on #1b1f22.
+[data-bs-theme='light'] .chroma {
+  // was #60a0b0, 2.58:1 on #f0f0f0
+  .c,
+  .ch,
+  .cm,
+  .c1 {
+    color: #3f727f;
+  }
+
+  // was #00a000, 3.06:1 on #f0f0f0
+  .gi {
+    color: #007c00;
+  }
+
+  // was #888, 3.11:1 on #f0f0f0
+  .go {
+    color: #6c6c6c;
+  }
+
+  // was #f00, 3.51:1 on #f0f0f0
+  .gr {
+    color: #d90000;
+  }
+
+  // was #7f7f7f, 3.51:1 on #f0f0f0
+  .lnt,
+  .ln {
+    color: #6c6c6c;
+  }
+
+  // was #40a070, 2.84:1 on #f0f0f0
+  .m,
+  .mb,
+  .mf,
+  .mh,
+  .mi,
+  .il,
+  .mo {
+    color: #307854;
+  }
+
+  // was #4070a0, 4.56:1 on #f0f0f0
+  .na,
+  .s,
+  .sa,
+  .sb,
+  .sc,
+  .dl,
+  .sd,
+  .s2,
+  .se,
+  .sh,
+  .s1 {
+    color: #3f6f9e;
+  }
+
+  // was #0e84b5, 3.70:1 on #f0f0f0
+  .nc,
+  .nn {
+    color: #0c739d;
+  }
+
+  // was #d55537, 3.55:1 on #f0f0f0
+  .ni {
+    color: #bc4427;
+  }
+
+  // was #60add5, 2.18:1 on #f0f0f0
+  .no {
+    color: #287198;
+  }
+
+  // was #bb60d5, 3.21:1 on #f0f0f0
+  .nv,
+  .vc,
+  .vg,
+  .vi,
+  .vm {
+    color: #a735c8;
+  }
+
+  // was #70a0d0, 2.42:1 on #f0f0f0
+  .si {
+    color: #376ea6;
+  }
+
+  // was #517918, 4.50:1 on #f0f0f0
+  .ss {
+    color: #507718;
+  }
+
+  // was #c65d09, 3.71:1 on #f0f0f0
+  .sx,
+  .gp {
+    color: #ab5008;
+  }
+
+}
+
+[data-bs-theme='dark'] .chroma {
+  // was #cd2828, 3.10:1 on #1b1f22
+  .cp,
+  .cpf {
+    color: #df5d5d;
+  }
+
+  // was #d22323, 3.16:1 on #1b1f22
+  .gd,
+  .gr,
+  .gt {
+    color: #e35959;
+  }
+
+  // was #686868, 2.98:1 on #1b1f22
+  .lnt,
+  .ln {
+    color: #878787;
+  }
+
+  // was #3677a9, 3.45:1 on #1b1f22
+  .m,
+  .mb,
+  .mf,
+  .mh,
+  .mi,
+  .il,
+  .mo {
+    color: #468dc4;
+  }
+
+  // was #24909d, 4.39:1 on #1b1f22
+  .nb,
+  .bp {
+    color: #2594a1;
+  }
+
+  // was #447fcf, 4.09:1 on #1b1f22
+  .nc,
+  .nn,
+  .nf,
+  .fm {
+    color: #5289d3;
+  }
+
+}
+
+
+// The landing page's dark boxes keep a dark background in the light theme, where links take the light
+// theme's blue: 3.4:1 on #212529. Bootstrap's dark-theme link blue is 6.6:1 there.
+.td-box--dark a:not(.btn) {
+  color: #6ea8fe;
+
+  &:hover {
+    color: #9ec5fe;
+  }
+}
