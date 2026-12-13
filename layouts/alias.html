@@ -1,0 +1,16 @@
+{{- /* The page Hugo writes at an alias URL: it redirects to the canonical page. Hugo's default has no <body>, which
+       fails HTML validation (a document needs a body); this one carries a link for the visitor whose browser does
+       not follow the refresh. */ -}}
+<!DOCTYPE html>
+<html lang="{{ site.Language.Lang }}">
+  <head>
+    <title>{{ .Permalink }}</title>
+    <link rel="canonical" href="{{ .Permalink }}">
+    <meta name="robots" content="noindex">
+    <meta charset="utf-8">
+    <meta http-equiv="refresh" content="0; url={{ .Permalink }}">
+  </head>
+  <body>
+    <p><a href="{{ .Permalink }}">Continue to {{ .Permalink }}</a></p>
+  </body>
+</html>

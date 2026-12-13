@@ -138,7 +138,7 @@ it (step 5), ask the crew `List the pods in this namespace`, and the answer ends
 line. To point the crew at a domain of your own, rewrite each specialist's resume in
 `templates/agents.yaml` and its tools in `templates/tools.yaml`.
 
-To add a part, use **Add <Kind>...** on its group in Crew Sources, for example **Add
+To add a part, use **Add &lt;Kind&gt;...** on its group in Crew Sources, for example **Add
 Agent...** on Agents. a form asks for the agent's name, what it does in plain words,
 how it takes part (tooler, analyst, or researcher), and an optional category label of your
 own. CrewForge writes the agent's manifests into the source in the shape of the chart's
