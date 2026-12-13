@@ -7,6 +7,8 @@ Kubemoot is an independent open-source project under the Apache License 2.0. Con
 Every commit carries a Developer Certificate of Origin sign-off. Add it with
 `git commit -s`; the DCO check on each pull request enforces it. There is no CLA.
 
+Documentation contributions (the prose under `content/` and its images) are under CC BY 4.0. Code contributions are under the Apache License 2.0.
+
 ## Verify before you push
 
 `make verify` runs what CI's short gate runs: the brand copies, the script pinning test, the
