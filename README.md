@@ -174,9 +174,9 @@ speed it ran. Each tape waits for its last command by a marker prompt (`READY> `
 ## Container image
 
 CI builds the site on a GitHub-hosted runner with the Hugo version in `.hugo-version`
-(a bare version that Renovate updates from Hugo's releases) and the Node version in `.nvmrc` (`.github/actions/build-site`, the same build as
-kubemoot.org), and checks that nginx serves it with `nginx.conf`
-(`scripts/check-nginx.sh`). The Paketo nginx buildpack then packages `public/` and
+(a bare version that Renovate updates from Hugo's releases) and the Node version in
+`.nvmrc` (`.github/actions/build-site`, the same build as kubemoot.org), and checks that
+nginx serves it with `nginx.conf` (`scripts/check-nginx.sh`). The Paketo nginx buildpack then packages `public/` and
 `nginx.conf` into the image in the cluster. nginx listens on 8080 as a non-root user
 and writes only under `/tmp`, so the pod runs with a read-only root filesystem. The
 image's site is built for `https://kubemoot.org/` and serves at its host root. Page links
