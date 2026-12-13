@@ -1,0 +1,6 @@
+{{- /* Headings. Hugo derives the id from the heading text, so a heading that starts with a number ("1. Filter")
+       gets an id that starts with a digit, which is not a valid id for HTML validators and CSS selectors. Such an id
+       takes an "s-" prefix here and in the table of contents (layouts/partials/toc.html); nothing else changes. */ -}}
+{{- $id := .Anchor -}}
+{{- if findRE `^[0-9]` $id -}}{{- $id = printf "s-%s" $id -}}{{- end -}}
+<h{{ .Level }} id="{{ $id }}"{{ range $k, $v := .Attributes }}{{ if ne $k "id" }} {{ $k }}="{{ $v }}"{{ end }}{{ end }}>{{ .Text | safeHTML }}</h{{ .Level }}>
