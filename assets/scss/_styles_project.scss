@@ -98,3 +98,44 @@ $kubemoot-ring: #5b8def;
     color: #fff;
   }
 }
+
+// The canvas colors and the transition guard Docsy's head partial inlines as a <style> block
+// (layouts/partials/head.html drops it, so the Content-Security-Policy needs no inline style).
+html {
+  background: Canvas;
+  color: CanvasText;
+}
+
+@media (prefers-color-scheme: dark) {
+  html {
+    background: #0b0d12;
+    color: #e6e6e6;
+  }
+}
+
+html[data-theme-init] * {
+  transition: none !important;
+}
+
+// The docs landing's list of pages (layouts/shortcodes/docs-index.html). The link color is set
+// here so raw-HTML links never inherit an invisible color.
+ul.docs-index {
+  margin: 0.5rem 0 1rem;
+
+  li {
+    margin: 0.2rem 0;
+  }
+
+  a {
+    color: var(--bs-link-color);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .desc {
+    color: var(--bs-secondary-color);
+  }
+}

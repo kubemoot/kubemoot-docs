@@ -43,8 +43,18 @@ sed 's#return 200 "ok\\n";#return 200 "up\\n";#' "$conf" > "${work}/probe.conf"
 check "the probe answer was changed" 1 "$(status cmp -s "$conf" "${work}/probe.conf")"
 check "a probe that does not answer ok exits 2" 2 "$(status "${here}/check-nginx.sh" "$site" "${work}/probe.conf")"
 
-sed 's#add_header Cache-Control "no-cache";#add_header Cache-Control "max-age=60";#' "$conf" > "${work}/cached.conf"
+sed 's#default "no-cache";#default "max-age=60";#' "$conf" > "${work}/cached.conf"
+check "the cache rule was changed" 1 "$(status cmp -s "$conf" "${work}/cached.conf")"
 check "HTML cached by the browser exits 1" 1 "$(status "${here}/check-nginx.sh" "$site" "${work}/cached.conf")"
+
+for header in Content-Security-Policy X-Content-Type-Options Referrer-Policy Permissions-Policy X-Frame-Options; do
+  sed "/add_header ${header} /d" "$conf" > "${work}/no-${header}.conf"
+  check "${header} was removed" 1 "$(status cmp -s "$conf" "${work}/no-${header}.conf")"
+  check "a response without ${header} exits 1" 1 "$(status "${here}/check-nginx.sh" "$site" "${work}/no-${header}.conf")"
+done
+sed 's#add_header X-Frame-Options "DENY" always;#add_header X-Frame-Options "DENY" always; add_header Strict-Transport-Security "max-age=31536000" always;#' "$conf" > "${work}/hsts.conf"
+check "HSTS was added" 1 "$(status cmp -s "$conf" "${work}/hsts.conf")"
+check "HSTS on the preview exits 1" 1 "$(status "${here}/check-nginx.sh" "$site" "${work}/hsts.conf")"
 
 check "no arguments exits 2" 2 "$(status "${here}/check-nginx.sh")"
 check "a directory without a site exits 2" 2 "$(status "${here}/check-nginx.sh" "${work}" "$conf")"

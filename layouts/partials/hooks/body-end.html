@@ -1,0 +1,6 @@
+{{- /* The 404 page's Search button (assets/js/focus-search.js). */ -}}
+{{ if eq .Kind "404" -}}
+{{ with resources.Get "js/focus-search.js" | minify | fingerprint -}}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+{{ end -}}
+{{ end -}}
