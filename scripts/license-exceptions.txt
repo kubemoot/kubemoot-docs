@@ -1,0 +1,3 @@
+# Packages accepted one by one although their license is not on the allowlist (name@version, a tab, the reason).
+axe-core@4.10.3	MPL-2.0, file-level copyleft: the unmodified accessibility test engine of the Staging job, never shipped in the site
+parse-cache-control@1.0.1	declares no license field; its repository states MIT; a dependency of Lighthouse CI, never shipped

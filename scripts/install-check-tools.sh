@@ -3,7 +3,7 @@
 # GitHub release archives, only the ones named, each through install_verified (sha256 checked
 # before anything is installed). A tool already installed at the pinned version is left alone,
 # without a download. An unknown tool exits 2. linux x86_64.
-#   scripts/install-check-tools.sh BIN_DIR TOOL...     (TOOL: vale, gitleaks, lychee)
+#   scripts/install-check-tools.sh BIN_DIR TOOL...     (TOOL: vale, gitleaks, lychee, reuse)
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -35,6 +35,7 @@ for tool in "$@"; do
     lychee) install_tool lychee "$LYCHEE_VERSION" "$LYCHEE_SHA256" \
       "https://github.com/lycheeverse/lychee/releases/download/lychee-v${LYCHEE_VERSION}/lychee-x86_64-unknown-linux-gnu.tar.gz" \
       lychee-x86_64-unknown-linux-gnu/lychee ;;
+    reuse) "$root/scripts/install-reuse.sh" "$bin" ;;
     *) echo "${me}: unknown tool: $tool" >&2; exit 2 ;;
   esac
 done

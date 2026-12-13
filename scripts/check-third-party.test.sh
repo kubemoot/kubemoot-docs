@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Tests scripts/check-third-party.sh on fixture pages: a page that loads only from the site passes
+# (links to other sites and prose naming a product are not loads); a script, an image, a stylesheet
+# or an inline-style font from another host, and a tracker snippet each fail; a host on the list
+# passes; a directory without pages is an error.
+#   scripts/check-third-party.test.sh
+set -euo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/test-lib.sh
+. "$here/test-lib.sh"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+: >"$work/none.txt"
+
+# page NAME BODY: a directory with one page.
+page() {
+  mkdir -p "$work/$1"
+  printf '<html><body>%s</body></html>\n' "$2" >"$work/$1/index.html"
+  echo "$work/$1"
+}
+check() { HOSTS="${HOSTS:-$work/none.txt}" "$here/check-third-party.sh" "$@"; }
+
+expect_status "a page loading from the site passes" 0 check "$(page own \
+  '<script src="/js/app.js"></script><img src="https://kubemoot.org/a.png"><link href="//kubemoot.org/c.css" rel=stylesheet>')"
+expect_status "an outbound link and prose naming a product pass" 0 check "$(page links \
+  '<a href="https://example.com/x">x</a><p>Mixpanel and google-analytics are named here.</p>')"
+expect_status "a script from another host fails" 1 check "$(page script '<script src="https://cdn.example.net/x.js"></script>')"
+expect_status "an image from another host fails" 1 check "$(page img '<img src=https://badges.example.org/x.svg>')"
+expect_status "a stylesheet from another host fails" 1 check "$(page css '<link rel="stylesheet" href="//fonts.example.com/f.css">')"
+expect_status "a font in an inline style fails" 1 check "$(page font '<style>@font-face{src:url(https://fonts.example.com/f.woff2)}</style><link rel=x href=/a>')"
+expect_status "a tracker snippet fails" 1 check "$(page tracker '<script>gtag("config","G-1")</script>')"
+printf 'cdn.example.net\n' >"$work/allowed.txt"
+expect_status "a host on the list passes" 0 env HOSTS="$work/allowed.txt" "$here/check-third-party.sh" "$work/script"
+mkdir -p "$work/empty"
+expect_status "a directory without pages is an error" 2 check "$work/empty"
+
+finish

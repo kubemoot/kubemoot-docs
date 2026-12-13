@@ -1,0 +1,15 @@
+# The license of every image and font tracked in this repository: PATH, SPDX license, source (tab-separated).
+# A PATH ending in / covers the files below it. scripts/check-asset-licenses.sh requires a line for each asset.
+# The brand files are copies from github.com/kubemoot/.github (brand.lock); the rest is drawn in this repository.
+assets/icons/logo.svg	Apache-2.0	kubemoot/.github brand files (brand.lock)
+assets/img/kubemoot-stacked-white-text.svg	Apache-2.0	kubemoot/.github brand files (brand.lock)
+soon/favicon.ico	Apache-2.0	kubemoot/.github brand files (brand.lock)
+soon/kubemoot-favicon.svg	Apache-2.0	kubemoot/.github brand files (brand.lock)
+soon/kubemoot-icon-color.svg	Apache-2.0	kubemoot/.github brand files (brand.lock)
+static/diagrams/how-the-pieces-fit-together.svg	Apache-2.0	drawn in this repository
+static/favicons/apple-touch-icon.png	Apache-2.0	kubemoot/.github brand files (brand.lock)
+static/favicons/favicon.ico	Apache-2.0	kubemoot/.github brand files (brand.lock)
+static/favicons/kubemoot-favicon.svg	Apache-2.0	kubemoot/.github brand files (brand.lock)
+static/social/kubemoot.png	Apache-2.0	kubemoot/.github brand files (brand.lock)
+.github/assets/	Apache-2.0	kubemoot/.github brand files (brand.lock)
+content/	Apache-2.0	screenshots of the Kubemoot tools, captured for these docs
