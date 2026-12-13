@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Tests scripts/check-mount-exclusions.sh with fixture builds: a build without the excluded pages passes, one
-# that published docs/claude/, a nested claude page or docs/readme/ fails, and a directory that is no build is an error.
+# Tests scripts/check-mount-exclusions.sh with fixture sources and builds: a build whose pages all have a
+# source passes (alias redirects and taxonomy pages included); a page with no source, a page built from a
+# CLAUDE.md, AGENTS.md or README.md (nested too), a .claude file, a memory/ directory, a Markdown copy of an
+# agent file and published content that names one all fail; a missing directory is an error.
 #   scripts/check-mount-exclusions.test.sh
 set -euo pipefail
 
@@ -10,24 +12,51 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-# build NAME [PAGE...]: a fixture build with the given pages under docs/.
+mkdir -p "$work/content/docs/introduction" "$work/docs/operating" "$work/docs/architecture"
+echo x >"$work/content/_index.md"
+echo x >"$work/content/docs/introduction/roadmap.md"
+echo x >"$work/docs/operating/Install Guide.md"
+echo x >"$work/docs/architecture/_index.md"
+echo x >"$work/docs/CLAUDE.md"
+echo x >"$work/docs/README.md"
+
+# build NAME [PATH...]: a fixture build with a page at each PATH (a file ending in .md or a directory of index.html).
 build() {
-  local name="$1"
+  local name="$1" path
   shift
-  mkdir -p "$work/$name/docs/introduction"
-  echo x >"$work/$name/docs/index.html"
-  local page
-  for page in "$@"; do
-    mkdir -p "$work/$name/docs/$page"
-    echo x >"$work/$name/docs/$page/index.html"
+  mkdir -p "$work/$name/docs/introduction" "$work/$name/docs/operating/install-guide" "$work/$name/docs/architecture" "$work/$name/categories" "$work/$name/old"
+  for p in index.html docs/index.html docs/introduction/roadmap/index.html docs/operating/install-guide/index.html docs/architecture/index.html categories/index.html 404.html; do
+    mkdir -p "$(dirname "$work/$name/$p")"
+    echo '<html><body>page</body></html>' >"$work/$name/$p"
+  done
+  echo '<html><meta http-equiv=refresh content="0; url=/docs/"></html>' >"$work/$name/old/index.html"
+  for path in "$@"; do
+    mkdir -p "$(dirname "$work/$name/$path")"
+    echo '<html><body>page</body></html>' >"$work/$name/$path"
   done
   echo "$work/$name"
 }
+check() { "$here/check-mount-exclusions.sh" "$1" "$work/content" "$work/docs"; }
 
-expect_status "a build without the excluded pages passes" 0 "$here/check-mount-exclusions.sh" "$(build ok introduction/quickstart)"
-expect_status "a published top-level claude page fails" 1 "$here/check-mount-exclusions.sh" "$(build top claude)"
-expect_status "a published nested claude page fails" 1 "$here/check-mount-exclusions.sh" "$(build nested operating/claude)"
-expect_status "a published readme page fails" 1 "$here/check-mount-exclusions.sh" "$(build readme readme)"
-expect_status "a directory that is no build is an error" 2 "$here/check-mount-exclusions.sh" "$work/none"
+expect_status "a build whose pages all have a source passes" 0 check "$(build ok)"
+expect_status "an unexpected extra page fails" 1 check "$(build extra docs/surprise/index.html)"
+expect_status "a page built from the CLAUDE.md fails" 1 check "$(build claude docs/claude/index.html)"
+expect_status "a CLAUDE.md page at depth fails" 1 check "$(build deep docs/operating/claude/index.html)"
+expect_status "a nested README.md page fails" 1 check "$(build readme docs/operating/readme/index.html)"
+expect_status "an AGENTS.md page fails" 1 check "$(build agents docs/agents/index.html)"
+expect_status "a .claude file fails" 1 check "$(build dotclaude .claude/settings.json)"
+expect_status "a memory directory fails" 1 check "$(build memory docs/memory/notes.txt)"
+expect_status "a Markdown copy of an agent file fails" 1 check "$(build mdcopy docs/operating/CLAUDE.md)"
+expect_status "a MEMORY.md file fails" 1 check "$(build memorymd docs/MEMORY.md)"
+leak="$(build leak)"
+echo '<p>see /home/user/.claude/settings.json</p>' >"$leak/docs/introduction/roadmap/index.html"
+expect_status "content naming a .claude path fails" 1 check "$leak"
+leak2="$(build leak2)"
+echo '<p>edit AGENTS.md first</p>' >"$leak2/docs/introduction/roadmap/index.html"
+expect_status "content naming AGENTS.md fails" 1 check "$leak2"
+prose="$(build prose)"
+echo '<a href="/edit/docs/concepts/crews-and-agents.md">edit</a>' >"$prose/docs/introduction/roadmap/index.html"
+expect_status "a file name that merely ends in agents.md passes" 0 check "$prose"
+expect_status "a directory that is no build is an error" 2 check "$work/none"
 
 finish
