@@ -45,6 +45,7 @@ printf 'cdn.example.net # a script host with a reason\n' >"$work/reason.txt"
 expect_status "a host with a reason comment passes" 0 env HOSTS="$work/reason.txt" "$here/check-third-party.sh" "$work/script"
 mkdir -p "$work/empty"
 expect_status "a directory without pages is an error" 2 check "$work/empty"
+expect_status "a missing directory is an error" 2 check "$work/never-downloaded"
 
 # The repository's own list is empty: the badge hosts it once allowed fail like any other host.
 expect_status "the repository's host list names no host" 1 grep -qvE '^[[:space:]]*(#|$)' "$here/third-party-hosts.txt"

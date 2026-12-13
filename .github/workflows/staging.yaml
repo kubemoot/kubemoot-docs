@@ -132,6 +132,7 @@ jobs:
           fetch-tags: true
 
       - name: Wait until the preview serves the candidate
+        if: ${{ !cancelled() }}
         uses: ./.github/actions/wait-for-preview
         with:
           commit: ${{ needs.plan.outputs.candidate }}
@@ -214,7 +215,7 @@ jobs:
         id: tools
         run: |
           npm ci --ignore-scripts --prefix scripts/staging-tools
-          chrome="$(scripts/install-chrome.sh .tools/bin)"
+          chrome="$(realpath "$(scripts/install-chrome.sh .tools/bin)")"
           [ -x "${chrome}" ] || { echo "::error::the Chrome install left no executable chrome"; exit 1; }
           echo "chrome=${chrome}" >> "$GITHUB_OUTPUT"
 
@@ -232,6 +233,7 @@ jobs:
           CI: 'true'
 
       - name: Wait until the preview serves the candidate
+        if: ${{ !cancelled() }}
         uses: ./.github/actions/wait-for-preview
         with:
           commit: ${{ needs.plan.outputs.candidate }}
@@ -239,6 +241,7 @@ jobs:
           label: the preview
 
       - name: Download the preview's pages
+        if: ${{ !cancelled() }}
         env:
           PREVIEW_URL: ${{ vars.PREVIEW_URL }}
         run: scripts/fetch-site.sh "${PREVIEW_URL}" "${RUNNER_TEMP}/preview"

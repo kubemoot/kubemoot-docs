@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs the pinned Chrome for Testing (tapes/tool-versions: CHROME_VERSION, CHROME_SHA256 of the
-# linux64 zip) under BIN_DIR/../chrome and prints the path of the chrome binary. Nothing is
+# linux64 zip) under BIN_DIR/../chrome and prints the absolute path of the chrome binary. Nothing is
 # installed unless the download matches its sha256; an install that leaves no executable chrome
 # fails. An already installed version is not downloaded again.
 #   scripts/install-chrome.sh BIN_DIR
@@ -27,4 +27,5 @@ if [[ ! -x "$chrome" ]]; then
   chmod -R u+x "${dest}/chrome-linux64"
 fi
 [[ -x "$chrome" ]] || { echo "install-chrome: the install left no executable chrome" >&2; exit 1; }
-echo "$chrome"
+# Absolute: chrome-launcher and Puppeteer run from other directories and reject a relative path.
+realpath "$chrome"
