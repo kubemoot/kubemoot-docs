@@ -14,3 +14,5 @@ static/favicons/kubemoot-favicon.svg	Apache-2.0	kubemoot/.github brand files (br
 static/social/kubemoot.png	Apache-2.0	kubemoot/.github brand files (brand.lock)
 .github/assets/	Apache-2.0	kubemoot/.github brand files (brand.lock)
 content/	CC-BY-4.0	screenshots of the Kubemoot tools, captured for these docs
+assets/vendor/jquery.min.js	MIT	jQuery 3.7.1 (OpenJS Foundation), the npm package jquery pinned in package-lock.json and mounted by hugo.toml; scripts/vendored-scripts.txt holds its sha256
+assets/vendor/lunr.min.js	MIT	lunr 2.3.9 (Oliver Nightingale), the npm package lunr pinned in package-lock.json and mounted by hugo.toml; scripts/vendored-scripts.txt holds its sha256
