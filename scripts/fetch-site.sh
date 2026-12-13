@@ -11,15 +11,13 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 base="${1:?usage: fetch-site.sh BASE_URL DIR}"
 dir="${2:?usage: fetch-site.sh BASE_URL DIR}"
 base="${base%/}"
-curl_args=(-fsSL --max-time 60)
-[[ "${CHECK_LINKS_INSECURE:-0}" = 1 ]] && curl_args+=(-k)
 
 pages="$(sitemap_pages "$base")" || exit 2
 count=0
 while IFS= read -r url; do
   path="${url#"$base"}"
   mkdir -p "${dir}${path}"
-  curl "${curl_args[@]}" -o "${dir}${path%/}/index.html" "$url" || { echo "fetch-site: cannot fetch ${url}" >&2; exit 2; }
+  site_curl -o "${dir}${path%/}/index.html" "$url" || { echo "fetch-site: cannot fetch ${path:-/} from $(site_label "$base")" >&2; exit 2; }
   count=$((count + 1))
 done <<<"$pages"
-echo "fetch-site: ${count} page(s) from ${base} into ${dir}"
+echo "fetch-site: ${count} page(s) from $(site_label "$base") into ${dir}"

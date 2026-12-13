@@ -3,6 +3,10 @@
 #   codeql          CodeQL for the chosen languages (codeql.yaml)
 #   preview-links   a full link crawl of the docs preview (the repository variable PREVIEW_URL,
 #                   LAN only, so on the in-cluster runners) once it serves the docs candidate being staged
+#   licenses        REUSE lint, npm dependency licenses against the permissive allowlist, and the
+#                   license record of every image and font
+#   preview-quality on the preview once it serves the candidate: HTML validation, third-party
+#                   loads, accessibility (axe, WCAG 2.2 AA), Lighthouse CI and the security headers
 # All are selected by default: that is the full run. A check can be run alone, for a branch or a
 # commit, by narrowing it:
 #   gh workflow run staging.yaml -f ref=agent/x -f codeql_languages=javascript-typescript,actions -f preview_checks=false
@@ -137,9 +141,131 @@ jobs:
           CHECK_LINKS_INSECURE: '1'
         run: scripts/check-links.sh --remote "${PREVIEW_URL}"
 
+  # The licenses of what the repository holds and uses. No preview needed, so a hosted runner.
+  licenses:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout the commit being staged
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+          persist-credentials: false
+
+      - name: Test the license checks
+        run: |
+          scripts/check-reuse.test.sh
+          scripts/check-npm-licenses.test.sh
+          scripts/check-asset-licenses.test.sh
+
+      - name: REUSE lint
+        if: ${{ !cancelled() }}
+        run: scripts/check-reuse.sh
+
+      - name: Licenses of the npm dependencies
+        if: ${{ !cancelled() }}
+        run: scripts/check-npm-licenses.sh package-lock.json scripts/staging-tools/package-lock.json
+
+      - name: Licenses of the images and fonts
+        if: ${{ !cancelled() }}
+        run: scripts/check-asset-licenses.sh
+
+  # Quality of the served pages, on the preview once it serves the candidate being staged (the
+  # same wait as the link crawl). Every check runs even when an earlier one failed, so one run
+  # reports every finding.
+  preview-quality:
+    needs: plan
+    if: inputs.preview_checks
+    runs-on: homelab-runners
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    env:
+      CHECK_LINKS_INSECURE: '1'
+      SITE_LABEL: the preview
+    steps:
+      # First, so no log of this job shows the address (the preview is LAN only).
+      - name: Mask the preview address
+        run: |
+          [ -n "${PREVIEW_URL}" ] || { echo "::error::the repository variable PREVIEW_URL is not set"; exit 1; }
+          echo "::add-mask::${PREVIEW_URL}"
+
+      - name: Checkout the commit being staged
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Install the Staging tools and Chrome
+        id: tools
+        run: |
+          npm ci --ignore-scripts --prefix scripts/staging-tools
+          chrome="$(scripts/install-chrome.sh .tools/bin)"
+          [ -x "${chrome}" ] || { echo "::error::the Chrome install left no executable chrome"; exit 1; }
+          echo "chrome=${chrome}" >> "$GITHUB_OUTPUT"
+
+      - name: Test the checks
+        run: |
+          scripts/install-chrome.test.sh
+          scripts/check-headers.test.sh
+          scripts/check-third-party.test.sh
+          scripts/fetch-site.test.sh
+          scripts/check-html.test.sh
+          CHROME_BIN="${CHROME}" scripts/check-a11y.test.sh
+          CHROME_BIN="${CHROME}" scripts/check-lighthouse.test.sh
+        env:
+          CHROME: ${{ steps.tools.outputs.chrome }}
+          CI: 'true'
+
+      - name: Wait until the preview serves the candidate
+        uses: ./.github/actions/wait-for-preview
+        with:
+          commit: ${{ needs.plan.outputs.candidate }}
+          base-url: ${{ env.PREVIEW_URL }}
+          label: the preview
+          insecure: 'true'
+
+      - name: Download the preview's pages
+        run: scripts/fetch-site.sh "${PREVIEW_URL}" "${RUNNER_TEMP}/preview"
+
+      - name: Validate the HTML
+        if: ${{ !cancelled() }}
+        run: scripts/check-html.sh "${RUNNER_TEMP}/preview"
+
+      - name: No third-party loads or trackers
+        if: ${{ !cancelled() }}
+        run: scripts/check-third-party.sh "${RUNNER_TEMP}/preview"
+
+      - name: Accessibility, WCAG 2.2 AA
+        if: ${{ !cancelled() }}
+        env:
+          CHROME_BIN: ${{ steps.tools.outputs.chrome }}
+        run: scripts/check-a11y.sh "${PREVIEW_URL}"
+
+      - name: Lighthouse
+        if: ${{ !cancelled() }}
+        env:
+          CHROME_PATH: ${{ steps.tools.outputs.chrome }}
+        run: scripts/check-lighthouse.sh "${PREVIEW_URL}"
+
+      - name: Security headers
+        if: ${{ !cancelled() }}
+        run: scripts/check-headers.sh "${PREVIEW_URL}"
+
   # Records the verdict on the commit. A full run records "staging"; a subset "staging/partial".
   record:
-    needs: [plan, codeql, preview-links]
+    needs: [plan, codeql, preview-links, licenses, preview-quality]
     if: always()
     runs-on: ubuntu-latest
     permissions:

@@ -2,7 +2,8 @@
 # Sourced by the checks that read a served site.
 #   site_curl ARG...        curl with the one set of options these checks use (fail on HTTP errors, follow
 #                           redirects, a 60 s limit); CHECK_LINKS_INSECURE=1 skips TLS verification, for the
-#                           LAN preview whose certificate ends at the Gateway
+#                           LAN preview whose certificate ends at the Gateway; SITE_CURL_NOFAIL=1 keeps
+#                           the response of an HTTP error (a 404 page's headers)
 #   site_label BASE         what a message calls the site: SITE_LABEL when set (the Staging jobs set it to
 #                           "the preview" so the address never reaches a log), else BASE
 #   sitemap_locs XML        the <loc> URLs of sitemap text, one per line (minified XML included)
@@ -12,6 +13,7 @@
 
 site_curl() {
   local -a args=(-fsSL --max-time 60)
+  [[ "${SITE_CURL_NOFAIL:-0}" = 1 ]] && args=(-sSL --max-time 60)
   [[ "${CHECK_LINKS_INSECURE:-0}" = 1 ]] && args+=(-k)
   curl "${args[@]}" "$@"
 }

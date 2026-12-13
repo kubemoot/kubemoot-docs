@@ -45,6 +45,19 @@ jobs:
       - name: Crawl the live site
         run: scripts/check-links.sh --remote https://kubemoot.org
 
+  headers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The security headers and the CSP the live site answers with, every day.
+      - name: Check the security headers
+        run: scripts/check-headers.sh https://kubemoot.org
+
   # The URLs the repositories shipped in their newest published release, against the live site: a
   # page that was in the docs of that sitting must still be there.
   published-urls:

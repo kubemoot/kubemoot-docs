@@ -53,3 +53,17 @@ serve_dir() {
 stop_stubs() {
   [[ ${#stub_pids[@]} -eq 0 ]] || kill "${stub_pids[@]}" 2>/dev/null || true
 }
+
+# need_tool NAME CMD...: true when the command runs (the tool is installed). Where it is not, the
+# test is skipped on a developer host and fails in CI (CI is set), as verify-serve does.
+need_tool() {
+  local name="$1"
+  shift
+  "$@" >/dev/null 2>&1 && return 0
+  if [[ -n "${CI:-}" ]]; then
+    echo "FAIL ${name} is required in CI and is not available"
+    exit 1
+  fi
+  echo "skip ${name} is not available on this host (required in CI)"
+  return 1
+}
