@@ -2,22 +2,29 @@
 # Downloads the two OpenSSF badges of the landing and community pages once per build, so the site
 # serves them itself and a visitor's browser loads no image from another host. The files are the
 # services' own badge images (not redrawn, so they never look like an imitation and follow the
-# services' look):
-#   assets/badges/scorecard.svg       api.scorecard.dev, following its redirect
-#   assets/badges/best-practices.svg  bestpractices.dev
-# and next to each an NAME.txt holding the alt text, with the live value read from the service's
-# JSON API ("OpenSSF Scorecard: 7.5"), or the generic "OpenSSF Scorecard badge" when that fails.
-# A download is untrusted: it is kept only when its content type is image/svg+xml, it is under
-# 32 KiB, it parses as XML with an svg root, and it holds no script, foreignObject, frame, DOCTYPE
-# or entity, no on* attribute, and no href or url() that leaves the file. The image changes with
-# the score, so nothing is pinned by hash. When the fresh image fails, the copy the published site
-# serves (PUBLISHED_URL/badges/NAME.svg) is checked the same way and reused with a ::warning:: and a
-# alt text that says the value may not be current. When that fails too, no file is written, a ::warning:: is printed, and the exit is 0:
-# layouts/shortcodes/badge.html then shows a plain text link.
-#   scripts/fetch-badges.sh [OUT_DIR]     (default assets/badges)
-#   SCORECARD_BADGE_URL, BESTPRACTICES_BADGE_URL, SCORECARD_URL and BESTPRACTICES_URL override the
-#   endpoints, PUBLISHED_URL the live site and BADGE_PROTO the allowed schemes (default =https); the tests serve localhost stubs.
-# and data/badges.json (BADGE_STATE_FILE) with the state of each badge: fresh, reused or absent.
+# services' look). Output, in OUT_DIR (default assets/badges, gitignored):
+#   scorecard.svg       from api.scorecard.dev, following its redirect
+#   best-practices.svg  from bestpractices.dev
+#   NAME.txt            the alt text: the live value read from the service's JSON API ("OpenSSF
+#                       Scorecard: 7.5"), or "OpenSSF Scorecard badge" when that fails
+#   state.json          fresh, reused or absent for each badge, read by layouts/shortcodes/badge.html
+# A download is untrusted and is kept only when all of these hold:
+#   - the content type is image/svg+xml and the body is at most 32 KiB (the read stops there, so a
+#     chunked response cannot run past it)
+#   - it has no DOCTYPE or ENTITY declaration, and parses as XML with an svg root
+#   - every element is an SVG-namespace element on an allowlist (no script, foreignObject or frame)
+#   - no attribute is an on* handler, an href that leaves the file, or a style holding url(), and
+#     a style element holds no url(), @import, expression() or escape (checked on the parsed text,
+#     so character references are already decoded); plain grep checks run as a second layer
+# The image changes with the score, so nothing is pinned by hash.
+# Fallback: when the fresh image fails, the copy the published site serves (PUBLISHED_URL/badges/NAME.svg)
+# is checked the same way and reused, with a ::warning:: and alt text saying the value may not be
+# current. When that fails too, no file is written, a ::warning:: is printed, and the shortcode
+# shows a plain text link. The build never fails for a service problem.
+#   scripts/fetch-badges.sh [OUT_DIR]
+# Env: SCORECARD_BADGE_URL, BESTPRACTICES_BADGE_URL, SCORECARD_URL and BESTPRACTICES_URL set the
+# endpoints, PUBLISHED_URL the live site, BADGE_PROTO the allowed schemes (default =https) and
+# BADGE_STATE_FILE the state file; the tests serve localhost stubs.
 # Exit: 0 always for a service problem, 2 for a missing tool.
 set -euo pipefail
 
@@ -35,8 +42,7 @@ for tool in curl jq awk python3; do
   command -v "$tool" >/dev/null || { echo "fetch-badges: $tool is required" >&2; exit 2; }
 done
 mkdir -p "$out"
-state_file="${BADGE_STATE_FILE:-$here/../data/badges.json}"
-mkdir -p "$(dirname "$state_file")"
+state_file="${BADGE_STATE_FILE:-$out/state.json}"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
@@ -66,12 +72,16 @@ level_of() {
   esac
 }
 
-# download URL FILE: the image into FILE when the content type is image/svg+xml, else a non-zero status.
+# download URL FILE: the image into FILE (at most max_bytes plus one byte, so an oversize body is seen)
+# when the content type is image/svg+xml, else a non-zero status.
 download() {
-  local type
-  type="$(curl --fail --silent --location --max-time 20 --max-redirs 3 --proto "$proto" --proto-redir "$proto" \
-    --max-filesize "$max_bytes" --output "$2" --write-out '%{content_type}' "$1" 2>/dev/null)" || return 1
-  type="$(tr '[:upper:]' '[:lower:]' <<<"$type")"
+  local hdr="$work/headers" rc="$work/curl-rc" type
+  rm -f "$hdr" "$rc"
+  { curl --fail --silent --location --max-time 20 --max-redirs 3 --proto "$proto" --proto-redir "$proto" \
+      --dump-header "$hdr" --output - "$1" 2>/dev/null || echo "$?" >"$rc"; } | head -c $((max_bytes + 1)) >"$2"
+  [[ ! -e "$rc" ]] || return 1
+  # The last Content-Type of the header blocks (a redirect has one block per hop).
+  type="$(tr -d '\r' <"$hdr" | awk 'tolower($1) == "content-type:" { sub(/^[^:]*:[ \t]*/, ""); t = tolower($0) } END { print t }')"
   [[ "$type" =~ ^image/svg\+xml(\;.*)?$ ]]
 }
 
@@ -85,13 +95,48 @@ svg_is_safe() {
   ! grep -oiE "href[[:space:]]*=[[:space:]]*[\"'][^\"']*" "$f" | grep -qviE "=[[:space:]]*[\"']#" || return 1
   ! grep -oiE 'url\([^)]*' "$f" | grep -qviE "url\([\"']?#" || return 1
   python3 -I - "$f" <<'PY'
+import re
 import sys
 import xml.etree.ElementTree as ET
+
+SVG = "http://www.w3.org/2000/svg"
+ALLOWED = {"svg", "g", "path", "rect", "circle", "ellipse", "line", "polygon", "polyline", "text", "tspan",
+           "defs", "linearGradient", "radialGradient", "stop", "clipPath", "mask", "title", "desc", "use",
+           "style", "filter", "feGaussianBlur"}
+RISKY_CSS = re.compile(r"url\(|@import|expression\(|\\", re.I)
+
+
+def element_ok(el):
+    ns, _, local = el.tag[1:].partition("}") if el.tag.startswith("{") else ("", "", el.tag)
+    if ns != SVG or local not in ALLOWED:
+        return False
+    return local != "style" or not RISKY_CSS.search("".join(el.itertext()))
+
+
+def attribute_ok(name, value):
+    local = name.rpartition("}")[2].lower()
+    if local.startswith("on"):
+        return False
+    if local == "href":
+        return value.startswith("#")
+    return not (local == "style" and RISKY_CSS.search(value))
+
+
+data = open(sys.argv[1], "rb").read()
+if re.search(rb"<!\s*(doctype|entity)", data, re.I):
+    sys.exit(1)
 try:
-    root = ET.parse(sys.argv[1]).getroot()
+    root = ET.fromstring(data)
 except ET.ParseError:
     sys.exit(1)
-sys.exit(0 if root.tag == "{http://www.w3.org/2000/svg}svg" else 1)
+if root.tag != "{%s}svg" % SVG:
+    sys.exit(1)
+for el in root.iter():
+    if not isinstance(el.tag, str) or not element_ok(el):
+        sys.exit(1)
+    if not all(attribute_ok(k, v) for k, v in el.attrib.items()):
+        sys.exit(1)
+sys.exit(0)
 PY
 }
 
@@ -137,4 +182,5 @@ fetch_badge best-practices "OpenSSF Best Practices" "$bestpractices_badge" level
 
 # The state of each badge for the shortcode: fresh (just downloaded), reused (the last published copy,
 # its value may not be current) or absent (a text link).
-jq -n --arg sc "${state[scorecard]}" --arg bp "${state[best-practices]}" '{scorecard: $sc, "best-practices": $bp}' >"$state_file"
+jq -n --arg sc "${state[scorecard]}" --arg bp "${state[best-practices]}" '{scorecard: $sc, "best-practices": $bp}' >"$state_file.tmp"
+mv "$state_file.tmp" "$state_file"

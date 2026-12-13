@@ -134,6 +134,14 @@ main() {
   check "HTML is revalidated" "no-cache" "${r[2]}"
   check_security_headers /docs/
   check_security_headers /no-such-page/
+  # A badge image the build downloaded (assets/badges, served as /badges/NAME.svg) is an SVG with the same headers.
+  local badge
+  badge="$(cd "$public" && find badges -name '*.svg' -print -quit 2>/dev/null || true)"
+  if [ -n "$badge" ]; then
+    check "a badge is served as image/svg+xml" "image/svg+xml" "$(response_header "/$badge" content-type)"
+    check "a badge is served with nosniff" "nosniff" "$(response_header "/$badge" x-content-type-options)"
+    check_security_headers "/$badge"
+  fi
   asset="$(cd "$public" && find . -name '*.css' -print -quit | sed 's#^\.##')"
   [ -n "$asset" ] || die "no stylesheet in ${public}"
   mapfile -t r < <(fetch "$asset")
