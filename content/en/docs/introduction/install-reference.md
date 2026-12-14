@@ -10,8 +10,9 @@ step does, every question and flag, and what the screens mean.
 ## Before you start
 
 `kubectl kmoot install` needs no administrator rights on any platform, and it lists anything missing in one message (a dry run
-shows the plan and a "Missing tools:" field, then "Install these, then run: ..."). The tools it needs are `kubectl` and
-`helm`, plus `docker` and `kind` for a new kind cluster. Kubemoot's images are built for amd64 only: an arm64 cluster is
+shows the plan and a "Missing tools:" field, then "Install these, then run: ..."). The tools you install are `kubectl`, plus
+`docker` for a new kind cluster, and a model server (or none, for the CPU trial); `helm` and `kind` are fetched for you
+(see [Helm and kind](#helm-and-kind)). Kubemoot's images are built for amd64 only: an arm64 cluster is
 refused ("arm64: not supported yet" in the menu), a Mac with Apple silicon warns that Docker Desktop runs them under
 emulation (turn on Rosetta in Docker Desktop, Settings, General), and a cluster with both kinds of nodes warns that the
 agents need the amd64 nodes.
@@ -26,18 +27,25 @@ Windows Terminal and current PowerShell windows draw the menus. kubectl kmoot ke
 1. Install Docker Desktop. Its own Kubernetes may stay off when kind makes the cluster; kubectl comes with it.
 2. Install Ollama for Windows, then set `OLLAMA_HOST=0.0.0.0` as a user environment variable and restart Ollama, so the
    cluster can reach it (see [How the cluster reaches Ollama](#how-the-cluster-reaches-ollama)).
-3. Install the two tools, then open a new PowerShell or `cmd.exe` window so PATH is updated:
+3. Open a new PowerShell or `cmd.exe` window, so PATH is updated, and check each tool: `kubectl version --client`,
+   `docker version`, `ollama --version`.
 
-   ```powershell
-   winget install Helm.Helm
-   winget install Kubernetes.kind
-   ```
-
-4. Check each tool: `helm version`, `kind version`, `docker version`, `ollama --version`.
-
-**macOS.** Install Docker Desktop and Ollama, then `brew install helm kind kubectl`. Do not use `sudo`: the install
+**macOS.** Install Docker Desktop and Ollama, then `brew install kubectl`. Do not use `sudo`: the install
 writes to your own kubeconfig and `~/.config/kubemoot`, and an elevated run would write them for the wrong user.
-Check with the same four commands.
+Check with the same three commands.
+
+### Helm and kind
+
+`kubectl kmoot install` runs its own pinned Helm and kind, and never looks for them on your `PATH`, so every install runs the
+same versions. The first command that needs one downloads the pinned release over HTTPS into your user cache directory
+(`~/.cache/kubemoot/tools/<tool>/<version>/` on Linux; about 31 MB for both, once) and checks it against a SHA-256 built into
+kmoot before making it executable. A mismatch deletes the download and stops with the URL and both checksums. With no network,
+the message names the URL and the path where you can place the file by hand. A command that needs neither tool downloads
+nothing, and a dry run fetches nothing: it prints the pinned versions.
+
+To run your own copy, set `KUBEMOOT_HELM` or `KUBEMOOT_KIND` to the path of an executable. kubectl kmoot runs it as given and
+says so in the plan and in the install record. kind publishes no build for Windows on arm64: there, set `KUBEMOOT_KIND`, or
+install into an existing cluster with `--context`.
 
 The cluster needs **Kubernetes 1.35 or later**, with containerd 2.1 or CRI-O 1.31 or later, because the vector store
 mounts its pgvector extension as an image volume (the current `kind` node image qualifies), a default StorageClass, and
