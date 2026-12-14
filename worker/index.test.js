@@ -1,7 +1,7 @@
 // Run: node --test worker/index.test.js
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker, { redirectTarget, GET_KMCTL_TARGET } from "./index.js";
+import worker, { redirectTarget, GET_KMOOT_TARGET } from "./index.js";
 
 test("www redirects to the apex and keeps path and query", () => {
   assert.deepEqual(
@@ -35,35 +35,35 @@ test("fetch hands the apex to the static assets unchanged", async () => {
   assert.equal(res.status, 404);
 });
 
-test("/get-kmctl redirects to the released download script", async () => {
+test("/get-kmoot redirects to the released download script", async () => {
   assert.equal(
-    GET_KMCTL_TARGET,
-    "https://github.com/kubemoot/kmctl/releases/latest/download/download-kmctl.sh",
+    GET_KMOOT_TARGET,
+    "https://github.com/kubemoot/kmctl/releases/latest/download/download-kmoot.sh",
   );
-  const want = { url: GET_KMCTL_TARGET, status: 302 };
-  assert.deepEqual(redirectTarget("https://kubemoot.org/get-kmctl"), want);
-  assert.deepEqual(redirectTarget("https://kubemoot.org/get-kmctl/"), want);
-  assert.deepEqual(redirectTarget("https://kubemoot.org/get-kmctl?a=1&b=2"), want);
-  assert.deepEqual(redirectTarget("http://kubemoot.org/get-kmctl"), want);
-  const res = await worker.fetch(new Request("https://kubemoot.org/get-kmctl"), {
-    ASSETS: { fetch: () => assert.fail("assets must not be read for /get-kmctl") },
+  const want = { url: GET_KMOOT_TARGET, status: 302 };
+  assert.deepEqual(redirectTarget("https://kubemoot.org/get-kmoot"), want);
+  assert.deepEqual(redirectTarget("https://kubemoot.org/get-kmoot/"), want);
+  assert.deepEqual(redirectTarget("https://kubemoot.org/get-kmoot?a=1&b=2"), want);
+  assert.deepEqual(redirectTarget("http://kubemoot.org/get-kmoot"), want);
+  const res = await worker.fetch(new Request("https://kubemoot.org/get-kmoot"), {
+    ASSETS: { fetch: () => assert.fail("assets must not be read for /get-kmoot") },
   });
   assert.equal(res.status, 302);
-  assert.equal(res.headers.get("location"), GET_KMCTL_TARGET);
+  assert.equal(res.headers.get("location"), GET_KMOOT_TARGET);
 });
 
-test("www/get-kmctl goes to the apex first", () => {
-  assert.deepEqual(redirectTarget("https://www.kubemoot.org/get-kmctl"), {
-    url: "https://kubemoot.org/get-kmctl",
+test("www/get-kmoot goes to the apex first", () => {
+  assert.deepEqual(redirectTarget("https://www.kubemoot.org/get-kmoot"), {
+    url: "https://kubemoot.org/get-kmoot",
     status: 301,
   });
 });
 
-test("paths that only resemble get-kmctl are not redirected", () => {
-  assert.equal(redirectTarget("https://kubemoot.org/get-kmctl-x"), null);
-  assert.equal(redirectTarget("https://kubemoot.org/docs/get-kmctl"), null);
-  assert.equal(redirectTarget("https://kubemoot.org/get-kmctl/../x"), null);
-  assert.equal(redirectTarget("https://kubemoot.org/get-kmctl/%2e%2e/x"), null);
-  assert.equal(redirectTarget("https://kubemoot.org/get-kmctl/%2E%2E/get-kmctl-x"), null);
+test("paths that only resemble get-kmoot are not redirected", () => {
+  assert.equal(redirectTarget("https://kubemoot.org/get-kmoot-x"), null);
+  assert.equal(redirectTarget("https://kubemoot.org/docs/get-kmoot"), null);
+  assert.equal(redirectTarget("https://kubemoot.org/get-kmoot/../x"), null);
+  assert.equal(redirectTarget("https://kubemoot.org/get-kmoot/%2e%2e/x"), null);
+  assert.equal(redirectTarget("https://kubemoot.org/get-kmoot/%2E%2E/get-kmoot-x"), null);
   assert.equal(redirectTarget("http://kubemoot.org/docs/"), null);
 });
