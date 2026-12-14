@@ -25,7 +25,7 @@ chmod +x ~/.local/bin/kubectl
 shell. For other processors see the [kubectl install page](https://kubernetes.io/docs/tasks/tools/). With snap,
 `kubectl` needs `snap install --classic`.
 
-The first install downloads about 31 MB (the pinned Helm and kind, once) into your user cache directory and checks each
+The first install downloads the pinned Helm and kind (once) into your user cache directory and checks each
 download against a checksum built into kmoot. A dry run (`--dry-run`) downloads nothing.
 
 **Ollama.** Start it before you install (`ollama serve`, or the desktop app) so the install uses your machine's
