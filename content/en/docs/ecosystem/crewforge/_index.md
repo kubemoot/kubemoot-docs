@@ -12,7 +12,7 @@ leaving the editor. You scaffold a crew, edit it as code, deploy it to a Moot wi
 Helm, ask it questions, run its fitness scenarios, and see how the running crew differs
 from your source.
 
-It works through your kubeconfig, the same way [`kmctl`](../kmctl/) does, so no crew needs
+It works through your kubeconfig, the same way [`kubectl kmoot`](../kmoot/) does, so no crew needs
 a public address and no extra credential is involved (how the chat reaches a crew is in
 [Settings and permissions](settings-and-permissions/#how-ask-reaches-the-crew)). CrewForge
 writes only Kubemoot resources and Helm releases of them, and never touches a namespace: a
@@ -48,7 +48,7 @@ see [Install and connect](install-and-connect/). It needs VS Code 1.95 or later.
 
 ## Related pages
 
-- [kmctl](../kmctl/): the command-line counterpart, and the tool CrewForge calls to
+- [kubectl kmoot](../kmoot/): the command-line counterpart, and the tool CrewForge calls to
   scaffold a crew.
 - [Build a Crew](../../user-guides/build-a-crew/): the resource-level workflow the
   editor workflow wraps.

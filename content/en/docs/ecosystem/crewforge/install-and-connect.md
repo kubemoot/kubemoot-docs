@@ -10,7 +10,7 @@ and what it tells you when it cannot reach one.
 
 ## The short path
 
-1. **No cluster with Kubemoot yet?** Run [`kmctl install`](../../../introduction/install/).
+1. **No cluster with Kubemoot yet?** Run [`kubectl kmoot install`](../../../introduction/install/).
    It sets up Kubemoot on a local kind cluster, or on one of your kubectl contexts.
 2. **Install the extension** (below), then open the Kubemoot view. CrewForge connects through
    your kubeconfig, with no sign-in of its own.
@@ -29,12 +29,12 @@ Browsing crews and chatting need only a kubeconfig. Developing a crew needs the 
 | A kubeconfig with access to a cluster that runs the [Kubemoot operator](../../../introduction/installation/) | Everything. CrewForge lists the crews your account can read. |
 | `kubectl` on your PATH | Deploying a bundle of plain manifests (`kubectl apply --server-side`). |
 | `helm` on your PATH | Deploying a crew chart, and Lint. Without it, Lint says where to get it. |
-| `kmctl` on your PATH (a current release) | Creating crews. See below. |
+| `kubectl kmoot` on your PATH (a current release) | Creating crews. See below. |
 | `git` on your PATH (optional) | Recording the revision a crew was deployed from, and deploying an earlier commit. |
 
 Browsing crews and chatting need only the kubeconfig. Developing a crew needs the rest.
 
-**kmctl.** Install a [current `kmctl`](../../../user-guides/kmctl/#install) (its `kmctl create` takes `--display-name`). It is needed for **New Kubemoot Crew Here** and **Add Crew...**, which run `kmctl crew init` (or `kmctl create --chart`) to scaffold the starter crew. CrewForge checks kmctl before it asks you anything. When kmctl is missing or too old, the message names the path searched, the version found and the version needed, and offers **Open Releases**. CrewForge scaffolds with `kmctl crew init` when your kmctl has it, and with `kmctl create` on an older release.
+**kubectl kmoot.** Install a [current `kubectl kmoot`](../../../user-guides/kmoot/#install) (its `kubectl kmoot create` takes `--display-name`). It is needed for **New Kubemoot Crew Here** and **Add Crew...**, which run `kubectl kmoot crew init` (or `kubectl kmoot create --chart`) to scaffold the starter crew. CrewForge checks kubectl kmoot before it asks you anything. When kubectl kmoot is missing or too old, the message names the path searched, the version found and the version needed, and offers **Open Releases**. CrewForge scaffolds with `kubectl kmoot crew init` when your kubectl kmoot has it, and with `kubectl kmoot create` on an older release.
 
 Your account's cluster permissions are listed in
 [Settings and permissions](../settings-and-permissions/#what-your-account-needs).
@@ -62,7 +62,7 @@ CrewForge runs where your folder is open. In a WSL or other remote window, insta
 into the remote: search the Extensions view while connected to the remote, run
 **Extensions: Install from VSIX...** there, or run `code --install-extension` from a
 terminal inside it. The extension then reads the
-kubeconfig, and runs `helm`, `kubectl`, and `kmctl`, on the remote machine, so those
+kubeconfig, and runs `helm`, `kubectl`, and `kubectl kmoot`, on the remote machine, so those
 tools and the kubeconfig must be there.
 
 ## Connect to a cluster

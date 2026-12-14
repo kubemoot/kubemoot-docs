@@ -248,7 +248,7 @@ named among the project's participants.
   or how they work together. Kubemoot's memory is shared by many agents in a crew, which
   the first OMPI use cases do not center on.
 - **Today:** Kubemoot exports a crew's memory in the OMPI interchange format with
-  `kmctl memory export`, follows the newest OMPI working spec, leaves out any fact that
+  `kubectl kmoot memory export`, follows the newest OMPI working spec, leaves out any fact that
   holds a credential, and checks the export against OMPI's own checker. Importing is not
   supported, and OMPI has not certified the export.
 - **Direction:** Kubemoot is meant to be an implementer of the protocol for crews, and to

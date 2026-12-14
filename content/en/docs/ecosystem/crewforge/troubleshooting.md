@@ -1,7 +1,7 @@
 ---
 title: "Troubleshooting"
 weight: 60
-description: "Fix a page stuck on Reading, an unreachable cluster, a missing kmctl or helm, a schema mismatch, and find CrewForge's logs."
+description: "Fix a page stuck on Reading, an unreachable cluster, a missing kubectl kmoot or helm, a schema mismatch, and find CrewForge's logs."
 ---
 
 ## Where the logs are
@@ -9,7 +9,7 @@ description: "Fix a page stuck on Reading, an unreachable cluster, a missing kmc
 CrewForge writes to its own output channel. Open **View > Output** and choose
 **CrewForge** from the drop-down. It holds page errors, Lint failures, and the output of
 the `helm` and `kubectl` commands behind a deploy, redeploy, or undeploy. A failed deploy
-opens it for you. A failed `kmctl create` shows kmctl's own message in a dialog.
+opens it for you. A failed `kubectl kmoot create` shows kmoot's own message in a dialog.
 
 For a bug report, run **CrewForge: Show Connection Info** and use its **Copy** button. It
 gives CrewForge's version, the Kubemoot operator's version, the Kubernetes server version,
@@ -76,8 +76,8 @@ render fails is listed with the error as an item; click it to open the file and 
 
 | You see | Cause and fix |
 |---|---|
-| Creating a crew needs kmctl *&lt;version&gt;* or later on your PATH, and none was found. | Install [kmctl](../../../user-guides/kmctl/#install) and make sure it is on the PATH of the VS Code that runs CrewForge. In a remote window, that is the remote machine's PATH. |
-| Creating a crew needs kmctl *&lt;version&gt;* or later (for the starter crew); found kmctl *X*. | The message names the minimum this CrewForge needs. Upgrade kmctl to a current release. |
+| Creating a crew needs kubectl kmoot *&lt;version&gt;* or later on your PATH, and none was found. | Install [kubectl kmoot](../../../user-guides/kmoot/#install) and make sure it is on the PATH of the VS Code that runs CrewForge. In a remote window, that is the remote machine's PATH. |
+| Creating a crew needs kubectl kmoot *&lt;version&gt;* or later (for the starter crew); found kubectl kmoot *X*. | The message names the minimum this CrewForge needs. Upgrade kubectl kmoot to a current release. |
 | Lint needs helm on your PATH to lint a Helm chart, and none was found. | Install [Helm](https://helm.sh/docs/intro/install/). A bundle of plain manifests lints without it. |
 | Deploying a chart or a bundle fails to start. | `helm` and `kubectl` must be on the PATH of the VS Code window. Start VS Code from a shell where `helm version` and `kubectl version --client` work, then check the **CrewForge** output channel. |
 
@@ -122,7 +122,7 @@ supports, see the [reference pages](../../../reference/crew/).
 - **The deploy finished but the crew never becomes ready.** Cancel the progress
   notification and open the crew dashboard's **Overview** for its phase and conditions. A
   new crew also needs a model in the cluster's catalog that satisfies its scheduling policy
-  (a scaffolded crew requires one that can call tools). Run `kmctl model list` to see the
+  (a scaffolded crew requires one that can call tools). Run `kubectl kmoot model list` to see the
   catalog, and see [Models and scheduling](../../../concepts/models-and-scheduling/).
 
 ## The chat will not send
@@ -135,7 +135,7 @@ cannot take a question yet:
 - **Waiting for an accelerator: ...** The crew is reconciled, but no model in the cluster's
   catalog can run its agents right now. The line carries the scheduler's reason. Nothing needs
   to be deployed again: the crew answers once a model is available. Check the catalog with
-  `kmctl model list`, and watch the crew with `kmctl crew wait NAME -n NAMESPACE`.
+  `kubectl kmoot model list`, and watch the crew with `kubectl kmoot crew wait NAME -n NAMESPACE`.
 - **Can't reach the crew's discussion gateway.** The crew's `<crew>-discussion` Service
   has no ready address. Check the crew's pods. CrewForge reads the crew again every 15
   seconds while the chat is visible and after each turn.

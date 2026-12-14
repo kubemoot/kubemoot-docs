@@ -90,10 +90,10 @@ cluster to a crew answering a question. NATS, Ollama serving a small model from 
 cluster's model catalog on CPU, the operator, and a two-agent crew.
 
 ```bash
-curl -fsSL https://kubemoot.org/get-kmctl | sh -
+curl -fsSL https://kubemoot.org/get-kmoot | sh -
 ```
 
-The script installs `kmctl`, checks its checksum and signature, and runs `kmctl install`, which
+The script installs `kubectl kmoot`, checks its checksum and signature, and runs `kubectl kmoot install`, which
 installs the newest release. The same path runs in CI against every release, on a
 2-CPU node. What each step creates, the CPU-trial-versus-accelerator profile, and how to
 go further: **[Quickstart](/docs/introduction/install/)**. To install the operator on
@@ -108,7 +108,7 @@ your own cluster with an accelerator-backed model server (vLLM is the preferred 
 - **Kubemoot** - the operator: the Kubernetes controller and runtime that wire a crew together.
 - **Crews** - packaged crews as Helm charts, from the reference crew to examples you can copy.
 - **Homelab Pilot** - the reference crew, with its chat and dashboard app.
-- **kmctl** - the command-line tool for crews, discussions, and the cluster's model catalog.
+- **kubectl kmoot** - the command-line tool for crews, discussions, and the cluster's model catalog.
 - **CrewForge** - the VS Code extension for building, deploying, and talking to crews.
 
 See **[Ecosystem](/docs/ecosystem/)** for what each component is and how they fit.

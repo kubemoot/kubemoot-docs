@@ -23,7 +23,7 @@ it for you; enable it once per clone with `pre-commit install --hook-type pre-pu
 ## Contributing to the docs site
 
 Documentation for each component lives in that component's repo. To change the
-operator, agent runtime, reference, or kmctl pages, edit `docs/` in
+operator, agent runtime, reference, or kubectl kmoot pages, edit `docs/` in
 [kubemoot/kubemoot](https://github.com/kubemoot/kubemoot). To change the site shell,
 landing page, or cross-cutting chapters, including the Community section, edit this repo.
 

@@ -59,7 +59,7 @@ shows as an error row, "Cannot read namespace `<ns>`: `<reason>`", in both modes
 **New Moot...** (on the title bar) opens a form that asks for the Moot's name (the
 project's, a valid Kubernetes name, checked as you type, with a link to the Kubernetes naming
 rules) and a box, ticked by default, that lets anyone who can reach the door ask. The box is
-for a try-out on your own cluster, and the same setting kmctl's scaffolded Moot carries,
+for a try-out on your own cluster, and the same setting kmoot's scaffolded Moot carries,
 with the same warning: turn it off and set an identity before anyone else can reach the
 Moot's space. A kubeconfig with no bearer token, such as a kind cluster's, needs it to ask.
 The form applies the Moot and opens its page. The operator creates the namespace, and the
@@ -184,7 +184,7 @@ namespace. A source can be deployed to many namespaces.
 To define more of the crew, use **Add &lt;Kind&gt;...** on a group (the **+** on its line):
 **Add Agent...** (a form: the agent's name, what it does in plain words, how it takes part
 as a tooler, analyst, or researcher, and an optional category label of your own; it writes the
-agent's manifests into the source, with `kmctl agent add` when your kmctl has it),
+agent's manifests into the source, with `kubectl kmoot agent add` when your kubectl kmoot has it),
 **Add PromptModule...**
 (ADL or prose, and its order), **Add Skill...**, **Add RAGSource...**,
 **Add EmbeddingModel...**, **Add MCPServer...**, **Add CrewSchedulingPolicy...**, and
@@ -243,7 +243,7 @@ opens one form page with two choices.
 - **Create a new crew** asks for a display name and a Kubernetes name (it follows the
   display name until you edit it), and a folder with **Browse...** (the last folder you
   used, else the workspace root). The form shows the path it will create, scaffolds the crew
-  with `kmctl crew init` (`kmctl create` on an older kmctl), adds it to the list, and opens
+  with `kubectl kmoot crew init` (`kubectl kmoot create` on an older kubectl kmoot), adds it to the list, and opens
   its page. A new crew is one coordinator; add agents afterwards.
 - **Add an existing crew** searches a folder and lists the crews found, each with its kind
   and its path inside the folder. The ones already listed show checked as "already added",
@@ -251,7 +251,7 @@ opens one form page with two choices.
 
 Enter in a field presses the main button when the form is valid, Escape cancels, and
 problems show on the page. **Remove from List** forgets a crew and keeps its files. The create choice needs a
-current `kmctl` release. In the
+current `kubectl kmoot` release. In the
 Explorer, **New Kubemoot Crew Here** is on folders outside crew sources and **View in
 CrewForge** is on files and folders inside one.
 
@@ -499,7 +499,7 @@ menu button.
   discussion; a conversation with nothing running is refused, and the chat says so. Which of
   them a menu offers comes from the crew's own state, read when the chat opens, every few
   seconds while a turn is queued, running, or paused, and after each action, so a
-  conversation running elsewhere (the dashboard, `kmctl`) offers **Stop** and **Pause** too.
+  conversation running elsewhere (the dashboard, `kubectl kmoot`) offers **Stop** and **Pause** too.
   A question that still waits in the crew's queue offers **Cancel** alone, and the chat says
   where it waits ("2 questions ahead"). **Stop** says what happened: stopped, cancelled (the
   question was still queued), nothing to stop, or a warning that the crew did not confirm and
@@ -576,7 +576,7 @@ credential is never exported as memory) show as counts with the reason, never th
 Moot's page shows what all of its crews share. An empty memory says what memory is in a
 sentence.
 
-Changes go through the operator's report routes, the same ones `kmctl memory` uses, with
+Changes go through the operator's report routes, the same ones `kubectl kmoot memory` uses, with
 your own credentials:
 
 - **Edit** opens a form with the fact's text, then asks you to confirm, naming the crew or
@@ -598,7 +598,7 @@ Each change needs `update` on the Crew (on the Moot for a Moot's memory) and the
 stay grey with the reason on the page. See
 [Settings and permissions](../settings-and-permissions/#reading-and-changing-memory) for how
 CrewForge reaches the export, and
-[`kmctl memory export`](../../../reference/kmctl/#kmctl-memory) and
+[`kubectl kmoot memory export`](../../../reference/kmoot/#kubectl-kmoot-memory) and
 [Data ownership](../../../operating/data-ownership/) for the same export from the command
 line.
 
@@ -606,7 +606,7 @@ line.
 
 | Action | When to use it | What it changes |
 |---|---|---|
-| **Add Crew...** (create) / **New Kubemoot Crew Here** | Start a new crew | A new chart folder on disk, written by `kmctl crew init` (`kmctl create --display-name ... --chart` on an older kmctl): the starter crew, a read-only guide to its namespace, with 1 to 5 specialists as you choose. Nothing on the cluster. |
+| **Add Crew...** (create) / **New Kubemoot Crew Here** | Start a new crew | A new chart folder on disk, written by `kubectl kmoot crew init` (`kubectl kmoot create --display-name ... --chart` on an older kubectl kmoot): the starter crew, a read-only guide to its namespace, with 1 to 5 specialists as you choose. Nothing on the cluster. |
 | **Deploy to a Moot...** | Deploy a crew, here or to one more Moot | `helm upgrade --install` (a bundle: `kubectl apply --server-side`) into the namespace of the Moot you pick, which is the Moot's `status.namespace`. The Moots you may view are listed by name, with **New Moot...**, which opens the New Moot form (deploy again once the Moot is Ready). The last Moot is offered, and Redeploy then uses it. Records the source on the Crew and waits until it is ready. |
 | **New Moot...** | Start a project for crews | One create of a cluster-scoped Moot, from a name and the try-out box (anyone who can reach the door may ask, on by default). **Edit Moot** changes the name pattern for its space and the sign-in. CrewForge creates no namespace: the operator makes it. |
 | **Delete Moot...** | Remove a project | After a confirmation that names the Moot's crews and says its data and the namespace it created go with it (and offers **Export Memory First...**, which deletes nothing), one delete of the Moot. The operator's finalizer deletes the crews, their data and the namespace the Moot created or adopted (one it only used is kept). |

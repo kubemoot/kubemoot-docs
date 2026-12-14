@@ -1,25 +1,25 @@
 ---
 title: "Install Reference"
 weight: 21
-description: "Every flag, prompt and screen of kmctl install: contexts, model choice, memory sizing, the CPU model, release candidates, signatures and uninstall."
+description: "Every flag, prompt and screen of kubectl kmoot install: contexts, model choice, memory sizing, the CPU model, release candidates, signatures and uninstall."
 ---
 
-This page is the detail behind [Install with kmctl](../install/). The short path is there; look here for what each
+This page is the detail behind [Install with kubectl kmoot](../install/). The short path is there; look here for what each
 step does, every question and flag, and what the screens mean.
 
 ## Before you start
 
-`kmctl install` needs no administrator rights on any platform, and it lists anything missing in one message (a dry run
+`kubectl kmoot install` needs no administrator rights on any platform, and it lists anything missing in one message (a dry run
 shows the plan and a "Missing tools:" field, then "Install these, then run: ..."). The tools it needs are `kubectl` and
 `helm`, plus `docker` and `kind` for a new kind cluster. Kubemoot's images are built for amd64 only: an arm64 cluster is
 refused ("arm64: not supported yet" in the menu), a Mac with Apple silicon warns that Docker Desktop runs them under
 emulation (turn on Rosetta in Docker Desktop, Settings, General), and a cluster with both kinds of nodes warns that the
 agents need the amd64 nodes.
 
-**Windows.** Run kmctl from a normal PowerShell or Command Prompt (`cmd.exe`), not "Run as administrator". Every command below
-is the same in both; in `cmd.exe` run kmctl as `%USERPROFILE%\kmctl\kmctl.exe install` (or put its folder on PATH). A console
-that cannot draw menus (an old console host without virtual terminal support) gets the plain prompts, and kmctl says so;
-Windows Terminal and current PowerShell windows draw the menus. kmctl keeps its files under
+**Windows.** Run kubectl kmoot from a normal PowerShell or Command Prompt (`cmd.exe`), not "Run as administrator". Every command below
+is the same in both; in `cmd.exe` run kubectl kmoot as `kubectl-kmoot.exe install` (or put its folder on PATH). A console
+that cannot draw menus (an old console host without virtual terminal support) gets the plain prompts, and kubectl kmoot says so;
+Windows Terminal and current PowerShell windows draw the menus. kubectl kmoot keeps its files under
 `%USERPROFILE%\.config\kubemoot` (the model file and the install records), reads your kubeconfig from `KUBECONFIG` or
 `%USERPROFILE%\.kube\config`, and reads the free memory with the Windows API. Ctrl-C at a question exits with code 130 there too.
 
@@ -51,23 +51,23 @@ memory first and stops, saying how much is free and what to do, when it is below
 | Step | What | Why |
 |---|---|---|
 | 1 | NATS with JetStream | Every discussion is carried over NATS; the operator bootstraps its streams. |
-| 2 | Ollama on CPU (only when no model server is chosen on your machine), and the CloudNativePG operator | Ollama is the CPU trial's model server: familiar, and it runs anywhere. Its models live on a 10 Gi PersistentVolumeClaim, so a restart of the pod, the operator or the node does not download them again; uninstalling deletes the volume. `kmctl install --rerun` over a trial installed before this volume existed replaces the Ollama Deployment and downloads the models once more, onto the new volume. CloudNativePG runs the vector store (PostgreSQL with pgvector) the operator chart creates in step 3; a crew that uses RAG needs one. |
-| 3 | The operator Helm chart, minimal profile, which always runs the placement service, with the dashboard on, a `ModelServer` for the model server, and the chosen model in the cluster's model catalog | The dashboard has no login, so it gets no route; `kmctl install` prints the `kubectl port-forward` command that opens it. Admission webhooks, Grafana dashboards, the internal MCP servers, the NATS MCP server, and the verify runner are off. The `ModelServer` is the endpoint the scheduler binds agents to at inference time. |
-| 4 | The operator marks the `ModelServer` ready and downloads the model onto it | The model is a catalog entry, not part of the crew: `kmctl install` waits for the download to finish. |
+| 2 | Ollama on CPU (only when no model server is chosen on your machine), and the CloudNativePG operator | Ollama is the CPU trial's model server: familiar, and it runs anywhere. Its models live on a 10 Gi PersistentVolumeClaim, so a restart of the pod, the operator or the node does not download them again; uninstalling deletes the volume. `kubectl kmoot install --rerun` over a trial installed before this volume existed replaces the Ollama Deployment and downloads the models once more, onto the new volume. CloudNativePG runs the vector store (PostgreSQL with pgvector) the operator chart creates in step 3; a crew that uses RAG needs one. |
+| 3 | The operator Helm chart, minimal profile, which always runs the placement service, with the dashboard on, a `ModelServer` for the model server, and the chosen model in the cluster's model catalog | The dashboard has no login, so it gets no route; `kubectl kmoot install` prints the `kubectl port-forward` command that opens it. Admission webhooks, Grafana dashboards, the internal MCP servers, the NATS MCP server, and the verify runner are off. The `ModelServer` is the endpoint the scheduler binds agents to at inference time. |
+| 4 | The operator marks the `ModelServer` ready and downloads the model onto it | The model is a catalog entry, not part of the crew: `kubectl kmoot install` waits for the download to finish. |
 | 5 | The `hello` crew: a coordinator plus one Tooler, with no Models of its own | The smallest crew that actually deliberates; its prompts are ADL rules you can `kubectl apply` and change. |
 | 6 | Optional with `--ask`: one question through the crew's discussion gateway | The answer comes back as the discussion's synthesis. CI asks one on every release and also reads the server each model call was placed on and why; it fails when a call has no server or its pick reason says "static". |
 
 Every wait polls a Kubernetes status field rather than sleeping a fixed time, so each step finishes as soon as the
 cluster is ready. The installer's manifests are the `quickstart/` directory of the Kubemoot repository; a release
-attaches them as `installer-manifests.tar.gz` with signed checksums, and `--manifests DIR` uses a checkout's copy. The `KMCTL_MANIFESTS` environment variable is the same as `--manifests`, for a run whose command line cannot carry the flag; the flag wins over the variable.
+attaches them as `installer-manifests.tar.gz` with signed checksums, and `--manifests DIR` uses a checkout's copy. The `KMOOT_MANIFESTS` environment variable is the same as `--manifests`, for a run whose command line cannot carry the flag; the flag wins over the variable.
 
 ## What it asks
 
 1. **Where to install.** A new kind cluster named kubemoot (the default), or one of your kubectl contexts
    (the menu marks yours "your current kubectl context"). Every install can be removed with
-   `kmctl uninstall --context NAME`: it removes what the install added, and for a new kind cluster it
-   deletes the cluster. A context that already has Kubemoot is listed with its version when kmctl can read
-   it ("already has Kubemoot X.Y.Z; kmctl does not install over it"), read from the `kubemoot-operator`
+   `kubectl kmoot uninstall --context NAME`: it removes what the install added, and for a new kind cluster it
+   deletes the cluster. A context that already has Kubemoot is listed with its version when kubectl kmoot can read
+   it ("already has Kubemoot X.Y.Z; kubectl kmoot does not install over it"), read from the `kubemoot-operator`
    Helm release, else from the operator Deployment's image tag. Picking it gets the refusal. A context that
    does not answer says why (a timeout reads "did not answer in 3 s"): Docker Desktop's context asks you to start Docker Desktop and turn on its
    Kubernetes (Settings, Kubernetes), a `kind-*` context asks you to start Docker (Docker Desktop, or the
@@ -79,7 +79,7 @@ attaches them as `installer-manifests.tar.gz` with signed checksums, and `--mani
    address", which takes any URL, host name or IP address, with an optional port (a name with no port is taken as
    Ollama's, 11434). It checks that the server answers as Ollama or as an OpenAI-compatible server, and when it does
    not, it says why and asks again or goes back to the menu. When no server was found, the menu says so and names
-   this option for a server on another machine, such as Ollama on a gaming PC while kmctl runs on a laptop.
+   this option for a server on another machine, such as Ollama on a gaming PC while kubectl kmoot runs on a laptop.
 3. **Which model.** With Ollama, the question "Which model should the crew use?".
 
 In the menus, Esc goes back to the previous question with your last answer preselected, and what follows it is
@@ -99,7 +99,7 @@ release candidate takes both, with `--source`), and manifests of an older releas
 
 Every run uses one layout, from the first check to the last command. Version numbers in the sample screens are placeholders (`X.Y.Z`); yours show the real ones. Each section opens with a rule:
 
-1. **Kubemoot Installer** is the title rule, with the kmctl version at its right.
+1. **Kubemoot Installer** is the title rule, with the kubectl kmoot version at its right.
 2. **Checking this machine** is a trail of checks: the installer files (downloaded and verified), your clusters, the
    accelerator and the model server with the models it holds.
 3. **Your choices** holds the questions, or one row for each answer a flag gave.
@@ -190,8 +190,8 @@ Installing ───────────────────────
 The steps change with your choices: a model that Ollama lacks adds a download step first, and the CPU path adds
 "Downloading the model server" (see [The CPU model](#the-cpu-model)). A failed step turns red (`▲`) and names the
 cause and what to do. Under "Details for a bug report" it shows the last lines of the failed command's output, and
-it ends with the path of a log file that holds the full command and output (`kmctl-DATE-TIME.log` under `logs` in
-kmctl's config directory):
+it ends with the path of a log file that holds the full command and output (`kmoot-DATE-TIME.log` under `logs` in
+kmoot's config directory):
 
 ```text
   ▲  Setting up the message bus                                           0:00
@@ -201,8 +201,8 @@ kmctl's config directory):
   └  Install stopped at step 3 of 8 (Setting up the message bus)
 ```
 
-Attach that log to a [bug report](https://github.com/kubemoot/kubemoot/issues). Fix the cause and run `kmctl install` again. An install that stopped halfway is
-recorded, so `kmctl uninstall` removes what it made.
+Attach that log to a [bug report](https://github.com/kubemoot/kubemoot/issues). Fix the cause and run `kubectl kmoot install` again. An install that stopped halfway is
+recorded, so `kubectl kmoot uninstall` removes what it made.
 
 ## The accelerator
 
@@ -225,8 +225,8 @@ or "No accelerator: models run on the CPU"), then the suggestion. It lists the l
 the ones that need more memory ("needs about 24.8 GB at a 16k context", the smallest first), and last "Other: type a model name".
 
 The suggested models, and whether each was tested with Kubemoot ("tested with Kubemoot" or "not yet tested with
-Kubemoot"), come with the Kubemoot release: kmctl reads them from `models.yaml` in the release's verified installer
-manifests, so a new kmctl is not needed when testing changes. A manifests directory without `models.yaml` is refused.
+Kubemoot"), come with the Kubemoot release: kubectl kmoot reads them from `models.yaml` in the release's verified installer
+manifests, so a new kubectl kmoot is not needed when testing changes. A manifests directory without `models.yaml` is refused.
 Where to change the model afterwards is in [The model file](#the-model-file).
 
 Each entry shows the memory the model would use, estimated as the download size, plus the context's cache scaled
@@ -262,15 +262,15 @@ models, with those that can call tools first.
 
 When Ollama lacks the model, the install downloads it first, shows the progress, and states the download
 size before it starts. If the download fails, the install stops before it changes the cluster and says
-how to retry (`ollama pull NAME`, then `kmctl install` again). `--download-timeout` sets how long it may take.
+how to retry (`ollama pull NAME`, then `kubectl kmoot install` again). `--download-timeout` sets how long it may take.
 
 With no model server found, the install says so and offers three choices: stop, so you can install Ollama from
-<https://ollama.com/download> and run `kmctl install` again, run the small CPU model in the cluster (slow, and the
+<https://ollama.com/download> and run `kubectl kmoot install` again, run the small CPU model in the cluster (slow, and the
 accelerator is not used), or give the address of a model server on another machine.
 
-## How kmctl finds the model server
+## How kubectl kmoot finds the model server
 
-kmctl looks at these addresses, in this order, and lists each server it finds once, with its models:
+kubectl kmoot looks at these addresses, in this order, and lists each server it finds once, with its models:
 
 1. `--model-endpoint URL`, when given. It is the only address looked at, and it can name any host, not only this machine.
 2. The address the `OLLAMA_HOST` environment variable names, read the way Ollama reads it. A value with no scheme is
@@ -290,7 +290,7 @@ variant, `<tag>-kubemoot`, that holds the window (`num_ctx`): 8192 tokens with n
 accelerator memory on the crew's first call. The crew uses the variant, and its Model declares the same
 `contextLength`. A variant that already has the same window is reused, and one with another window is reconfigured (the plan says so); if it cannot be configured, the
 install stops before it changes the cluster. To change the window, configure it again with another
-`num_ctx` (the model file shows the command) and edit `contextLength` to match. `kmctl uninstall` removes
+`num_ctx` (the model file shows the command) and edit `contextLength` to match. `kubectl kmoot uninstall` removes
 the configured variant only when the install made it, and never the base model.
 
 `model.yaml` also holds a Model for the base model with `disabled: true`. Ollama reports the base model too, and
@@ -299,7 +299,7 @@ larger context window.
 
 ## The model file
 
-The model server and the model are written to `model.yaml` in kmctl's config directory
+The model server and the model are written to `model.yaml` in kmoot's config directory
 (`~/.config/kubemoot/model.yaml`, or under `$XDG_CONFIG_HOME`) and applied from it. The file starts with a
 comment that says what to edit and how to apply it. More model servers can be added there, and Kubemoot picks
 one per call. To change the model later:
@@ -341,10 +341,10 @@ and restart it.
 A maintainer can publish chosen release candidates. To install one, name its version:
 
 ```sh
-kmctl install --version X.Y.Z-rc.N
+kubectl kmoot install --version X.Y.Z-rc.N
 ```
 
-kmctl looks up the candidate's prerelease on GitHub, downloads its installer manifests and checks them against
+kubectl kmoot looks up the candidate's prerelease on GitHub, downloads its installer manifests and checks them against
 the same checksum and keyless signature as a final release, and takes the chart and images from GHCR at that
 version. It names the candidate on its first line ("Installing Kubemoot X.Y.Z-rc.N (a release candidate, for
 testing)"). A candidate that is not published, or is still a draft, is refused with nothing changed: ask a
@@ -354,16 +354,16 @@ the install takes the newest final release, never a candidate, and `--source` st
 ## Test an unpublished candidate from your own registry
 
 A candidate's chart and images can sit in a registry of your own (a Harbor, a cloud registry), pulled with a
-pull-only account. Point kmctl at the registry project, the Docker config file that holds the account, and the
+pull-only account. Point kubectl kmoot at the registry project, the Docker config file that holds the account, and the
 installer manifests of the candidate (a Kubemoot checkout's `quickstart` directory at its commit):
 
 ```sh
-kmctl install --version X.Y.Z-rc.N --source oci+http://registry.example.com/kubemoot \
+kubectl kmoot install --version X.Y.Z-rc.N --source oci+http://registry.example.com/kubemoot \
   --insecure-registry --registry-auth ~/.config/kubemoot/pull.json --manifests ./quickstart
 ```
 
 `--registry-auth FILE` is a Docker `config.json` with an `auths` entry for the host of `--source`, and it is valid
-only with `--source`. kmctl reads it, never prints it, and refuses the install, with nothing changed, when the
+only with `--source`. kubectl kmoot reads it, never prints it, and refuses the install, with nothing changed, when the
 file is missing, unreadable, malformed or has no credentials for that host (a credential helper is not read).
 It then:
 
@@ -374,12 +374,12 @@ It then:
 `--insecure-registry` is for a registry on plain HTTP (`oci+http://`) or with a certificate your machine does not
 trust. The nodes pull the images, so they need to know that too:
 
-- **A new kind cluster:** kmctl makes it with containerd's `certs.d` enabled and writes a `hosts.toml` for the
+- **A new kind cluster:** kubectl kmoot makes it with containerd's `certs.d` enabled and writes a `hosts.toml` for the
   registry into each node (pull and resolve, TLS not verified).
-- **Docker Desktop Kubernetes:** it cannot pull from a private registry, and kmctl cannot change it. kmctl stops at the
+- **Docker Desktop Kubernetes:** it cannot pull from a private registry, and kubectl kmoot cannot change it. kubectl kmoot stops at the
   plan, even with `--yes`, and suggests a new kind cluster. A public registry with credentials and a verified certificate needs nothing.
 
-- **Any other existing cluster:** its nodes must allow the registry themselves. kmctl warns and goes on.
+- **Any other existing cluster:** its nodes must allow the registry themselves. kubectl kmoot warns and goes on.
 
 Run with `--dry-run` first: the plan shows a Registry row and a Not verified row, and never shows the credentials.
 
@@ -409,7 +409,7 @@ the embedding model the crew uses. Then the install prints the result and the ne
 
   1. Ask the crew a question. The first answer loads the model, so allow a
      minute or two.
-       kmctl --context kind-kubemoot conversation ask hello 'Why does chilling chocolate chip cookie dough overnight make better cookies?' -n hello
+       kubectl kmoot --context kind-kubemoot conversation ask hello 'Why does chilling chocolate chip cookie dough overnight make better cookies?' -n hello
      Other questions to try:
        If a ship has every plank replaced over time, is it still the same ship?
        A third question?
@@ -418,7 +418,7 @@ the embedding model the crew uses. Then the install prints the result and the ne
 The question in step 1 is picked at random on each install from the crew's `kubemoot.ai/example-questions`
 annotation (a JSON array, or one question per line), and two more are listed. Commands print on lines of their own and
 never wrap, so you can copy them. They carry `--context`, because your current kubectl context is unchanged, and
-they name the path kmctl was run from when `kmctl` is not on your PATH. The steps that follow are the dashboard, the
+they name the path kubectl kmoot was run from when `kubectl kmoot` is not on your PATH. The steps that follow are the dashboard, the
 model file and removing everything. [After You Install](../next-steps/) walks through each.
 
 `--ask "QUESTION"` is opt-in. It adds a last step that puts the question to the crew and waits for the answer, up to
@@ -475,15 +475,15 @@ its own knowledge, and the answer was **settled by the crew** rather than assert
 model size, the crew size and the clock differ. For the accelerator-backed deployment on your own cluster, see
 [Installation](../installation/). The Moot `hello` (`quickstart/crew/moot.yaml`) is cluster scoped and makes the namespace
 `hello`; deleting the Moot deletes the namespace, the crew and their data. It sets `spec.door.access.allowAnonymous: true`,
-because this is a local, single-user try-out and a kind cluster's kubeconfig has no bearer token for `kmctl` to present;
+because this is a local, single-user try-out and a kind cluster's kubeconfig has no bearer token for `kubectl kmoot` to present;
 to ask a door that requires a caller, see
-[signing in with a certificate](../../reference/kmctl/#signing-in-with-a-certificate), and
+[signing in with a certificate](../../reference/kmoot/#signing-in-with-a-certificate), and
 [Who is asking](../../concepts/who-is-asking/#identity-is-required-by-default) to require one.
 
 ## Troubleshooting
 
 - **The answer says no agent contributed.** The small model in the CPU trial sometimes stands aside. Ask again with
-  `kmctl conversation ask`.
+  `kubectl kmoot conversation ask`.
 - **The NATS or Ollama pod stays `Pending`.** NATS keeps its stream, and Ollama its models, on a PersistentVolumeClaim, so
   the cluster needs a default StorageClass. `kind` provides one.
 - **Ollama restarts or is killed.** The node needs 10 GB free; on a smaller node the kernel kills Ollama while it loads
@@ -491,18 +491,18 @@ to ask a door that requires a caller, see
 - **A pod shows `ImagePullBackOff`.** Check that the node can reach `ghcr.io`, and that it runs on amd64.
 - **A pod shows `exec format error` in its log.** The release images are `amd64` only, so on an `arm64` node the image
   pulls but the container does not start. The [Roadmap](../roadmap/#images-for-arm64) tracks `arm64` images.
-- **"Kubemoot is already installed".** `kmctl install` does not install over an existing install. Remove it with
-  `kmctl uninstall`, or pass `--rerun` to go on into the install kmctl recorded and upgrade it in place.
+- **"Kubemoot is already installed".** `kubectl kmoot install` does not install over an existing install. Remove it with
+  `kubectl kmoot uninstall`, or pass `--rerun` to go on into the install kubectl kmoot recorded and upgrade it in place.
 
 ## Docker Desktop
 
-A new kind cluster is the supported target on Docker Desktop. The public release pulls from GHCR with nothing to set up, and kmctl names the host as `host.docker.internal`, so the
+A new kind cluster is the supported target on Docker Desktop. The public release pulls from GHCR with nothing to set up, and kubectl kmoot names the host as `host.docker.internal`, so the
 cluster reaches Ollama.
 
 Docker Desktop's Kubernetes cannot pull from a private registry or one with an untrusted certificate, even when Docker is
-logged in to it: its nodes pull through Docker's registry mirror, which kmctl cannot configure. When you combine
-`--source` with a private registry and that target, kmctl stops at the plan, even with `--yes`, changes nothing and suggests a new kind cluster, which
-kmctl does set up to pull (see
+logged in to it: its nodes pull through Docker's registry mirror, which kubectl kmoot cannot configure. When you combine
+`--source` with a private registry and that target, kubectl kmoot stops at the plan, even with `--yes`, changes nothing and suggests a new kind cluster, which
+kubectl kmoot does set up to pull (see
 [Test an unpublished candidate from your own registry](#test-an-unpublished-candidate-from-your-own-registry)).
 Choose "A new kind cluster" in the first question, or pass `--new-kind`.
 
@@ -510,12 +510,12 @@ On a Mac with Apple silicon, turn on Rosetta in Docker Desktop (Settings, Genera
 
 ## Uninstall
 
-`kmctl uninstall` removes what the install recorded, in the same layout as the install, and asks before it deletes (without a terminal, pass `--yes`):
+`kubectl kmoot uninstall` removes what the install recorded, in the same layout as the install, and asks before it deletes (without a terminal, pass `--yes`):
 
 ```sh
-kmctl uninstall --context kind-kubemoot     # remove that install
-kmctl uninstall --plan                      # show the plan and stop
-kmctl uninstall --yes                       # no confirmation
+kubectl kmoot uninstall --context kind-kubemoot     # remove that install
+kubectl kmoot uninstall --plan                      # show the plan and stop
+kubectl kmoot uninstall --yes                       # no confirmation
 ```
 
 The plan lists what goes and what stays. For a kind cluster the install made, the whole cluster is deleted:

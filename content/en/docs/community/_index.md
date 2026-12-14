@@ -48,7 +48,7 @@ project's practices meet the OpenSSF Best Practices criteria.
 The [kubemoot organization](https://github.com/kubemoot) holds the operator
 ([kubemoot](https://github.com/kubemoot/kubemoot)), the packaged crews
 ([crews](https://github.com/kubemoot/crews)), the command-line tool
-([kmctl](https://github.com/kubemoot/kmctl)), CrewForge for VS Code
+([kubectl kmoot](https://github.com/kubemoot/kmctl)), CrewForge for VS Code
 ([vscode-crewforge](https://github.com/kubemoot/vscode-crewforge)), and this site
 ([kubemoot-docs](https://github.com/kubemoot/kubemoot-docs)). The [Ecosystem](../ecosystem/)
 chapter describes what each one is. Organizations and individuals using Kubemoot can

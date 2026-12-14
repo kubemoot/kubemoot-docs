@@ -18,6 +18,8 @@ kaito
 kaniko
 kata
 kmctl
+kmoot
+krew
 kubeconfig
 kubemoot
 kyaml

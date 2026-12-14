@@ -13,7 +13,7 @@ the editor, without GitOps: CrewForge deploys with Helm straight to a namespace,
 never commits or pushes. Flux rollouts stay the outer loop.
 
 You need CrewForge connected to a cluster that runs the Kubemoot operator, with `helm`
-and a current `kmctl` release on your PATH. See [Install and connect](../install-and-connect/).
+and a current `kubectl kmoot` release on your PATH. See [Install and connect](../install-and-connect/).
 
 ## 1. Create the crew
 
@@ -57,15 +57,15 @@ end; at most 36 characters; and `crew` when nothing is left.
 | `Lab-Ops Crew #2` | `lab-ops-crew-2` |
 | A Japanese name with no ASCII letters | `crew` |
 
-Creating a crew needs a `kmctl` whose `create` takes `--display-name`. CrewForge checks
-`kmctl create --help` first and names the problem in a modal before it asks anything.
+Creating a crew needs a `kubectl kmoot` whose `create` takes `--display-name`. CrewForge checks
+`kubectl kmoot create --help` first and names the problem in a modal before it asks anything.
 
-CrewForge then runs `kmctl create helpdesk --display-name "Help Desk" --chart` and writes the crew as a Helm chart
+CrewForge then runs `kubectl kmoot create helpdesk --display-name "Help Desk" --chart` and writes the crew as a Helm chart
 in a folder named `helpdesk`. The crew ships no Models and names no model server: its
 scheduling policy states what it needs (every phase requires a model that can call tools),
-and the cluster's model catalog supplies the models. kmctl reads the catalog and warns
+and the cluster's model catalog supplies the models. kubectl kmoot reads the catalog and warns
 when no model can call tools; scaffolding itself needs no cluster. See the models the
-cluster offers with `kmctl model list`.
+cluster offers with `kubectl kmoot model list`.
 
 What you see: the new crew is selected in **Crew Sources**, its `README.md` opens with
 `templates/crew.yaml` beside it, and a notification offers **Deploy to a Moot...**.
@@ -142,7 +142,7 @@ To add a part, use **Add &lt;Kind&gt;...** on its group in Crew Sources, for exa
 Agent...** on Agents. a form asks for the agent's name, what it does in plain words,
 how it takes part (tooler, analyst, or researcher), and an optional category label of your
 own. CrewForge writes the agent's manifests into the source in the shape of the chart's
-other templates (with `kmctl agent add` when your kmctl has it), opens them, shows them in
+other templates (with `kubectl kmoot agent add` when your kubectl kmoot has it), opens them, shows them in
 the tree, and lints the chart.
 **Remove from Source...** on an object takes it out again, after a confirmation.
 
@@ -177,7 +177,7 @@ A crew is a folder of YAML and ADL in git, and the editor treats it that way.
   declares. A name no object of the source declares is a warning in the Problems panel (the
   module may be installed in the cluster; check the spelling). This reads a chart the way it
   renders, and it works with no cluster.
-- **Schema.** Red Hat YAML checks the manifests against the Kubemoot schema. `kmctl create`
+- **Schema.** Red Hat YAML checks the manifests against the Kubemoot schema. `kubectl kmoot create`
   writes the workspace settings that point it at the schemas of a Kubemoot release, so a new
   crew opens with no Problems and no cluster. Connected, the cluster's own schema is also
   offered. Lint leaves the schema of a file the YAML extension checks to it, so a misspelled
