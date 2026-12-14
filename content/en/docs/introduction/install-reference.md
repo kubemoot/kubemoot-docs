@@ -36,7 +36,7 @@ Check with the same three commands.
 
 ### Helm and kind
 
-`kubectl kmoot install` runs its own pinned Helm and kind, and never looks for them on your `PATH`, so every install runs the
+`kubectl kmoot install` runs its own pinned Helm and kind, and never runs one found on your `PATH`, so every install runs the
 same versions. The first command that needs one downloads the pinned release over HTTPS into your user cache directory
 (`~/.cache/kubemoot/tools/<tool>/<version>/` on Linux; once per version) and checks it against a SHA-256 built into
 kmoot before making it executable. A mismatch deletes the download and stops with the URL and both checksums. With no network,
@@ -46,7 +46,7 @@ file that no longer matches is deleted and fetched again. A dry run still tells 
 Docker) and when Kubemoot is already installed (it asks kubectl for the Helm release Secret), and says so when it could not ask.
 
 To run your own copy, set `KUBEMOOT_HELM` or `KUBEMOOT_KIND` to the path of an executable. kubectl kmoot runs it as given and
-says so in the plan and in the install record. kind publishes no build for Windows on arm64: there, set `KUBEMOOT_KIND`, or
+says so in the plan and in the install record. When a helm or kind is on your `PATH`, the plan says so in one line (for example "Using the pinned helm v4.3.3; a helm is on your PATH (set KUBEMOOT_HELM to use it)."). kubectl kmoot only notes that the file is there and never runs it, so the line names no version for your copy, and it is left out when the variable is set. kind publishes no build for Windows on arm64: there, set `KUBEMOOT_KIND`, or
 install into an existing cluster with `--context`.
 
 The cluster needs **Kubernetes 1.35 or later**, with containerd 2.1 or CRI-O 1.31 or later, because the vector store
