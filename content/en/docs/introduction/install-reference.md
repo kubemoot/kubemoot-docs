@@ -38,10 +38,12 @@ Check with the same three commands.
 
 `kubectl kmoot install` runs its own pinned Helm and kind, and never looks for them on your `PATH`, so every install runs the
 same versions. The first command that needs one downloads the pinned release over HTTPS into your user cache directory
-(`~/.cache/kubemoot/tools/<tool>/<version>/` on Linux; about 31 MB for both, once) and checks it against a SHA-256 built into
+(`~/.cache/kubemoot/tools/<tool>/<version>/` on Linux; once per version) and checks it against a SHA-256 built into
 kmoot before making it executable. A mismatch deletes the download and stops with the URL and both checksums. With no network,
 the message names the URL and the path where you can place the file by hand. A command that needs neither tool downloads
-nothing, and a dry run fetches nothing: it prints the pinned versions.
+nothing, and a dry run fetches nothing: it prints the pinned versions. Every later use checks the cached program again, and a
+file that no longer matches is deleted and fetched again. A dry run still tells you when the kind cluster name is taken (it asks
+Docker) and when Kubemoot is already installed (it asks kubectl for the Helm release Secret), and says so when it could not ask.
 
 To run your own copy, set `KUBEMOOT_HELM` or `KUBEMOOT_KIND` to the path of an executable. kubectl kmoot runs it as given and
 says so in the plan and in the install record. kind publishes no build for Windows on arm64: there, set `KUBEMOOT_KIND`, or
