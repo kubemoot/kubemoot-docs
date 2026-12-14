@@ -8,22 +8,25 @@ description: "One command brings up Kubemoot on one machine: it finds your accel
 
 ## What you need
 
-- **Windows (PowerShell):** Docker Desktop, [Ollama](https://ollama.com/download) (for a server on this machine, set `OLLAMA_HOST=0.0.0.0` as a user environment variable, then restart it), and `winget install Helm.Helm Kubernetes.kind`. Open a new window afterwards.
-- **macOS:** Docker Desktop, [Ollama](https://ollama.com/download), then `brew install helm kind kubectl`. Do not use `sudo`.
-- **WSL or Linux:** Docker Engine, Ollama, `helm`, `kind` and `kubectl`. Do not use `sudo` for kubectl kmoot. These commands put the three tools (amd64) in `~/.local/bin`:
+Install three things yourself: Docker, kubectl and a model server. `kubectl kmoot install` downloads the Helm and kind it
+runs itself (see [Helm and kind](../install-reference/#helm-and-kind)), so you do not install them.
+
+- **Windows (PowerShell):** Docker Desktop (it brings kubectl) and [Ollama](https://ollama.com/download) (for a server on this machine, set `OLLAMA_HOST=0.0.0.0` as a user environment variable, then restart it). Open a new window afterwards.
+- **macOS:** Docker Desktop, [Ollama](https://ollama.com/download), then `brew install kubectl`. Do not use `sudo`.
+- **WSL or Linux:** Docker Engine, Ollama and `kubectl`. Do not use `sudo` for kubectl kmoot. This puts kubectl (amd64) in `~/.local/bin`:
 
 ```sh
 mkdir -p ~/.local/bin
-curl -fsSLo ~/.local/bin/kind https://github.com/kubernetes-sigs/kind/releases/latest/download/kind-linux-amd64
 curl -fsSLo ~/.local/bin/kubectl "https://dl.k8s.io/release/$(curl -fsSL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
-chmod +x ~/.local/bin/kind ~/.local/bin/kubectl
-curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | USE_SUDO=false HELM_INSTALL_DIR=~/.local/bin bash
+chmod +x ~/.local/bin/kubectl
 ```
 
 `~/.local/bin` must be on your `PATH`: add `export PATH="$HOME/.local/bin:$PATH"` to your shell profile and open a new
-shell. For other processors see the install pages of [kind](https://kind.sigs.k8s.io/docs/user/quick-start/#installation),
-[kubectl](https://kubernetes.io/docs/tasks/tools/) and [helm](https://helm.sh/docs/intro/install/). With snap,
-`kubectl` and `helm` need `snap install --classic`.
+shell. For other processors see the [kubectl install page](https://kubernetes.io/docs/tasks/tools/). With snap,
+`kubectl` needs `snap install --classic`.
+
+The first install downloads about 31 MB (the pinned Helm and kind, once) into your user cache directory and checks each
+download against a checksum built into kmoot. A dry run (`--dry-run`) downloads nothing.
 
 **Ollama.** Start it before you install (`ollama serve`, or the desktop app) so the install uses your machine's
 accelerator. On Linux, install it with `curl -fsSL https://ollama.com/install.sh | sh`. With no Ollama server
