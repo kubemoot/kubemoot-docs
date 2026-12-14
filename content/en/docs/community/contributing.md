@@ -35,10 +35,10 @@ layout and how to build and test each component.
 
    ```bash
    kind create cluster --name kubemoot
-   curl -fsSL https://kubemoot.org/get-kmctl | sh -s -- --plain --yes --context kind-kubemoot --model-server cpu
+   curl -fsSL https://kubemoot.org/get-kmoot | sh -s -- --plain --yes --context kind-kubemoot --model-server cpu
    ```
 
-   `kmctl install` installs the newest release. To test your own chart and manifests, add
+   `kubectl kmoot install` installs the newest release. To test your own chart and manifests, add
    `--chart operator/chart/kubemoot-operator --manifests quickstart`, as the
    [quickstart README](https://github.com/kubemoot/kubemoot/blob/main/quickstart/README.md)
    describes.

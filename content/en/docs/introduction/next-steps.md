@@ -1,17 +1,17 @@
 ---
 title: "After You Install"
 weight: 25
-description: "What to do once kmctl install has finished: ask the crew a question, watch the discussion, change the model, build your own crew, and remove it."
+description: "What to do once kubectl kmoot install has finished: ask the crew a question, watch the discussion, change the model, build your own crew, and remove it."
 ---
 
-`kmctl install` leaves a kind cluster with Kubemoot running and a starter crew named `hello`. The crew is a
+`kubectl kmoot install` leaves a kind cluster with Kubemoot running and a starter crew named `hello`. The crew is a
 coordinator and one specialist, `hello-guide`, and it answers general questions. The steps below go in order, and
 each needs one command or one link. They use the kubectl context `kind-kubemoot`, the one the install created.
 
 ## 1. Ask the crew a question
 
 ```sh
-kmctl --context kind-kubemoot conversation ask hello "Why is the sky blue?" -n hello
+kubectl kmoot --context kind-kubemoot conversation ask hello "Why is the sky blue?" -n hello
 ```
 
 The first answer loads the model onto your accelerator and takes a minute or two. Later answers are faster. The
@@ -38,10 +38,10 @@ output printed:
 
 <!-- not-run: ID is the conversation id the previous answer printed, which the reader supplies -->
 ```sh
-kmctl --context kind-kubemoot conversation ask hello "Say that more simply." -n hello --conversation-id ID
+kubectl kmoot --context kind-kubemoot conversation ask hello "Say that more simply." -n hello --conversation-id ID
 ```
 
-The id can be a short prefix. See [kmctl](/docs/reference/kmctl/) for every output mode and option.
+The id can be a short prefix. See [kubectl kmoot](/docs/reference/kmoot/) for every output mode and option.
 
 To see whether the model runs fully on the accelerator, run `ollama ps` on the machine that runs Ollama while or just
 after the crew answers. When the install used `--model-server cpu`, Ollama runs in the cluster:
@@ -64,7 +64,7 @@ the rest.
 
 ## 3. Change the model or add a model server
 
-`kmctl install` wrote the model server and models to `model.yaml` in its config directory
+`kubectl kmoot install` wrote the model server and models to `model.yaml` in its config directory
 (`~/.config/kubemoot/model.yaml`, or under `$XDG_CONFIG_HOME`). Edit that file, then apply it:
 
 ```sh
@@ -90,10 +90,10 @@ helped. Start at [Fitness](/docs/fitness/).
 
 <!-- not-run: the install test removes Kubemoot in its own step (with --yes and a clean-cluster check); this one asks first and deletes the test's cluster -->
 ```sh
-kmctl uninstall --context kind-kubemoot
+kubectl kmoot uninstall --context kind-kubemoot
 ```
 
-`kmctl uninstall` shows what it will remove and asks first (`--plan` shows it and stops; without a terminal, pass
+`kubectl kmoot uninstall` shows what it will remove and asks first (`--plan` shows it and stops; without a terminal, pass
 `--yes` to proceed). For the kind cluster the install
 made, it deletes the cluster and everything in it, which includes an Ollama that runs in the cluster. When the install
 used Ollama on the host, it also removes the model variant the install configured there, and the base models stay so a

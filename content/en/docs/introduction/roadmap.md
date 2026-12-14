@@ -302,7 +302,7 @@ without its prompts growing.
 **Interoperability today:** a crew's memory exports in the interchange format of the
 Open Memory Protocol Initiative (OMPI), an open specification in development for how
 agent memory is exchanged between systems. The export reads a crew's facts, changes
-nothing, and writes them as files another system or person can read; `kmctl memory
+nothing, and writes them as files another system or person can read; `kubectl kmoot memory
 export` produces it from your terminal. Each fact carries its author, its scope, and the
 time it was learned, and a fact that holds a credential is left out of the export. The
 export follows the newest OMPI working spec, and it is validated against OMPI's own
@@ -327,7 +327,7 @@ arrives in its answer, and keeping it is up to the client that asked.
 **Direction:** generated work retained as a first-class result: stored with its
 provenance (the question, the agents that contributed, the sources they used),
 versioned when a crew revises it, kept for as long as the installer chooses, and
-retrievable later through the liaison, kmctl, or CrewForge. Keeping generated work is the
+retrievable later through the liaison, kubectl kmoot, or CrewForge. Keeping generated work is the
 installer's opt-in, with their own storage, retention, and encryption. Kubemoot keeps
 nothing by default.
 

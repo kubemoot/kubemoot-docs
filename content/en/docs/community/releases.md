@@ -252,10 +252,10 @@ they are removed. Make these changes in your crews and scripts:
 8. **Storage.** The NATS bucket `kubemoot_discussion_artifacts` is now
    `kubemoot_workspace`. Data in the old bucket is temporary and expires within 48
    hours, so nothing needs copying. Start the upgrade with no discussion running.
-9. **CLI and API.** `kmctl conversation artifact` is `kmctl conversation workspace`
+9. **CLI and API.** `kubectl kmoot conversation artifact` is `kubectl kmoot conversation workspace`
    (the old command warns), and the dashboard and gateway routes end in `/workspace`.
-   JSON output from `kmctl` gains `workspace` keys, and the old `artifact` keys stay for one release.
-10. **Clients.** Update kmctl and CrewForge together with Kubemoot, because the published
+   JSON output from `kubectl kmoot` gains `workspace` keys, and the old `artifact` keys stay for one release.
+10. **Clients.** Update kubectl kmoot and CrewForge together with Kubemoot, because the published
    clients of the older API stop matching the new names.
 
 ## API versions

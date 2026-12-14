@@ -6,7 +6,7 @@ description: "Run a crew's fitness scenarios from VS Code, run a single scenario
 
 [Fitness functions](../../../fitness/kubemoot-crew-fitness-functions/) measure whether a
 crew does its job. CrewForge runs them, shows their results, and lets you hold or end a
-run, all against the same Kubemoot resources `kubectl` and `kmctl` use. Writing the
+run, all against the same Kubemoot resources `kubectl` and `kubectl kmoot` use. Writing the
 scenarios themselves is covered in
 [Define Fitness Functions](../../../user-guides/define-fitness-functions/).
 
@@ -18,7 +18,7 @@ each CrewFitnessSuite, each CrewFitness, and loose `.adl` (ADL) and `.md` (prose
 
 - **Add Fitness Scenario...** asks whether the scenario is ADL or prose, and for a name.
   It writes the scenario in the folder's layout: a one-scenario CrewFitnessSuite YAML
-  shaped like the kmctl starter suite, or a loose script when the folder holds those.
+  shaped like the kubectl kmoot starter suite, or a loose script when the folder holds those.
 - **Rename Fitness Scenario...** renames one.
 - **Delete Fitness Scenario...** asks first, then moves a script file to the trash, or
   removes its script from a suite that keeps others.
@@ -27,7 +27,7 @@ These three change local files only.
 
 ## Scenarios on a live crew
 
-A crew made by `kmctl create` deploys its scenarios in a ConfigMap, so a running crew
+A crew made by `kubectl kmoot create` deploys its scenarios in a ConfigMap, so a running crew
 carries them. In **Moots**, the crew's **Fitness** group lists them with its past
 runs, for example `4 scenarios · 2 runs`, and adds *changed since deploy* when an open
 source's scenarios differ. It works with no local source open.

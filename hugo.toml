@@ -144,7 +144,7 @@ defaultContentLanguage = "en"
   [[menu.main]]
     name = "CLI"
     weight = 60
-    url = "/docs/reference/kmctl/"
+    url = "/docs/reference/kmoot/"
   [[menu.main]]
     name = "API"
     weight = 70

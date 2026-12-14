@@ -89,7 +89,7 @@ that show them.
   GitHub's Dependabot still raises security alerts. A repository workflow merges a patch
   update or a security fix after the required checks pass; minor updates wait for a maintainer,
   and major updates wait for approval on the dashboard.
-- **Signatures and provenance.** `kmctl` and CrewForge releases carry a keyless
+- **Signatures and provenance.** `kubectl kmoot` and CrewForge releases carry a keyless
   [Sigstore](https://www.sigstore.dev/) signature and SLSA build provenance. Every
   container image and Helm chart published to GHCR carries both, and the Kubemoot and
   crew GitHub Releases attach the provenance file.

@@ -17,7 +17,7 @@ are aggregated at build time via Hugo module mounts.
 
 | Content path | Source |
 |---|---|
-| `/docs/` | `kubemoot/docs/` (operator, agent runtime, reference, the kmctl CLI) |
+| `/docs/` | `kubemoot/docs/` (operator, agent runtime, reference, the kubectl kmoot CLI) |
 
 Additional component chapters are added as those repos publish their own `docs/`
 directories.
@@ -143,7 +143,7 @@ hand, run Release Docs Site with `force_release`.
 ## Terminal recordings
 
 `tapes/` holds [VHS](https://github.com/charmbracelet/vhs) scripts that record the
-terminal flows the docs show: `kmctl.tape` (check the cluster, scaffold a crew, install
+terminal flows the docs show: `kmoot.tape` (check the cluster, scaffold a crew, install
 it, ask it) and `quickstart.tape` (an empty kind cluster to an answer). A tape is the
 source. The GIF and WebM are generated from it into `static/recordings/`, which is
 gitignored: they are never recorded by hand and never committed, so a CLI change
@@ -164,7 +164,7 @@ make recordings         # render static/recordings/*.gif and *.webm
 CI runs the `make validate-tapes` checks on every pull request that touches `tapes/`.
 
 Rendering runs the commands for real, so render only against a throwaway kind cluster,
-never a cluster whose names would show in a public recording. The kmctl tape uses the
+never a cluster whose names would show in a public recording. The kubectl kmoot tape uses the
 cluster your `kubectl` points at, so point it at a kind cluster that has the Kubemoot
 operator installed and a tool-capable model in its catalog. The quickstart tape creates
 its own kind cluster from a `kubemoot` checkout at the latest release
