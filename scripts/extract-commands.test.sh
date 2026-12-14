@@ -33,7 +33,7 @@ p="$(page basic <<'MD'
 
 ```sh
 # a comment
-kmctl install --plain
+kubectl kmoot install --plain
 curl -fsSL https://example.org | sh -
 kubectl get pods \
   -n hello \
@@ -46,11 +46,11 @@ echo hello
 ```
 
 ```text
-kmctl in a text block is ignored
+kubectl in a text block is ignored
 ```
 
 ```console
-$ kmctl version
+$ kubectl kmoot version
 v1.2.3
 kubectl in output is ignored
 $ kubectl get nodes \
@@ -58,32 +58,32 @@ $ kubectl get nodes \
 ```
 MD
 )"
-want="run${tab}${p}:5${tab}kmctl install --plain
+want="run${tab}${p}:5${tab}kubectl kmoot install --plain
 run${tab}${p}:7${tab}kubectl get pods -n hello -o wide
 run${tab}${p}:14${tab}kubectl --context kind-x get crew
-run${tab}${p}:22${tab}kmctl version
+run${tab}${p}:22${tab}kubectl kmoot version
 run${tab}${p}:25${tab}kubectl get nodes -o name"
 expect_output "commands come out in order with continuations joined, console prompts and other blocks handled" "$want" "$extract" "$p"
 
 p="$(page optout <<'MD'
 <!-- not-run: ID is the id the previous answer printed -->
 ```sh
-kmctl conversation ask hello "more" --conversation-id ID
+kubectl kmoot conversation ask hello "more" --conversation-id ID
 ```
 
 ```sh
-kmctl uninstall
+kubectl kmoot uninstall
 ```
 MD
 )"
-want="skip${tab}${p}:3${tab}ID is the id the previous answer printed${tab}kmctl conversation ask hello \"more\" --conversation-id ID
-run${tab}${p}:7${tab}kmctl uninstall"
+want="skip${tab}${p}:3${tab}ID is the id the previous answer printed${tab}kubectl kmoot conversation ask hello \"more\" --conversation-id ID
+run${tab}${p}:7${tab}kubectl kmoot uninstall"
 expect_output "a not-run comment opts out its block only, and names the reason" "$want" "$extract" "$p"
 
 p="$(page noreason <<'MD'
 <!-- not-run -->
 ```sh
-kmctl uninstall
+kubectl kmoot uninstall
 ```
 MD
 )"
@@ -92,7 +92,7 @@ expect_output "the error names the page and line" "extract-commands: ${p}:1: a n
 p="$(page emptyreason <<'MD'
 <!-- not-run:   -->
 ```sh
-kmctl uninstall
+kubectl kmoot uninstall
 ```
 MD
 )"
@@ -102,7 +102,7 @@ p="$(page nofence <<'MD'
 <!-- not-run: nothing follows -->
 
 ```sh
-kmctl uninstall
+kubectl kmoot uninstall
 ```
 MD
 )"
@@ -120,11 +120,11 @@ curl -fsSL https://example.org
 ```
 MD
 )"
-expect_status "a not-run comment on a block with no kmctl or kubectl command is an error" 1 "$extract" "$p"
+expect_status "a not-run comment on a block with no kubectl command is an error" 1 "$extract" "$p"
 
 p="$(page unclosed <<'MD'
 ```sh
-kmctl install
+kubectl kmoot install
 MD
 )"
 expect_status "a fence that never closes is an error" 1 "$extract" "$p"
@@ -132,7 +132,7 @@ expect_status "a fence that never closes is an error" 1 "$extract" "$p"
 p="$(page nested <<'MD'
 ````text
 ```sh
-kmctl inside-a-longer-fence
+kubectl kmoot inside-a-longer-fence
 ```
 ````
 
@@ -145,16 +145,16 @@ expect_output "a longer fence holds shorter ones, and a tilde fence counts" "run
 
 p="$(page placeholders <<'MD'
 ```sh
-kmctl crew ask CREW "about crews" -n CREW_NS
+kubectl kmoot crew ask CREW "about crews" -n CREW_NS
 ```
 MD
 )"
 printf '# a comment\n\nCREW\thello\nCREW_NS\thello-ns\n' >"$work/map.tsv"
-expect_output "a map fills whole-word placeholders only" "run${tab}${p}:2${tab}kmctl crew ask hello \"about crews\" -n hello-ns" "$extract" -m "$work/map.tsv" "$p"
+expect_output "a map fills whole-word placeholders only" "run${tab}${p}:2${tab}kubectl kmoot crew ask hello \"about crews\" -n hello-ns" "$extract" -m "$work/map.tsv" "$p"
 printf 'CREW only one field\n' >"$work/bad-map.tsv"
 expect_status "a map line without a tab is an error" 1 "$extract" -m "$work/bad-map.tsv" "$p"
 
-expect_output "a leftover placeholder after the map is an error" "extract-commands: ${p}:2: a placeholder in a command to run (a <...> or ALLCAPS word): fill it from the map file, or mark the block not-run: kmctl crew ask CREW \"about crews\" -n hello-ns" "$extract" -m <(printf 'CREW_NS\thello-ns\n') "$p"
+expect_output "a leftover placeholder after the map is an error" "extract-commands: ${p}:2: a placeholder in a command to run (a <...> or ALLCAPS word): fill it from the map file, or mark the block not-run: kubectl kmoot crew ask CREW \"about crews\" -n hello-ns" "$extract" -m <(printf 'CREW_NS\thello-ns\n') "$p"
 
 # bad_page NAME WHY BODY: a page whose block holds BODY (a fence line of its own language first) fails with WHY.
 bad_page() {
@@ -179,7 +179,7 @@ bad_page env "a command behind an environment assignment is an error" "${fence}s
 FOO=1 kubectl get pods
 ${fence}"
 bad_page sudo "a command behind sudo is an error" "${fence}bash
-sudo kmctl uninstall --yes
+sudo kubectl kmoot uninstall --yes
 ${fence}"
 bad_page consoleenv "a console command behind an environment assignment is an error" "${fence}console
 \$ FOO=1 kubectl get pods
@@ -190,13 +190,13 @@ kind: Pod
 ${fence}"
 bad_page tabreason "a tab in a not-run reason is an error" "<!-- not-run: a${tab}b -->
 ${fence}sh
-kmctl uninstall
+kubectl kmoot uninstall
 ${fence}"
 bad_page placeholder "a <...> placeholder in a command to run is an error" "${fence}sh
-kmctl crew delete <name>
+kubectl kmoot crew delete <name>
 ${fence}"
 bad_page caps "an ALLCAPS placeholder in a command to run is an error" "${fence}sh
-kmctl crew delete NAME
+kubectl kmoot crew delete NAME
 ${fence}"
 while IFS= read -r meta; do
   bad_page "meta" "a shell metacharacter is an error: ${meta}" "${fence}sh
@@ -219,7 +219,7 @@ p="$(page okcases <<MD
 # paths and quotes are fine
 chmod +x ~/.local/bin/kind ~/.local/bin/kubectl
 kubectl get crew hello -o jsonpath='{.metadata.annotations.kubemoot\\.ai/example-questions}'
-kmctl ask hello 'Why is the sky blue?' -n hello
+kubectl kmoot ask hello 'Why is the sky blue?' -n hello
 \`\`\`
 
 \`\`\`text
@@ -233,7 +233,7 @@ kubectl in an output block is ignored
 
 <!-- not-run: placeholder <name> -->
 \`\`\`sh
-kmctl crew delete <name>; echo NAME
+kubectl kmoot crew delete <name>; echo NAME
 \`\`\`
 MD
 )"
@@ -249,7 +249,7 @@ expect_status "an unreadable page is a run error" 2 "$extract" "$work/missing.md
 install_page="$here/../content/en/docs/introduction/install.md"
 next_page="$here/../content/en/docs/introduction/next-steps.md"
 real="$("$extract" -m "$here/doc-command-values.tsv" "$install_page" "$next_page")"
-expect_status "the install and next-steps pages hold kmctl and kubectl commands" 0 grep -q "${tab}kmctl --context kind-kubemoot conversation ask hello" <<<"$real"
+expect_status "the install and next-steps pages hold kubectl commands" 0 grep -q "${tab}kubectl kmoot --context kind-kubemoot conversation ask hello" <<<"$real"
 expect_status "every opt-out on the real pages names its reason" 0 test -z "$(awk -F'\t' '$1 == "skip" && $3 == ""' <<<"$real")"
 expect_status "every record is run or skip" 0 test -z "$(awk -F'\t' '$1 != "run" && $1 != "skip"' <<<"$real")"
 

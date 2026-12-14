@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# Extracts the kmctl and kubectl commands from the fenced code blocks of documentation pages, in
+# Extracts the kubectl commands from the fenced code blocks of documentation pages, in
 # page order, so the install test can run what the docs tell a reader to type.
 #   scripts/extract-commands.sh [-m MAP_FILE] PAGE.md...
 #
 # Which blocks count: fences with the language sh, bash or console. In sh and bash blocks a line that
-# starts with kmctl or kubectl is a command; in console blocks only a line that starts with "$ " is
+# starts with kubectl is a command; in console blocks only a line that starts with "$ " is
 # (the prompt is dropped). A backslash at the end of a line joins it to the next one. Other lines
-# (comments, output, curl lines) are ignored. Nothing is skipped silently: a kmctl or kubectl command
+# (comments, output, curl lines) are ignored. Nothing is skipped silently: a kubectl command
 # in a fence with no language or a language that is not a command language (text, yaml, json and the
-# like are) is an error, so is a "$ " prompt in a sh or bash block, and so is a line that holds kmctl or
-# kubectl as a word without starting with it (FOO=1 kubectl, sudo kmctl).
+# like are) is an error, so is a "$ " prompt in a sh or bash block, and so is a line that holds
+# kubectl as a word without starting with it (FOO=1 kubectl, sudo kubectl).
 #
 # A block that must not run, for one with a placeholder the reader fills in or a command that never
 # returns, is opted out with an HTML comment on the line right before its opening fence:
 #   <!-- not-run: REASON -->
 # A missing reason (or one with a tab in it) is an error, and so is an opt-out on a block without a
-# kmctl or kubectl command, so an opt-out cannot outlive its command. It works for a block in any language.
+# kubectl command, so an opt-out cannot outlive its command. It works for a block in any language.
 #
 # Placeholders the test can fill: MAP_FILE holds one NAME<TAB>VALUE per line (# starts a comment); each
 # whole word NAME in a command to run is replaced by VALUE. The commands in the pages stay as written.
@@ -106,10 +106,10 @@ function load_map(    line, fields) {
 
 function is_tool_char(c) { return c ~ /^[A-Za-z0-9_.\/-]$/ }
 
-# has_tool TEXT: true when kmctl or kubectl stands in TEXT as a word of its own (not part of a path or a name).
+# has_tool TEXT: true when kubectl stands in TEXT as a word of its own (not part of a path or a name).
 function has_tool(text,    names, i, name, pos, rest, before, after, offset) {
-  split("kmctl kubectl", names, " ")
-  for (i = 1; i <= 2; i++) {
+  split("kubectl", names, " ")
+  for (i = 1; i <= 1; i++) {
     name = names[i]
     rest = text
     offset = 0
@@ -124,7 +124,7 @@ function has_tool(text,    names, i, name, pos, rest, before, after, offset) {
   return 0
 }
 
-function starts_with_tool(text) { return text ~ /^(kmctl|kubectl)([ \t]|$)/ }
+function starts_with_tool(text) { return text ~ /^(kubectl)([ \t]|$)/ }
 
 # Languages whose blocks hold no commands to run: output, data and the like.
 function is_data_language(lang) {
@@ -144,12 +144,12 @@ function strict_command(text, lang, line,    body) {
   } else {
     body = (substr(text, 1, 2) == "$ ") ? trim(substr(text, 3)) : text
     if (starts_with_tool(body) && !is_data_language(lang)) {
-      fail_at(line, "a kmctl or kubectl command in a fence with " (lang == "" ? "no language" : "the language " lang) ": use sh, bash or console, or mark the block not-run")
+      fail_at(line, "a kubectl command in a fence with " (lang == "" ? "no language" : "the language " lang) ": use sh, bash or console, or mark the block not-run")
     }
     return ""
   }
   if (starts_with_tool(body)) return body
-  if (has_tool(body)) fail_at(line, "the line holds kmctl or kubectl without starting with it, so the test would skip it: " body)
+  if (has_tool(body)) fail_at(line, "the line holds kubectl without starting with it, so the test would skip it: " body)
   return ""
 }
 
@@ -205,7 +205,7 @@ function emit(lang,    i, command, found) {
     }
   }
   if (reason != "" && found == 0) {
-    fail("the not-run comment on the block from line " fence_line " has no kmctl or kubectl command to opt out")
+    fail("the not-run comment on the block from line " fence_line " has no kubectl command to opt out")
   }
 }
 

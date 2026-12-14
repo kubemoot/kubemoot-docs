@@ -20,7 +20,7 @@ page() {
   echo "$work/$1"
 }
 
-expect_status "clean page passes" 0 "$here/check-markdown.sh" "$(page clean $'## Install\n\nRun kmctl on a kubeconfig.')"
+expect_status "clean page passes" 0 "$here/check-markdown.sh" "$(page clean $'## Install\n\nRun kubectl kmoot on a kubeconfig.')"
 expect_status "heading level jump fails" 1 "$here/check-markdown.sh" "$(page heading $'# One\n\n### Three\n\nText.')"
 expect_status "misspelled word fails" 1 "$here/check-markdown.sh" "$(page typo $'## Install\n\nThe zxqvtl is broken.')"
 expect_status "project word passes" 0 "$here/check-markdown.sh" "$(page word $'## Install\n\nOllama and kagent.')"
