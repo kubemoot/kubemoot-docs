@@ -107,19 +107,16 @@ function load_map(    line, fields) {
 function is_tool_char(c) { return c ~ /^[A-Za-z0-9_.\/-]$/ }
 
 # has_tool TEXT: true when kubectl stands in TEXT as a word of its own (not part of a path or a name).
-function has_tool(text,    names, i, name, pos, rest, before, after, offset) {
-  split("kubectl", names, " ")
-  for (i = 1; i <= 1; i++) {
-    name = names[i]
-    rest = text
-    offset = 0
-    while ((pos = index(rest, name)) > 0) {
-      before = (offset + pos > 1) ? substr(text, offset + pos - 1, 1) : ""
-      after = substr(rest, pos + length(name), 1)
-      if (!is_tool_char(before) && !is_tool_char(after)) return 1
-      offset += pos + length(name) - 1
-      rest = substr(text, offset + 1)
-    }
+function has_tool(text,    name, pos, rest, before, after, offset) {
+  name = "kubectl"
+  rest = text
+  offset = 0
+  while ((pos = index(rest, name)) > 0) {
+    before = (offset + pos > 1) ? substr(text, offset + pos - 1, 1) : ""
+    after = substr(rest, pos + length(name), 1)
+    if (!is_tool_char(before) && !is_tool_char(after)) return 1
+    offset += pos + length(name) - 1
+    rest = substr(text, offset + 1)
   }
   return 0
 }

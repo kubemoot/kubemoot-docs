@@ -16,6 +16,7 @@ test("www redirects to the apex and keeps path and query", () => {
 
 test("the apex and other hosts are not redirected", () => {
   assert.equal(redirectTarget("https://kubemoot.org/docs/"), null);
+  assert.equal(redirectTarget("https://kubemoot.org/get-kmctl"), null);
   assert.equal(redirectTarget("https://notwww.kubemoot.org/"), null);
   assert.equal(redirectTarget("https://www.kubemoot.org.example.com/"), null);
 });
