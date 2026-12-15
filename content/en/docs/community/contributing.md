@@ -88,13 +88,13 @@ Run the linter of the component you touched before you open a pull request; the
 
 | Check | Where it runs |
 |-------|---------------|
-| `golangci-lint` (with the repository's `.golangci.yml`) and a `go mod tidy` check | Every Go module in `kubemoot` and `kmctl`, on every pull request |
+| `golangci-lint` (with the repository's `.golangci.yml`) and a `go mod tidy` check | Every Go module in `kubemoot` and `kmoot`, on every pull request |
 | Checkstyle | The Java services in `kubemoot` (agent runtime, MCP gateway, indexer) |
 | `tsc`, ESLint, and `svelte-check` | CrewForge on every pull request; the dashboard in its image build |
 | ruff | The Python code in `kubemoot` and `crews` |
-| ShellCheck | The release scripts in `kubemoot`, `crews`, `kmctl`, and `vscode-crewforge` |
+| ShellCheck | The release scripts in `kubemoot`, `crews`, `kmoot`, and `vscode-crewforge` |
 | CodeQL | Every repository, in the Staging workflow when a release is being staged |
-| SonarQube quality gate | `kubemoot`, `kmctl`, `vscode-crewforge`, and `crews`, in the Staging workflow when a release is being staged |
+| SonarQube quality gate | `kubemoot`, `kmoot`, `vscode-crewforge`, and `crews`, in the Staging workflow when a release is being staged |
 
 Each of these blocks the build on any finding, and every repository is at zero.
 

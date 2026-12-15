@@ -56,7 +56,7 @@ Publishing is per repository:
   only. Publish Release maps each candidate pin to its final and checks, by image digest,
   that the final is the same image the candidate ran. It refuses the release when the
   digests differ or when the Kubemoot release is not published yet.
-- `kmctl` publishes the command-line binaries.
+- `kmoot` publishes the command-line binaries.
 - `kubemoot-docs` publishes this documentation site.
 - `vscode-crewforge` publishes the CrewForge extension.
 
@@ -81,7 +81,7 @@ The release notes are on each repository's GitHub Releases page:
 | Repository | Release notes |
 |------------|---------------|
 | `kubemoot` | [github.com/kubemoot/kubemoot/releases](https://github.com/kubemoot/kubemoot/releases) |
-| `kmctl` | [github.com/kubemoot/kmctl/releases](https://github.com/kubemoot/kmctl/releases) |
+| `kmoot` | [github.com/kubemoot/kmoot/releases](https://github.com/kubemoot/kmoot/releases) |
 | `vscode-crewforge` | [github.com/kubemoot/vscode-crewforge/releases](https://github.com/kubemoot/vscode-crewforge/releases) |
 | `crews` | [github.com/kubemoot/crews/releases](https://github.com/kubemoot/crews/releases) |
 | `kubemoot-docs` | [github.com/kubemoot/kubemoot-docs/releases](https://github.com/kubemoot/kubemoot-docs/releases) |
@@ -110,7 +110,7 @@ Each component has its own tag stream, so components version independently:
 | `kubemoot`, operator chart | `operator-chart-v<version>` | `operator-chart-vX.Y.Z` |
 | `kubemoot`, other components | `<component>-v<version>` | `agent-runtime-vX.Y.Z` |
 | `crews`, each crew | `<crew>-v<version>` | `homelab-pilot-crew-vX.Y.Z` |
-| `kmctl` | `v<version>` | `vX.Y.Z` |
+| `kmoot` | `v<version>` | `vX.Y.Z` |
 | `vscode-crewforge`, CrewForge | `v<version>` | `vX.Y.Z` |
 | `kubemoot-docs`, this site | `docs-v<version>` | `docs-vX.Y.Z` |
 
@@ -118,7 +118,7 @@ Candidate tags add a suffix: `vX.Y.Z-rc.N`.
 
 ## Where each repository stands
 
-Every repository follows the rule: `kmctl`, `vscode-crewforge`, `kubemoot-docs`, `crews`,
+Every repository follows the rule: `kmoot`, `vscode-crewforge`, `kubemoot-docs`, `crews`,
 and `kubemoot` stamp the version at build and commit nothing.
 
 - A crew release candidate tracks Kubemoot's newest candidate images, so a crew is tested
@@ -143,7 +143,7 @@ Released artifacts are public. Candidates are not.
 - **Helm charts** are published as OCI artifacts under `oci://ghcr.io/kubemoot/charts`,
   for the operator chart and for each crew chart.
 - **GitHub Releases** are created per published component, with generated release notes. The
-  `kmctl` release carries the command-line binaries for Linux, macOS, and Windows on
+  `kmoot` release carries the command-line binaries for Linux, macOS, and Windows on
   `amd64` and `arm64`, with a checksums file. The CrewForge release carries the extension
   package. The Kubemoot and crew releases carry their build provenance as
   `<name>_<version>.intoto.jsonl`. The Kubemoot release also carries the operator
@@ -199,6 +199,18 @@ cosign verify ghcr.io/kubemoot/charts/homelab-pilot-crew:<version> \
 
 gh attestation verify oci://ghcr.io/kubemoot/charts/homelab-pilot-crew:<version> --repo kubemoot/crews
 ```
+
+**A kmoot release** signs its `checksums.txt` (the archives are checked against that file):
+
+```bash
+cosign verify-blob checksums.txt \
+  --bundle checksums.txt.sigstore.json \
+  --certificate-identity-regexp '^https://github.com/kubemoot/kmoot/\.github/workflows/publish-release\.yaml@' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+A kmoot release published before the repository was renamed was signed as `kubemoot/kmctl`: use
+`^https://github.com/kubemoot/kmctl/\.github/workflows/publish-release\.yaml@` for it.
 
 A successful `cosign verify` lists the checks it made and the signed claims, including
 the digest; `gh attestation verify` names the workflow that produced the provenance.

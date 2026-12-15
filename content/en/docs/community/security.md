@@ -13,7 +13,7 @@ Report a vulnerability privately, by either of these:
 - **GitHub private vulnerability reporting.** Open
   [a private report on the kubemoot repository](https://github.com/kubemoot/kubemoot/security/advisories/new),
   or use **Report a vulnerability** on the **Security** tab of the affected repository
-  (`kubemoot`, `kmctl`, `vscode-crewforge`, `crews`, or `kubemoot-docs`). The report is
+  (`kubemoot`, `kmoot`, `vscode-crewforge`, `crews`, or `kubemoot-docs`). The report is
   sent over HTTPS and only you and the maintainers can see it.
 - **Email** [security@kubemoot.org](mailto:security@kubemoot.org). The project publishes
   no OpenPGP key, so email is not encrypted end to end; when the details must stay
@@ -51,7 +51,7 @@ when staging a release, they run without anyone starting them:
   example the [Scorecard for kubemoot](https://scorecard.dev/viewer/?uri=github.com/kubemoot/kubemoot).
 - **Fuzzing.** Every Go native fuzz target in the operator runs on each operator change,
   in pull requests and on `main`.
-- **SonarQube** quality gate, in the Staging workflow, in `kubemoot`, `kmctl`,
+- **SonarQube** quality gate, in the Staging workflow, in `kubemoot`, `kmoot`,
   `vscode-crewforge`, and `crews`; for `kubemoot` it also imports Trivy's findings.
 
 Workflows reference GitHub Actions by commit SHA, and the default workflow token is
@@ -59,7 +59,7 @@ read-only; a job that needs more asks for it.
 
 Every container image and Helm chart that **Publish Release** publishes to GHCR carries
 a keyless Sigstore signature and SLSA build provenance
-([Verify images and charts](../releases/#verify-images-and-charts)). The `kmctl` and
+([Verify images and charts](../releases/#verify-images-and-charts)). The `kmoot` and
 CrewForge releases carry the same for their release assets, attached to the GitHub
 Release.
 
