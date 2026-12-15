@@ -128,7 +128,14 @@ that show them.
 - **Fuzz tests.** Every Go native fuzz target in the operator runs on each operator
   change ([workflow](https://github.com/kubemoot/kubemoot/blob/main/.github/workflows/ci.yaml)).
   Fuzzing has found real parser bugs, and each failing input is kept as a regression
-  seed beside its fix.
+  seed beside its fix. The kubectl plugin (kmctl) fuzzes the parsers of outside input
+  (the archive extractors, the checksum matcher, the manifest and event-stream readers,
+  the server address) when a release is staged, and its seeds run as unit tests on every
+  pull request. CrewForge runs property tests on its manifest parser with every test run.
+- **Workflow policy.** Every pull request to a public repository runs a check that each
+  workflow sets top-level permissions, pins every action by full commit sha, and avoids
+  the `pull_request_target` trigger
+  ([script](https://github.com/kubemoot/release-actions/blob/main/check-workflow-policy.sh)).
 - **OpenSSF Scorecard** runs on every push to `main` and weekly, and the results are
   public
   ([workflow](https://github.com/kubemoot/kubemoot/blob/main/.github/workflows/scorecard.yaml)).
