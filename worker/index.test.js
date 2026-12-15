@@ -39,7 +39,7 @@ test("fetch hands the apex to the static assets unchanged", async () => {
 test("/get-kmoot redirects to the released download script", async () => {
   assert.equal(
     GET_KMOOT_TARGET,
-    "https://github.com/kubemoot/kmctl/releases/latest/download/download-kmoot.sh",
+    "https://github.com/kubemoot/kmoot/releases/latest/download/download-kmoot.sh",
   );
   const want = { url: GET_KMOOT_TARGET, status: 302 };
   assert.deepEqual(redirectTarget("https://kubemoot.org/get-kmoot"), want);

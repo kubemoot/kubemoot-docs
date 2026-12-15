@@ -9,7 +9,7 @@ const WWW = "www.kubemoot.org";
 // The script is a kubectl kmoot release asset, signed through the release's checksums.txt.
 export const GET_KMOOT_PATH = "/get-kmoot";
 export const GET_KMOOT_TARGET =
-  "https://github.com/kubemoot/kmctl/releases/latest/download/download-kmoot.sh";
+  "https://github.com/kubemoot/kmoot/releases/latest/download/download-kmoot.sh";
 
 // Where a request goes instead of the static site: {url, status}, or null to serve it.
 // The URL parser has already resolved dot segments (including %2e%2e) and

@@ -154,7 +154,7 @@ jobs:
         include:
           - {name: kubemoot, repo: kubemoot/kubemoot, spec: operator-chart-v}
           - {name: crews, repo: kubemoot/crews, spec: main}
-          - {name: kmctl, repo: kubemoot/kmctl, spec: v}
+          - {name: kmoot, repo: kubemoot/kmoot, spec: v}
           - {name: vscode-crewforge, repo: kubemoot/vscode-crewforge, spec: v}
           - {name: kubemoot-docs, repo: kubemoot/kubemoot-docs, spec: docs-v}
     steps:
