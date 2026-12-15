@@ -135,7 +135,7 @@ that show them.
 - **Workflow policy.** Every pull request to a public repository runs a check that each
   workflow sets top-level permissions, pins every action by full commit sha, and avoids
   the `pull_request_target` trigger
-  ([script](https://github.com/kubemoot/release-actions/blob/main/check-workflow-policy.sh)).
+  ([script](https://github.com/kubemoot/release-actions/blob/main/check-workflow-policy/check-workflow-policy.sh)).
 - **OpenSSF Scorecard** runs on every push to `main` and weekly, and the results are
   public
   ([workflow](https://github.com/kubemoot/kubemoot/blob/main/.github/workflows/scorecard.yaml)).
