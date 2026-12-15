@@ -77,7 +77,7 @@ jobs:
           - {name: homelab-pilot-crew, repo: kubemoot/crews, spec: 'final:homelab-pilot-crew-v'}
           - {name: kubemoot-fitness-crew, repo: kubemoot/crews, spec: 'final:kubemoot-fitness-crew-v'}
           - {name: oguide-crew, repo: kubemoot/crews, spec: 'final:oguide-crew-v'}
-          - {name: kmctl, repo: kubemoot/kmctl, spec: 'final:v'}
+          - {name: kmoot, repo: kubemoot/kmoot, spec: 'final:v'}
           - {name: vscode-crewforge, repo: kubemoot/vscode-crewforge, spec: 'final:v'}
           - {name: kubemoot-docs, repo: kubemoot/kubemoot-docs, spec: 'final:docs-v'}
     steps:
