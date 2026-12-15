@@ -55,7 +55,7 @@ its Sigstore signature when `cosign` is installed), and puts it under `~/.kmoot/
 `kubectl kmoot install`; otherwise it prints "Next: kubectl kmoot install". Flags after `sh -s --` go to `kubectl kmoot install`. Nothing is
 installed outside `~/.kmoot`, no `sudo` is used, and no shell profile is edited. Add `~/.kmoot/bin` to your `PATH` so
 kubectl finds the plugin later. Release archives (`kubectl-kmoot_<tag>_<os>_<arch>.tar.gz`, `.zip` on Windows) are also on the
-[releases page](https://github.com/kubemoot/kmctl/releases).
+[releases page](https://github.com/kubemoot/kmoot/releases).
 
 If you shorten the command, one alias does it:
 

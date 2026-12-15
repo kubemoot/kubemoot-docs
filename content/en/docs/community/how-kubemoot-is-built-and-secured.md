@@ -128,7 +128,7 @@ that show them.
 - **Fuzz tests.** Every Go native fuzz target in the operator runs on each operator
   change ([workflow](https://github.com/kubemoot/kubemoot/blob/main/.github/workflows/ci.yaml)).
   Fuzzing has found real parser bugs, and each failing input is kept as a regression
-  seed beside its fix. The kubectl plugin (kmctl) fuzzes the parsers of outside input
+  seed beside its fix. The kubectl plugin (kmoot) fuzzes the parsers of outside input
   (the archive extractors, the checksum matcher, the manifest and event-stream readers,
   the server address) when a release is staged, and its seeds run as unit tests on every
   pull request. CrewForge runs property tests on its manifest parser with every test run.
