@@ -1,0 +1,11 @@
+extends: existence
+message: "Remove '%s' if it is not important to the meaning of the sentence."
+level: warning
+ignorecase: true
+scope: [paragraph, list, table]
+# The Microsoft Adverbs rule covers easily, quite, really and very; these four are not in it.
+tokens:
+  - just
+  - simply
+  - obviously
+  - basically

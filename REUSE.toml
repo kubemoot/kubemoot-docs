@@ -22,3 +22,10 @@ path = ["**/*Plex*.woff", "**/*Plex*.woff2", "**/*Plex*.otf", "**/*Plex*.ttf"]
 precedence = "override"
 SPDX-FileCopyrightText = "2017 IBM Corp."
 SPDX-License-Identifier = "OFL-1.1"
+
+# The adopted Vale packages (.vale/styles/PACKAGES.md): copied unchanged, MIT.
+[[annotations]]
+path = [".vale/styles/Google/**", ".vale/styles/Microsoft/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2018 - 2019 Joseph Kato"
+SPDX-License-Identifier = "MIT"
