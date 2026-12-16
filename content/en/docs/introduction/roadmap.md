@@ -131,7 +131,7 @@ capacity it does not own. Adding an engine means writing one adapter, not rework
 points one gateway at one external source, such as the official MCP Registry, Smithery,
 Glama, Docker, or npm, and a quality policy filters what it finds. Each catalog type is
 handled by its own code, catalogs are referenced per gateway, and the feature is off by
-default until quality filtering is robust enough to keep broken community servers out.
+default until quality filtering is dependable enough to keep broken community servers out.
 Private sources are not covered.
 
 **Direction:** Kubemoot inspects and retrieves MCP servers from many public and private

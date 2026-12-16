@@ -326,7 +326,7 @@ run. See [Fitness from the editor](../fitness/).
 - **Delete Moot...** (in a Moot's menu in the Moots view) removes the whole project. It
   names the Moot's crews and says that their data and the namespace the Moot created (or adopted) go
   with it, and offers **Export Memory First...**, which opens each crew's memory page and
-  deletes nothing. There is no way back; the operator's finalizer does the deleting, and
+  deletes nothing. The delete has no way back; the operator's finalizer does the deleting, and
   CrewForge sends one delete of the Moot.
 - **Delete Source...** moves the crew's folder to your trash, after a confirmation that
   names it. If the crew is deployed, it offers to undeploy first.

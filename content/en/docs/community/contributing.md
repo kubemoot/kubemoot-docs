@@ -93,6 +93,7 @@ Run the linter of the component you touched before you open a pull request; the
 | `tsc`, ESLint, and `svelte-check` | CrewForge on every pull request; the dashboard in its image build |
 | ruff | The Python code in `kubemoot` and `crews` |
 | ShellCheck | The release scripts in `kubemoot`, `crews`, `kmoot`, and `vscode-crewforge` |
+| Vale (the Kubemoot writing style) | The prose in `kubemoot-docs`, the `docs/` directory of `kubemoot`, and the `README.md` of every public repository |
 | CodeQL | Every repository, in the Staging workflow when a release is being staged |
 | SonarQube quality gate | `kubemoot`, `kmoot`, `vscode-crewforge`, and `crews`, in the Staging workflow when a release is being staged |
 
@@ -103,6 +104,29 @@ that line with a comment that gives the reason (`//nolint:<linter> // why` in Go
 `// NOSONAR <rule>: why` in Java, `// eslint-disable-next-line <rule> -- why` in
 TypeScript); do not turn a rule off for the whole repository. A failing check means the
 code needs to change, not the check.
+
+## Writing style checks
+
+Vale checks the prose with one shared style, kept in `kubemoot-docs` under `.vale/`. Each
+repository that checks its own `README.md` (and `kubemoot` its `docs/`) reads the same rules
+from a pinned `kubemoot-docs` commit, so the rules exist in one place.
+
+A finding at level error blocks the pull request:
+
+- Dashes, hedge words, brand spellings, and the phrases for the homelab and for git's old
+  default branch that the project avoids.
+- Words that read as machine-written, such as `leverage`, `seamless`, `robust`, `holistic`
+  and `facilitate`. Kubemoot terms such as the harness seam and the realm are not on the list.
+- A denial set up to be knocked down: a pair of sentences that deny a point and then state
+  its opposite, or the form `not X but Y`.
+- Announced points and filler openers such as `that is the point` and `when it comes to`.
+- A sentence that opens with `There is` or `There are`. Name the subject instead.
+
+A finding at level warning sizes a backlog and does not block: stacked abstract nouns, a
+short closing sentence, a question asked only to be answered, filler words such as `just`
+and `simply`, and the adopted Google and Microsoft rules for passive voice, future tense,
+first person plural, Latin abbreviations, sentence length, heading case and inclusive
+language. Run `scripts/check-style.sh` to see both.
 
 ## Conventions a reviewer looks for
 
@@ -143,7 +167,7 @@ acknowledged in the issue or pull request discussion.
 
 Kubemoot repositories are licensed under the Apache License 2.0. By submitting a
 contribution you agree it is licensed under the same terms as the repository you are
-contributing to. There is no contributor license agreement (CLA).
+contributing to. Kubemoot has no contributor license agreement (CLA).
 
 Every commit in a pull request requires a Developer Certificate of Origin (DCO) sign-off, which certifies
 that you have the right to submit the change. Read the certificate at
