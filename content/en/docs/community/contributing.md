@@ -119,11 +119,11 @@ A finding at level error blocks the pull request:
   and `facilitate`. Kubemoot terms such as the harness seam and the realm are not on the list.
 - A denial set up to be knocked down: a pair of sentences that deny a point and then state
   its opposite, or the form `not X but Y`.
-- Announced points and filler openers such as `that is the point` and `when it comes to`.
 - A sentence that opens with `There is` or `There are`. Name the subject instead.
 
 A finding at level warning sizes a backlog and does not block: stacked abstract nouns, a
-short closing sentence, a question asked only to be answered, filler words such as `just`
+short closing sentence, a question asked only to be answered, announced points and filler
+openers such as `that is the point` and `when it comes to`, filler words such as `just`
 and `simply`, and the adopted Google and Microsoft rules for passive voice, future tense,
 first person plural, Latin abbreviations, sentence length, heading case and inclusive
 language. Run `scripts/check-style.sh` to see both.
