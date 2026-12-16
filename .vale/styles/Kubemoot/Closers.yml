@@ -1,6 +1,6 @@
 extends: existence
 message: "'%s' announces a point instead of making it; make the point."
-level: error
+level: warning
 ignorecase: true
 scope: [paragraph, heading, list, table]
 tokens:

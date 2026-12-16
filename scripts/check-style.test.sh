@@ -79,6 +79,7 @@ expect_status "the blocking rules fail the check" 1 "$here/check-style.sh" "$fix
 expect_status "a judgment rule is a warning only" 0 "$here/check-style.sh" "$fixtures/StackedNouns/fail.md"
 expect_status "an adopted rule is a warning only" 0 "$here/check-style.sh" "$(page passive 'The page is written by the crew.')"
 expect_status "a path in another directory works" 0 env -C / "$here/check-style.sh" "$work/clean"
+expect_status "the adopted packages set no error level" 1 grep -qE '^(Google|Microsoft)\.[A-Za-z]+ *= *error' "$here/../.vale.ini"
 expect_status "a missing Vale binary fails" 2 env VALE_BIN=/nonexistent "$here/check-style.sh" "$work/clean"
 
 finish

@@ -1,6 +1,6 @@
 # Docs to cover before the docs publish
 
-The steward edits this list each sprint. Each item has a title and one sentence on what the
+The steward owns this list and updates it with the sprint note each sprint. Each item has a title and one sentence on what the
 documentation must say. The docs review sends the list with the pages and asks, for each item,
 whether the pages cover it (with the page and a quote), cover it partly (with what is missing),
 or do not mention it. The review checks presence and plain wording, never accuracy.
