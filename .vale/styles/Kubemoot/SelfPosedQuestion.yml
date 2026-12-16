@@ -1,0 +1,7 @@
+extends: existence
+message: "'%s' asks a question only to answer it; state the answer."
+level: warning
+ignorecase: true
+scope: [paragraph, list]
+tokens:
+  - 'Why\?\s+Because'

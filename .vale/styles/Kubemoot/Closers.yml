@@ -1,0 +1,16 @@
+extends: existence
+message: "'%s' announces a point instead of making it; make the point."
+level: error
+ignorecase: true
+scope: [paragraph, heading, list, table]
+tokens:
+  - that is the point
+  - the whole point
+  - which is the point
+  - that is what matters
+  - it(?:'s| is) important to note
+  - one might argue
+  - it goes without saying
+  - in today's
+  - when it comes to
+  - at the end of the day

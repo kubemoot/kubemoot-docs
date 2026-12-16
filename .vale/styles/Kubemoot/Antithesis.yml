@@ -1,0 +1,12 @@
+extends: existence
+message: "'%s' sets up a denial to knock down; state what is true."
+level: error
+ignorecase: false
+nonword: true
+scope: [paragraph, list]
+# "It is not about X. It is about Y."  "This is not X. It is Y."  "not X but Y"
+# A sentence break is matched with [.] and \s so a hard-wrapped paragraph still matches.
+tokens:
+  - '\bIt(?:''s| is) not about\b[^.]*[.]\s*It(?:''s| is) about\b'
+  - '\b(?:It|This|That)(?:''s| is) not\b[^.]{0,50}[.]\s+(?:It|This|That)(?:''s| is)\b'
+  - '\bnot\b[^,.]{1,40}\bbut\b'

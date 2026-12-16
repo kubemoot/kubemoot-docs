@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Tests scripts/check-style.sh against fixture pages: a clean page passes, each banned
 # style (dash, hedge word, brand spelling, "production-grade", "master") fails, a GPU
-# mention is only a warning, and code and front matter are skipped.
+# mention is only a warning, and code and front matter are skipped. Each Kubemoot rule has a
+# failing and a passing fixture in scripts/style-fixtures/.
 #   scripts/check-style.test.sh
 set -euo pipefail
 
@@ -41,6 +42,43 @@ Inline \`crewForge ${em}\` is code.")"
 mkdir -p "$work/fm"
 printf -- '---\ntitle: really %s\n---\n\nPlain text.\n' "$em" >"$work/fm/page.md"
 expect_status "front matter is skipped" 0 "$here/check-style.sh" "$work/fm"
+
+# Every Kubemoot rule has a failing and a passing fixture in scripts/style-fixtures/<Rule>/: the
+# failing one is flagged by that rule, the passing one is not. @EM@ and @EN@ stand for the dashes.
+fixtures="$here/style-fixtures"
+check_rule() {
+  local rule="$1" kind dir out
+  for kind in fail pass; do
+    if [[ ! -f "$fixtures/$rule/$kind.md" ]]; then
+      echo "FAIL rule $rule has no $kind fixture"
+      failures=$((failures + 1))
+      return
+    fi
+  done
+  for kind in fail pass; do
+    dir="$work/rule-$rule-$kind"
+    mkdir -p "$dir"
+    sed -e "s/@EM@/${em}/g" -e "s/@EN@/${en}/g" "$fixtures/$rule/$kind.md" >"$dir/page.md"
+    out="$("$here/check-style.sh" "$dir" 2>&1)" || true
+    if [[ "$kind" == fail ]] && ! grep -q "Kubemoot\.$rule" <<<"$out"; then
+      echo "FAIL rule $rule: the failing fixture is not flagged"
+      failures=$((failures + 1))
+    elif [[ "$kind" == pass ]] && grep -q "Kubemoot\.$rule" <<<"$out"; then
+      echo "FAIL rule $rule: the passing fixture is flagged"
+      failures=$((failures + 1))
+    else
+      echo "ok   rule $rule $kind fixture"
+    fi
+  done
+}
+for rulefile in "$here/../.vale/styles/Kubemoot/"*.yml; do
+  check_rule "$(basename "$rulefile" .yml)"
+done
+
+expect_status "the blocking rules fail the check" 1 "$here/check-style.sh" "$fixtures/ThereIs"
+expect_status "a judgment rule is a warning only" 0 "$here/check-style.sh" "$fixtures/StackedNouns/fail.md"
+expect_status "an adopted rule is a warning only" 0 "$here/check-style.sh" "$(page passive 'The page is written by the crew.')"
+expect_status "a path in another directory works" 0 env -C / "$here/check-style.sh" "$work/clean"
 expect_status "a missing Vale binary fails" 2 env VALE_BIN=/nonexistent "$here/check-style.sh" "$work/clean"
 
 finish

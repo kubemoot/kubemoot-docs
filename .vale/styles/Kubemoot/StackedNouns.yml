@@ -1,0 +1,7 @@
+extends: existence
+message: "'%s' stacks abstract nouns; name the one that matters."
+level: warning
+ignorecase: true
+scope: [paragraph, list]
+tokens:
+  - '\b\w+ity, \w+ity,? and \w+(?:ity|ness)\b'

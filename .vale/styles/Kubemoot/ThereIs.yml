@@ -1,0 +1,8 @@
+extends: existence
+message: "Start with the subject instead of 'There is' or 'There are'."
+level: error
+ignorecase: false
+nonword: true
+scope: sentence
+tokens:
+  - '\AThere (?:is|are)\b'

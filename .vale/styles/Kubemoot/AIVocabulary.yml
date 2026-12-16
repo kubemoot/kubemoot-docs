@@ -1,0 +1,27 @@
+extends: existence
+message: "'%s' is a word readers hear as machine-written; say it plainly."
+level: error
+ignorecase: true
+scope: [paragraph, heading, list, table]
+# harness and realm are left off on purpose: they are Kubemoot terms (the harness seam, the realm).
+tokens:
+  - delve
+  - leverage
+  - transformative
+  - game-changing
+  - seamless
+  - robust
+  - synergy
+  - holistic
+  - tapestry
+  - multifaceted
+  - foster
+  - cultivate
+  - facilitate
+  - utilize
+  - comprehensive
+  - elevate
+  - unlock
+  - empower
+  - streamline
+  - paradigm
