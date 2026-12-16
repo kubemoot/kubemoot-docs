@@ -5,7 +5,7 @@ description: "One cluster, your machines as its nodes, a model server on the acc
 ---
 
 Before you install anything, it helps to know where each piece runs and how they find
-each other. There are three ideas, and each builds on the one before.
+each other. Three ideas explain it, and each builds on the one before.
 
 ## The picture
 

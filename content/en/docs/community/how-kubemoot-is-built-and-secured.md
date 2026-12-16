@@ -27,7 +27,7 @@ that show them.
 - **Developer Certificate of Origin.** Every commit is signed off, and a pull request
   check named "DCO" verifies it
   ([workflow](https://github.com/kubemoot/kubemoot/blob/main/.github/workflows/dco.yaml)).
-  There is no contributor license agreement. See
+  Kubemoot has no contributor license agreement. See
   [Contributing](../contributing/#licensing-and-sign-off).
 - **Tests ship with the change.** A new feature comes with tests, and a bug fix comes
   with a test that fails without the fix. The pull request template has a checklist
