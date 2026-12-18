@@ -29,7 +29,7 @@ while (($# > 0)); do
     *) pages=""; break ;;
   esac
 done
-[[ -f "$pages" && -n "$preview" && -n "$out" ]] || { echo "usage: review.sh --pages FILE --preview DIR --out DIR [--summary FILE]" >&2; exit 2; }
+[[ -f "$pages" && -n "$preview" && -n "$out" ]] || { echo "usage: review.sh --pages FILE --preview DIR --out DIR [--summary FILE] [--must-cover FILE]" >&2; exit 2; }
 max="${DOCS_REVIEW_MAX_CHARS:-12000}"
 cover_max="${DOCS_REVIEW_COVER_CHARS:-60000}"
 mkdir -p "$out/pages" "$out/entries"
@@ -108,7 +108,7 @@ review_page() {
 cover_question() {
   local items="$1" size=0 left=0 line url source html text
   printf 'Check that the documentation covers each item of this list.\nList: must-cover\n\nItems:\n%s\n\nPages:\n' "$items"
-  while IFS=$'\t' read -r line; do
+  while IFS= read -r line; do
     IFS=$'\t' read -r url source <<<"$line"
     html="${preview%/}${url}index.html"
     [[ -f "$html" ]] || continue
@@ -172,6 +172,18 @@ mapfile -t todo < <(awk -F'\t' '$1 == "review" {print $2 "\t" $3}' "$pages")
 if ((${#todo[@]} == 0)); then
   say ""
   say "No page changed since the last release, so there is nothing to review."
+  finish
+fi
+# A missing token or door address is a configuration error and is said as its own line, apart from a crew that is not Ready.
+token_file="${DOCS_REVIEW_TOKEN_FILE:-/var/run/secrets/kubernetes.io/serviceaccount/token}"
+if [[ ! -r "$token_file" ]]; then
+  say ""
+  say "Not run: no ServiceAccount token at ${token_file}."
+  finish
+fi
+if [[ -z "${DOCS_REVIEW_URL:-}" ]]; then
+  say ""
+  say "Not run: DOCS_REVIEW_URL, the review Moot's door address, is not set."
   finish
 fi
 if ! reason="$("$client" ready)"; then
