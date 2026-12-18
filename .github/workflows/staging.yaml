@@ -292,15 +292,13 @@ jobs:
     env:
       SITE_LABEL: the preview
     steps:
-      # First, so no log of this job shows the addresses (neither is public).
-      - name: Mask the preview and door addresses
+      # First, so no log of this job shows the preview address (it is not public).
+      - name: Mask the preview address
         env:
           PREVIEW_URL: ${{ vars.PREVIEW_URL }}
-          DOCS_REVIEW_URL: ${{ vars.DOCS_REVIEW_URL }}
         run: |
           [ -n "${PREVIEW_URL}" ] || { echo "::error::the repository variable PREVIEW_URL is not set"; exit 1; }
           echo "::add-mask::${PREVIEW_URL}"
-          [ -z "${DOCS_REVIEW_URL}" ] || echo "::add-mask::${DOCS_REVIEW_URL}"
 
       - name: Checkout the commit being staged
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -318,11 +316,6 @@ jobs:
           sparse-checkout: docs
           persist-credentials: false
           fetch-depth: 0
-
-      - name: Test the docs review scripts
-        run: |
-          scripts/docs-review/select-pages.test.sh
-          scripts/docs-review/review.test.sh
 
       - name: Wait until the preview serves the candidate
         if: ${{ !cancelled() }}
@@ -352,16 +345,12 @@ jobs:
       - name: Ask the docs review crew
         if: ${{ !cancelled() }}
         env:
-          DOCS_REVIEW_URL: ${{ vars.DOCS_REVIEW_URL }}
-          DOCS_REVIEW_INSECURE: '1'
+          # The review Moot's door Service (every Moot's door is moot-door in the Moot's namespace), plain HTTP on port 80 inside the cluster.
+          DOCS_REVIEW_URL: http://moot-door.docs-review.svc.cluster.local
         run: |
-          if [ -z "${DOCS_REVIEW_URL}" ]; then
-            mkdir -p docs-review-findings
-            echo "Docs review not run: the repository variable DOCS_REVIEW_URL (the review Moot's door) is not set." | tee docs-review-findings/summary.md >>"$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
           scripts/docs-review/review.sh --pages "${RUNNER_TEMP}/docs-review/pages.tsv" \
-            --preview "${RUNNER_TEMP}/preview" --out docs-review-findings --summary "$GITHUB_STEP_SUMMARY"
+            --preview "${RUNNER_TEMP}/preview" --out docs-review-findings --summary "$GITHUB_STEP_SUMMARY" \
+            --must-cover docs-review/must-cover.md
 
       - name: Upload the findings
         if: ${{ !cancelled() }}

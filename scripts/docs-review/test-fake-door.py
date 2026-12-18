@@ -77,7 +77,7 @@ class Door(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         length = int(self.headers.get("Content-Length", "0"))
         message = json.loads(self.rfile.read(length) or b"{}").get("message", "")
-        page = next((line for line in message.splitlines() if line.startswith("Page: ")), "")
+        page = next((line for line in message.splitlines() if line.startswith(("Page: ", "List: "))), "")
         self.record(page)
         if not self.authed():
             return self.send(401, '{"error":"unauthorized"}')

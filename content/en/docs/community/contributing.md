@@ -134,7 +134,9 @@ Before a docs publish the steward can ask a Kubemoot crew, the docs review crew,
 pages that changed since the last final docs release. The crew works from what a reader
 notices, such as a summary that restates what was just said, a stack of balanced pairs or a
 promise to explain instead of the explanation. For each passage that reads as generated it
-quotes the passage, says what gives it away and offers a plain rewrite.
+quotes the passage, says what gives it away and offers a plain rewrite. After the pages it
+is asked one more question: whether the pages cover each item of `docs-review/must-cover.md`,
+the list of what the docs must say, which the steward updates each sprint.
 
 The review is advisory. The `docs-review` job of the Staging workflow runs only when someone
 sets the `docs_review` input, it is not part of the Staging verdict, and it posts nothing on a

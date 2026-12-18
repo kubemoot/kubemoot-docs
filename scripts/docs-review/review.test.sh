@@ -24,7 +24,7 @@ printf 'test-token' >"$work/token"
 export DOCS_REVIEW_URL="$url" DOCS_REVIEW_TOKEN_FILE="$work/token"
 
 set_door() { printf '%s' "$2" >"$door_dir/$1"; }
-reset_door() { rm -f "$door_dir"/ready "$door_dir"/mode "$door_dir"/garbage-for "$door_dir"/requests.log; : >"$door_dir/requests.log"; }
+reset_door() { printf "test-token" >"$door_dir/token"; rm -f "$door_dir"/ready "$door_dir"/mode "$door_dir"/garbage-for "$door_dir"/requests.log; : >"$door_dir/requests.log"; }
 
 # The preview: a prose page, a page of only code, a long page of three paragraphs and a page with markup.
 preview="$work/preview"
@@ -113,6 +113,33 @@ expect_status "no page to review exits 0" 0 run_review
 expect_status "no page to review says so and asks nothing" 0 grep -q 'nothing to review' "$outdir/summary.md"
 expect_status "no page to review does not read the crew list" 0 test "$(wc -l <"$door_dir/requests.log")" = 0
 expect_status "an empty selection file gives an empty findings list" 0 test "$(: >"$pages"; run_review >/dev/null; jq length "$outdir/findings.json")" = 0
+
+# The must-cover question: one more question after the page reviews, with the list and the pages' text.
+cover_file="$work/must-cover.md"
+printf '# Docs to cover\n\nFormat line.\n\n- **First.** The docs say the first thing.\n- **Second.** The docs say the second thing.\n' >"$cover_file"
+{ row review /a/ x; row review /long/ x; } >"$pages"
+run_cover() { rm -rf "$outdir"; DOCS_REVIEW_COVER_CHARS="${COVER:-60000}" "$here/review.sh" --pages "$pages" --preview "$preview" --out "$outdir" --must-cover "${1:-$cover_file}"; }
+reset_door
+expect_status "a run with a must-cover list exits 0" 0 run_cover
+expect_status "the list is asked once, after the pages" 0 test "$(awk '{print $1 " " $3}' "$door_dir/requests.log" | grep -c 'POST')" = 3
+expect_status "the last question is the list" 0 test "$(grep '^POST' "$door_dir/requests.log" | tail -n 1 | sed 's/.*page=//')" = "List: must-cover"
+expect_status "the list entry is reviewed" 0 test "$(status_of must-cover)" = reviewed
+expect_status "the list entry holds the crew's answer" 0 grep -q 'Found one passage' "$outdir/pages/must-cover.md"
+reset_door
+set_door garbage-for "List: must-cover"
+run_cover >/dev/null
+expect_status "a crew that answers garbage to the list is no usable answer, the pages stay reviewed" 0 test "$(status_of must-cover)|$(status_of /a/)" = "no usable answer|reviewed"
+reset_door
+printf '# Docs to cover\n\nNo item yet.\n' >"$work/empty-cover.md"
+run_cover "$work/empty-cover.md" >/dev/null
+expect_status "a list with no item is skipped and asks nothing about it" 0 test "$(status_of must-cover)|$(posts)" = "skipped|2"
+reset_door
+run_cover "$work/none.md" >/dev/null
+expect_status "a missing list file asks nothing and records nothing" 0 test "$(jq '[.[] | select(.page == "must-cover")] | length' "$outdir/findings.json")|$(posts)" = "0|2"
+reset_door
+set_door ready false
+run_cover >/dev/null
+expect_status "a crew that is not Ready is not asked the list either" 0 test "$(posts)" = 0
 
 # Usage and configuration.
 expect_status "a missing selection file is a usage error" 2 "$here/review.sh" --pages "$work/none" --preview "$preview" --out "$work/o3"
