@@ -43,7 +43,8 @@ verify-checks:
 	PATH="$(TAPE_BIN):$$PATH" scripts/check-tapes.sh --validate
 	scripts/release.test.sh
 	scripts/install-check-tools.test.sh
-	scripts/check-style.test.sh && scripts/check-style.sh
+	scripts/check-style.test.sh && scripts/check-style.sh content README.md
+	scripts/docs-review/select-pages.test.sh && scripts/docs-review/review.test.sh
 	scripts/install-release-actions.test.sh
 	scripts/install-release-actions.sh "$(RELEASE_ACTIONS_DIR)"
 	scripts/install-check-tools.sh "$(TAPE_BIN)" gitleaks
