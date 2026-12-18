@@ -4,28 +4,34 @@
 # advisory: whatever the crew says, or fails to say, is a result in the findings and the exit status
 # is 0. A crew that is not Ready ends the run at once with "not run" and the reason (the Ready state is
 # read once through the door; nothing polls and nothing waits on a timer).
-#   scripts/docs-review/review.sh --pages FILE --preview DIR --out DIR [--summary FILE]
+#   scripts/docs-review/review.sh --pages FILE --preview DIR --out DIR [--summary FILE] [--must-cover FILE]
 # FILE is the output of select-pages.sh; DIR (preview) holds the downloaded preview (DIR/<path>/index.html).
 # Writes OUT/findings.json (one entry per page: page, source, status, reason, answer), OUT/pages/*.md
 # (one Markdown file per page) and OUT/summary.md, and appends the summary to --summary when given
 # (the job summary). Never writes a workflow command or an annotation: the crew's text goes to files.
-# Env: DOCS_REVIEW_MAX_CHARS (a section's largest size, default 12000). The door's env is door-client.sh's.
+# With --must-cover FILE (docs-review/must-cover.md: one "- **Title.** Sentence." line per item) one more
+# question follows the page reviews: whether the reviewed pages cover each item. It is an entry named
+# must-cover, advisory like the rest; a list with no item is skipped.
+# Env: DOCS_REVIEW_MAX_CHARS (a section's largest size, default 12000), DOCS_REVIEW_COVER_CHARS (the most
+# page text one must-cover question carries, default 60000; later pages are left out and the answer says so). The door's env is door-client.sh's.
 # Exit: 0 whatever the crew says; 2 usage.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-pages="" preview="" out="" summary=""
+pages="" preview="" out="" summary="" cover=""
 while (($# > 0)); do
   case "$1" in
     --pages) pages="${2:?}"; shift 2 ;;
     --preview) preview="${2:?}"; shift 2 ;;
     --out) out="${2:?}"; shift 2 ;;
     --summary) summary="${2:?}"; shift 2 ;;
+    --must-cover) cover="${2:?}"; shift 2 ;;
     *) pages=""; break ;;
   esac
 done
 [[ -f "$pages" && -n "$preview" && -n "$out" ]] || { echo "usage: review.sh --pages FILE --preview DIR --out DIR [--summary FILE]" >&2; exit 2; }
 max="${DOCS_REVIEW_MAX_CHARS:-12000}"
+cover_max="${DOCS_REVIEW_COVER_CHARS:-60000}"
 mkdir -p "$out/pages" "$out/entries"
 md="$out/summary.md"
 client="$here/door-client.sh"
@@ -98,6 +104,36 @@ review_page() {
   entry "$url" "$source" reviewed "" "$answers"
 }
 
+# cover_question ITEMS PAGES_FILE_LIST: the must-cover question: the items, then the text of each reviewed page.
+cover_question() {
+  local items="$1" size=0 left=0 line url source html text
+  printf 'Check that the documentation covers each item of this list.\nList: must-cover\n\nItems:\n%s\n\nPages:\n' "$items"
+  while IFS=$'\t' read -r line; do
+    IFS=$'\t' read -r url source <<<"$line"
+    html="${preview%/}${url}index.html"
+    [[ -f "$html" ]] || continue
+    text="$("$here/page-text.sh" "$html" 2>/dev/null || true)"
+    [[ -n "$text" ]] || continue
+    if ((size + ${#text} > cover_max)); then left=$((left + 1)); continue; fi
+    size=$((size + ${#text}))
+    printf '\n### %s\n\n%s\n' "$url" "$text"
+  done < <(printf '%s\n' "${todo[@]}")
+  if ((left > 0)); then printf '\n(%s further page(s) were left out for size; items found nowhere above may be on them.)\n' "$left"; fi
+}
+
+# must_cover: asks whether the reviewed pages cover each item of the list, and records the result.
+must_cover() {
+  local items reply
+  [[ -n "$cover" && -f "$cover" ]] || return 0
+  items="$(grep '^- ' "$cover" || true)"
+  if [[ -z "$items" ]]; then entry must-cover "$cover" skipped "the list holds no item" ""; return 0; fi
+  if ! reply="$(cover_question "$items" | "$client" ask 2>"$out/cover-reason")"; then
+    entry must-cover "$cover" "no usable answer" "$(head -c 300 "$out/cover-reason")" ""
+    return 0
+  fi
+  entry must-cover "$cover" reviewed "" "$reply"
+}
+
 # render: the summary and one Markdown file per page, from the entries.
 render() {
   local file url status
@@ -147,6 +183,7 @@ for line in "${todo[@]}"; do
   IFS=$'\t' read -r url source <<<"$line"
   review_page "$url" "$source"
 done
+must_cover
 say ""
 render
 finish
