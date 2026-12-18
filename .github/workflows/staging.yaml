@@ -318,7 +318,6 @@ jobs:
           fetch-depth: 0
 
       - name: Wait until the preview serves the candidate
-        if: ${{ !cancelled() }}
         uses: ./.github/actions/wait-for-preview
         with:
           commit: ${{ needs.plan.outputs.candidate }}
@@ -326,13 +325,11 @@ jobs:
           label: the preview
 
       - name: Download the preview's pages
-        if: ${{ !cancelled() }}
         env:
           PREVIEW_URL: ${{ vars.PREVIEW_URL }}
         run: scripts/fetch-site.sh "${PREVIEW_URL}" "${RUNNER_TEMP}/preview"
 
       - name: Select the pages changed since the last final docs release
-        if: ${{ !cancelled() }}
         env:
           CANDIDATE: ${{ needs.plan.outputs.candidate }}
         run: |
@@ -343,7 +340,6 @@ jobs:
       # The crew's Ready state is read once through the door; a crew that is not Ready ends the review with
       # "not run" and exit 0. The crew's words go to files and the job summary, never to the log.
       - name: Ask the docs review crew
-        if: ${{ !cancelled() }}
         env:
           # The review Moot's door Service (every Moot's door is moot-door in the Moot's namespace), plain HTTP on port 80 inside the cluster.
           DOCS_REVIEW_URL: http://moot-door.docs-review.svc.cluster.local
