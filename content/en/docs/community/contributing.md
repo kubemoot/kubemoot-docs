@@ -128,6 +128,20 @@ and `simply`, and the adopted Google and Microsoft rules for passive voice, futu
 first person plural, Latin abbreviations, sentence length, heading case and inclusive
 language. Run `scripts/check-style.sh` to see both.
 
+## The docs review
+
+Before a docs publish the steward can ask a Kubemoot crew, the docs review crew, to read the
+pages that changed since the last final docs release. The crew works from what a reader
+notices, such as a summary that restates what was just said, a stack of balanced pairs or a
+promise to explain instead of the explanation. For each passage that reads as generated it
+quotes the passage, says what gives it away and offers a plain rewrite.
+
+The review is advisory. The `docs-review` job of the Staging workflow runs only when someone
+sets the `docs_review` input, it is not part of the Staging verdict, and it posts nothing on a
+pull request. The findings are the job summary and the `docs-review-findings` artifact, and
+the writer decides what to change. The job asks as the runner's own ServiceAccount, so it
+holds no secret. When the crew is not Ready the job says so and ends.
+
 ## Conventions a reviewer looks for
 
 - **Prompts in ADL.** Agent prompt text lives in `PromptModule` resources written in

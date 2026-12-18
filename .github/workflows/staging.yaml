@@ -7,7 +7,10 @@
 #                   license record of every image and font
 #   preview-quality on the preview once it serves the candidate: HTML validation, third-party
 #                   loads, accessibility (axe, WCAG 2.2 AA), Lighthouse CI and the security headers
-# All are selected by default: that is the full run. A check can be run alone, for a branch or a
+#   docs-review     advisory (off by default, input docs_review): the docs review crew reads the pages
+#                   changed since the last final docs release and the findings go to the job summary
+#                   and an artifact. It is in no verdict: it never fails the run and never records a status.
+# All the others are selected by default: that is the full run. A check can be run alone, for a branch or a
 # tag, by narrowing it:
 #   gh workflow run staging.yaml --ref agent/x -f codeql_languages=javascript-typescript,actions -f preview_checks=false
 # The result is recorded on the commit as a commit status. A full run records "staging", the
@@ -29,6 +32,10 @@ on:
         description: Run the checks against the docs preview (the full run does)
         type: boolean
         default: true
+      docs_review:
+        description: Ask the docs review crew to read the changed pages (advisory, for the planned accelerator window; needs preview_checks)
+        type: boolean
+        default: false
 
 concurrency:
   group: staging-${{ github.ref }}
@@ -267,6 +274,102 @@ jobs:
         env:
           PREVIEW_URL: ${{ vars.PREVIEW_URL }}
         run: scripts/check-headers.sh "${PREVIEW_URL}"
+
+  # The docs review: the docs review crew (a Kubemoot crew in its own Moot, kubemoot/crews) reads the
+  # pages changed since the last final docs release, one question per page in sequence, and the findings
+  # go to the job summary and the docs-review-findings artifact. It is advisory: it is not among the needs
+  # of the record job, so it never reaches the verdict, and nothing the crew says fails it. The caller
+  # is this runner pod's own ServiceAccount (its token is read when the review runs; the door checks it
+  # with a TokenReview and a Role grants `get` on that one crew), so the job holds no secret. The logic
+  # is in scripts/docs-review/ with its tests.
+  docs-review:
+    needs: plan
+    if: inputs.docs_review && inputs.preview_checks
+    runs-on: homelab-runners
+    timeout-minutes: 240
+    permissions:
+      contents: read
+    env:
+      SITE_LABEL: the preview
+    steps:
+      # First, so no log of this job shows the addresses (neither is public).
+      - name: Mask the preview and door addresses
+        env:
+          PREVIEW_URL: ${{ vars.PREVIEW_URL }}
+          DOCS_REVIEW_URL: ${{ vars.DOCS_REVIEW_URL }}
+        run: |
+          [ -n "${PREVIEW_URL}" ] || { echo "::error::the repository variable PREVIEW_URL is not set"; exit 1; }
+          echo "::add-mask::${PREVIEW_URL}"
+          [ -z "${DOCS_REVIEW_URL}" ] || echo "::add-mask::${DOCS_REVIEW_URL}"
+
+      - name: Checkout the commit being staged
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          fetch-tags: true
+
+      # The component docs (the kubemoot repository's docs/, public) for the range of kubemoot commits the docs tags record.
+      - name: Checkout the component docs
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kubemoot/kubemoot
+          path: component
+          sparse-checkout: docs
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Test the docs review scripts
+        run: |
+          scripts/docs-review/select-pages.test.sh
+          scripts/docs-review/review.test.sh
+
+      - name: Wait until the preview serves the candidate
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/wait-for-preview
+        with:
+          commit: ${{ needs.plan.outputs.candidate }}
+          base-url: ${{ vars.PREVIEW_URL }}
+          label: the preview
+
+      - name: Download the preview's pages
+        if: ${{ !cancelled() }}
+        env:
+          PREVIEW_URL: ${{ vars.PREVIEW_URL }}
+        run: scripts/fetch-site.sh "${PREVIEW_URL}" "${RUNNER_TEMP}/preview"
+
+      - name: Select the pages changed since the last final docs release
+        if: ${{ !cancelled() }}
+        env:
+          CANDIDATE: ${{ needs.plan.outputs.candidate }}
+        run: |
+          mkdir -p "${RUNNER_TEMP}/docs-review"
+          scripts/docs-review/select-pages.sh --candidate "${CANDIDATE}" --component-repo component >"${RUNNER_TEMP}/docs-review/pages.tsv"
+          echo "Selected $(grep -c '^review' "${RUNNER_TEMP}/docs-review/pages.tsv" || true) page(s)"
+
+      # The crew's Ready state is read once through the door; a crew that is not Ready ends the review with
+      # "not run" and exit 0. The crew's words go to files and the job summary, never to the log.
+      - name: Ask the docs review crew
+        if: ${{ !cancelled() }}
+        env:
+          DOCS_REVIEW_URL: ${{ vars.DOCS_REVIEW_URL }}
+          DOCS_REVIEW_INSECURE: '1'
+        run: |
+          if [ -z "${DOCS_REVIEW_URL}" ]; then
+            mkdir -p docs-review-findings
+            echo "Docs review not run: the repository variable DOCS_REVIEW_URL (the review Moot's door) is not set." | tee docs-review-findings/summary.md >>"$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          scripts/docs-review/review.sh --pages "${RUNNER_TEMP}/docs-review/pages.tsv" \
+            --preview "${RUNNER_TEMP}/preview" --out docs-review-findings --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the findings
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-review-findings
+          path: docs-review-findings
+          if-no-files-found: ignore
 
   # Records the verdict on the commit. A full run records "staging"; a subset "staging/partial".
   record:

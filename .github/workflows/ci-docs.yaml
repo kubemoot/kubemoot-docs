@@ -32,6 +32,8 @@ on:
       - 'scripts/check-site*.sh'
       - 'scripts/check-tapes.sh'
       - 'scripts/check-style*.sh'
+      - 'scripts/style-fixtures/**'
+      - 'scripts/docs-review/**'
       - 'scripts/check-public-safety*.sh'
       - 'scripts/install-release-actions*.sh'
       - 'scripts/check-markdown*.sh'
