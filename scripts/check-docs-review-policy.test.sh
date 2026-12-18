@@ -99,6 +99,16 @@ t="$(tree advisory-record-needs)"; yedit "$t" '.jobs.record.needs += ["docs-revi
 only_case advisory-record-needs docs-prose-review-is-advisory/job-in-record-needs
 t="$(tree advisory-exit)"; yedit "$t" '.jobs.docs-review.steps += [{"run": "grep -q finding f || exit 1"}]'
 only_case advisory-exit docs-prose-review-is-advisory/step-exits-non-zero
+t="$(tree advisory-exit-var)"; yedit "$t" '.jobs.docs-review.steps += [{"run": "scripts/x.sh; rc=$?; exit $rc"}]'
+only_case advisory-exit-var docs-prose-review-is-advisory/step-exits-non-zero
+t="$(tree advisory-exit-quoted)"; yedit "$t" '.jobs.docs-review.steps += [{"run": "scripts/x.sh; exit \"${CODE}\""}]'
+only_case advisory-exit-quoted docs-prose-review-is-advisory/step-exits-non-zero
+t="$(tree advisory-or-exit)"; yedit "$t" '.jobs.docs-review.steps += [{"run": "scripts/x.sh || exit"}]'
+only_case advisory-or-exit docs-prose-review-is-advisory/step-exits-non-zero
+t="$(tree advisory-false)"; yedit "$t" '.jobs.docs-review.steps += [{"run": "echo checking\nfalse"}]'
+only_case advisory-false docs-prose-review-is-advisory/step-exits-non-zero
+t="$(tree advisory-return)"; yedit "$t" '.jobs.docs-review.steps += [{"run": "check() { return 2; }; check"}]'
+only_case advisory-return docs-prose-review-is-advisory/step-exits-non-zero
 t="$(tree advisory-artifact-read)"; yedit "$t" '.jobs.record.steps += [{"uses": "actions/download-artifact@0000000000000000000000000000000000000000", "with": {"name": "docs-review-findings"}}]'
 only_case advisory-artifact-read docs-prose-review-is-advisory/output-read-elsewhere
 t="$(tree advisory-result-read)"; yedit "$t" '.jobs.record.steps += [{"run": "echo ${{ needs.docs-review.result }}"}]'
@@ -115,7 +125,7 @@ only_case advisory-no-job docs-prose-review-is-advisory/nothing-read docs-review
 # Near misses the rules allow: a clean exit, the checkout's persist-credentials, a secret in another job, a
 # comment in the job's own words.
 t="$(tree near-miss)"
-yedit "$t" '.jobs.docs-review.steps += [{"run": "echo done; exit 0"}]'
+yedit "$t" '.jobs.docs-review.steps += [{"run": "echo done; exit 0"}, {"run": "scripts/x.sh || exit 0"}, {"run": "echo falsehood; echo a_false_b"}]'
 yedit "$t" ".jobs.record.steps += [{\"run\": \"echo\", \"env\": {\"ANOTHER\": \"\${{ ${sec}.OTHER }}\"}}]"
 yedit "$t" '.jobs.docs-review.steps += [{"name": "A comment about the review", "run": "echo reviewing"}]'
 expect_status "a clean exit, a secret in another job and a persist-credentials key pass" 0 "$check" "$t"

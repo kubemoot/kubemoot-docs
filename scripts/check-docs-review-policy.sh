@@ -33,7 +33,7 @@ check_advisory() {
   local out
   out="$(q '(.jobs.record.needs // []) | (if type == "string" then [.] else . end) | index($job) // empty')"
   [[ -z "$out" ]] || fail "$advisory/job-in-record-needs" "the docs review job is among the needs of the record job, so it reaches the verdict"
-  out="$(q '[.jobs[$job].steps[] | select((.run // "") | test("add-mask") | not) | .run // empty | select(test("exit +[1-9]"))] | length')"
+  out="$(q '[.jobs[$job].steps[] | select((.run // "") | test("add-mask") | not) | .run // empty | select(test("exit +[1-9]|exit +\"?[$]|[|][|] *exit( *$| *[;&)}])|(^|[\n;&|({]) *false *($|[\n;&|)}])|return +[1-9]"))] | length')"
   [[ "$out" == 0 ]] || fail "$advisory/step-exits-non-zero" "a step of the docs review job ends the run with a non-zero exit"
   out="$(q '[.jobs | to_entries[] | select(.key != $job) | select(tostring | test("needs\\." + $job + "|docs-review-findings"))] | length')"
   [[ "$out" == 0 ]] || fail "$advisory/output-read-elsewhere" "another job reads the docs review job's result or its findings artifact"
