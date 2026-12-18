@@ -190,7 +190,7 @@ crews switch to it, and the results will be published.
 
 **Today:** a crew is a harness made of harnesses (see
 [The Table and the Harnesses](../../concepts/the-table-and-the-harnesses/)). Its guides
-are ADL rules, the consensus archetype (`consent-3`), and skills; its sensors are signals, gap
+are ADL rules, the crew's archetype (`panel`), and skills; its sensors are signals, gap
 detection, and fitness functions. A compute agent runs code it writes in a sandbox for
 counting, sorting, and filtering. In the other direction, an agent harness such as
 Claude Code can already use a whole crew as one tool through the
@@ -257,8 +257,8 @@ accounting, and a circuit breaker the prerequisites, not afterthoughts.
 
 ## Consensus archetypes declared, not coded
 
-**Today:** the `MootArchetype` CRD ([reference](../../reference/mootarchetype/)) declares the
-scheduling phases and signals that `CrewSchedulingPolicy` rules use to pick a model per phase, and the consensus archetype (`consent-3`) ships with the operator. The archetype also
+**Today:** the `CrewArchetype` CRD ([reference](../../reference/crewarchetype/)) declares the
+scheduling phases and signals that `CrewSchedulingPolicy` rules use to pick a model per phase, and the `panel` archetype ships with the operator beside the `MootArchetype` `commons` ([reference](../../reference/mootarchetype/)). The archetype also
 declares who reviews: `review.convene` is `all` or `domain`, and `fallback` says what happens
 when no analyst matches. Agents declare the subject areas they work in with `spec.domains`
 ([Agent reference](../../reference/agent/#specdomains)). An archetype can also have the moot

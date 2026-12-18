@@ -104,12 +104,12 @@ declares, group by group:
 
 - the **Crew**,
 - its **Agents**, each with its role and capabilities,
-- the **Prompts** (PromptModules) the agents compose, in order, marked ADL or prose,
+- the **Prompts** (PromptModules) the agents compose, one per markdown file (`CREW.md`, `AGENT.md`) and grouped by layer,
 - **Skills**,
 - the **Models** the source declares, if any (a scaffolded crew declares none, because the
   cluster's catalog supplies them),
 - **RAG Sources**, **MCP Servers**, and the **Tools** the agents enable,
-- **Policies**: the scheduling policy and the archetype it runs,
+- **Policies**: the scheduling policy, and the **archetype** the crew runs on,
 - **Notifications**,
 - **Fitness Scenarios**, from the `fitness/` folder,
 - then its deployments. A new crew shows **not deployed**.
@@ -130,10 +130,10 @@ dashboard.
 
 ## 3. Edit it
 
-Open `templates/crew.yaml` and give the crew a real description. Then open
-`templates/promptmodules.yaml` and change one rule in a specialist's PromptModule, or in
-the coordinator's `synthesis-prompt`, which shapes the final answer. For example, add
-`ALWAYS end with a one-line summary that starts "In short:"` to `synthesis-prompt`. Deploy
+Open `templates/crew.yaml` and give the crew a real description. Then open a prompt file
+under `prompts/`: a specialist's `AGENT.md`, or the coordinator's `AGENT.md`, which shapes
+the final answer. For example, add
+`ALWAYS end with a one-line summary that starts "In short:"` to the coordinator's `AGENT.md`. Deploy
 it (step 5), ask the crew `List the pods in this namespace`, and the answer ends with that
 line. To point the crew at a domain of your own, rewrite each specialist's resume in
 `templates/agents.yaml` and its tools in `templates/tools.yaml`.

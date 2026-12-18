@@ -87,9 +87,10 @@ nothing in it says *none*; hover a group for the rule that puts an object in it.
 - **Agents**: the Agents labeled `kubemoot.ai/crew` with the crew, each with its
   discussion role, the capabilities it asks the scheduler for (never a model name), and
   whether it is ready.
-- **Prompts**: the PromptModules the agents name in `promptRefs`, in composition order,
-  each marked ADL or prose, with the agents that use it. A module an agent names that the
-  cluster lacks shows as missing.
+- **Prompts**: the PromptModules the agents name in `promptRefs`, grouped by layer, each
+  one prompt file (`CREW.md`, `AGENT.md`) with the agents that use it. A module an agent
+  names that the cluster lacks shows as missing. See
+  [Prompt Layers](../../../concepts/prompt-layers/).
 - **Skills** labeled with the crew, in order.
 - **Models**: the Models in the crew's namespace, if any, then the ModelServers they run
   on (looked up in the crew's namespace, then `kubemoot`). A crew states what it needs in
@@ -107,7 +108,7 @@ nothing in it says *none*; hover a group for the rule that puts an object in it.
   through the Kubernetes service proxy; when it cannot be read, the item says so. Click a
   tool for a read-only page with all of it.
 - **Policies**: the CrewSchedulingPolicy whose `crewRef` names the crew, and the
-  MootArchetype it runs. Hover a policy for what it governs.
+  CrewArchetype the crew runs on (`Crew.spec.archetype`). Hover a policy for what it governs.
 - **Notifications**: the NotificationSinks in the namespace that fire for the crew's
   agents. The tooltip shows only the webhook's host.
 - **Fitness**: the scenarios deployed with the crew, then its past runs. See
