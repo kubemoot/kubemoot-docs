@@ -45,6 +45,7 @@ verify-checks:
 	scripts/install-check-tools.test.sh
 	scripts/check-style.test.sh && scripts/check-style.sh content README.md
 	scripts/docs-review/select-pages.test.sh && scripts/docs-review/review.test.sh
+	scripts/check-docs-review-policy.test.sh && scripts/check-docs-review-policy.sh
 	scripts/install-release-actions.test.sh
 	scripts/install-release-actions.sh "$(RELEASE_ACTIONS_DIR)"
 	scripts/install-check-tools.sh "$(TAPE_BIN)" gitleaks
