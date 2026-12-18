@@ -4,7 +4,8 @@
 # files CLAUDE.md, AGENTS.md and README.md are never documentation, at any depth). The check fails on
 #   - a page under PUBLIC_DIR (HTML, or a Markdown copy) with no expected source, and
 #   - a path under PUBLIC_DIR, or a file's content, that names an agent or memory file: CLAUDE.md, AGENTS.md,
-#     MEMORY.md, .claude, or a memory/ directory (a path only), compared without case.
+#     MEMORY.md, .claude, or a memory/ directory (a path only), compared without case; the one exception is
+#     the lower-case name memory.md in content, a prompt file the operator chart ships.
 # Alias redirect pages, the generated taxonomy pages and 404.html are not pages of a source.
 #   scripts/check-mount-exclusions.sh PUBLIC_DIR [CONTENT_DIR [DOCS_DIR]]
 # Exit: 0 every page has a source and no agent file is published, 1 one is published, 2 a run error.
@@ -56,7 +57,9 @@ while IFS= read -r -d '' file; do
     complain "published path names an agent or memory file: ${rel}"
   fi
 done < <(find "$public" -mindepth 1 -print0)
-mapfile -t named < <(grep -rliP '(?<![\w.-])(claude|agents|memory)\.md(?![\w-])|(?<![\w])\.claude(?![\w-])' "$public" || true)
+# The lower-case name memory.md is a prompt file the operator chart ships (documented in a table of its
+# files); the agent memory file is MEMORY.md, which stays refused in every other case.
+mapfile -t named < <(grep -rlP '(?<![\w.-])(?!memory\.md)(?i:claude|agents|memory)\.md(?![\w-])|(?i:(?<![\w])\.claude(?![\w-]))' "$public" || true)
 for file in "${named[@]}"; do complain "published content names an agent or memory file: ${file#"$public"/}"; done
 
 # Every page needs a source.
