@@ -33,6 +33,11 @@ expect_status "brand Crew Forge fails" 1 "$here/check-style.sh" "$(page brand2 '
 expect_status "production-grade fails" 1 "$here/check-style.sh" "$(page prod 'The homelab is production-grade.')"
 expect_status "master fails" 1 "$here/check-style.sh" "$(page master 'The master node.')"
 expect_status "git master reference passes" 0 "$here/check-style.sh" "$(page gitmaster 'Rename git master to main, and the master branch too.')"
+# A README is checked like a page (the Makefile and the Short CI pass it beside content).
+mkdir -p "$work/readme"
+printf '# Repo\n\nA crew %s a team.\n' "$em" >"$work/readme/README.md"
+expect_status "a README with an em dash fails" 1 "$here/check-style.sh" "$work/readme/README.md"
+expect_status "a README and a page are checked together" 1 "$here/check-style.sh" "$(page together 'A fine page.')" "$work/readme/README.md"
 expect_status "GPU is a warning only" 0 "$here/check-style.sh" "$(page gpu 'The GPU is busy.')"
 expect_status "code block is skipped" 0 "$here/check-style.sh" "$(page code "${fence}
 a ${em} b, honestly
