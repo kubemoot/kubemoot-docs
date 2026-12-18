@@ -27,6 +27,27 @@ spec:
 
 The calling crew's agents reach the other crew with the `ask_crew` tool, which goes through the Moot's door as the person who asked.
 
+## Who decides
+
+Two checks decide, and both must pass:
+
+- The Moot's policy: `spec.peers` is on and lists the pair, and the call stays within `maxDepth`, `maxCallsPerThread` and the chain without a repeated crew.
+- The callee's asker rule: the door applies the second crew's rule to the person who asked, with the same check a direct ask meets. A person who may not ask the second crew does not reach it through the first. The calling crew reads the refusal as a message and answers with what it has.
+
+The call is a new thread in the person's conversation, so stop, pause, resume, delete and export reach every crew's thread of it.
+
+## Incognito conversations
+
+A conversation asked incognito is incognito on the second crew. The door gives the callee no person scope, so the callee reads and writes nothing about the person in memory.
+
+## What the door stores
+
+The door keeps who asked while the conversation has an open thread: the hashed person id, whether the conversation is incognito, and when the person's token expires. It stores no issuer, subject, groups, credential or question text, and deletes the record when the crew's last thread of the conversation closes or the conversation is erased.
+
+## After a restart
+
+A restarted door reads those records again, but a hash and an expiry cannot show that the person may still use the crew. On a door that verifies callers, a call made from a resumed record is refused, and the person asks once more: the new question brings a fresh token and is checked in full. A door that verifies no one resumes the call.
+
 ## Read more
 
 - [Crews as Peers](../../concepts/crews-as-peers/): the path through the door, the person's own rule, the depth and cycle limits, the lineage, and what a refusal looks like.
