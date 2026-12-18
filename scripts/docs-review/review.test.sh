@@ -35,6 +35,12 @@ printf '<html><body><main><p>%s</p><p>%s</p><p>%s</p></main></body></html>' "$(p
 printf '<main><p>Tom &amp; Jerry &lt;run&gt;</p><script>var x = 1;</script><pre>hidden</pre><p>Second <code>inline</code> text</p></main>' >"$preview/markup/index.html"
 
 expect_status "page text keeps the prose and drops the menu, footer, code and scripts" 0 test "$("$here/page-text.sh" "$preview/markup/index.html")" = "$(printf 'Tom & Jerry <run>\n\nSecond inline text')"
+printf '<main><p>Kept paragraph.</p><pre>never closed code' >"$preview/markup/unclosed-pre.html"
+expect_status "an unclosed code block is dropped to the end and the prose before it is kept" 0 test "$("$here/page-text.sh" "$preview/markup/unclosed-pre.html")" = "Kept paragraph."
+printf '<main><p>Kept paragraph.</p><p>Text with <b unclosed tag and more' >"$preview/markup/unclosed-tag.html"
+expect_status "an unclosed tag ends the text without losing what came before" 0 test "$("$here/page-text.sh" "$preview/markup/unclosed-tag.html")" = "$(printf 'Kept paragraph.\n\nText with')"
+printf '<html><main><p>No closing main.</p>' >"$preview/markup/unclosed-main.html"
+expect_status "an unclosed main element reads to the end" 0 test "$("$here/page-text.sh" "$preview/markup/unclosed-main.html")" = "No closing main."
 expect_status "a page of only code has no text" 0 test -z "$("$here/page-text.sh" "$preview/code/index.html")"
 expect_status "page text without a file is a usage error" 2 "$here/page-text.sh" "$work/none.html"
 
@@ -105,6 +111,15 @@ expect_status "a door that refuses the token is not run, exit 0" 0 run_review
 expect_status "a refused token says so" 0 grep -q 'HTTP 401' "$outdir/summary.md"
 expect_status "an unreachable door is not run, exit 0" 0 env DOCS_REVIEW_URL="http://127.0.0.1:9" "$here/review.sh" --pages "$pages" --preview "$preview" --out "$work/out2"
 expect_status "an unreachable door says it could not be reached" 0 grep -q 'could not be reached' "$work/out2/summary.md"
+
+# A missing token file or door address is its own "Not run" line, apart from a crew that is not ready.
+reset_door
+{ row review /a/ x; } >"$pages"
+expect_status "a missing token file is not run, exit 0" 0 env DOCS_REVIEW_TOKEN_FILE="$work/no-token" "$here/review.sh" --pages "$pages" --preview "$preview" --out "$work/o4"
+expect_status "a missing token file is its own line" 0 grep -q '^Not run: no ServiceAccount token at '"$work"'/no-token\.$' "$work/o4/summary.md"
+expect_status "a missing token file is not said as a crew that is not ready" 1 grep -q 'not ready' "$work/o4/summary.md"
+expect_status "no door address is not run, exit 0" 0 env -u DOCS_REVIEW_URL "$here/review.sh" --pages "$pages" --preview "$preview" --out "$work/o5"
+expect_status "no door address is its own line" 0 grep -q '^Not run: DOCS_REVIEW_URL' "$work/o5/summary.md"
 
 # No review line: nothing is asked.
 reset_door
