@@ -125,6 +125,30 @@ in the interest of giving crews the best accelerator and model resources in the 
 Beyond the cluster, rented cloud accelerators reached as model servers, so a crew can borrow
 capacity it does not own. Adding an engine means writing one adapter, not reworking a crew.
 
+## Dynamic Resource Allocation
+
+**Today:** Kubemoot does not use Kubernetes Dynamic Resource Allocation (DRA). A model server
+pod requests its accelerator through the device plugin, and the operator reads the accelerator
+model from vendor node labels when the engine and the accelerator metrics do not name it. The
+layering and today's behavior are in
+[Dynamic Resource Allocation](../../architecture/scheduler/#dynamic-resource-allocation).
+
+**Direction:** DRA decides which device a pod gets, once, at pod start; the Kubemoot scheduler
+keeps deciding which model server answers each call. Kubemoot's minimum stays Kubernetes 1.35,
+and it uses features of later releases only where a cluster has them.
+
+- Discover accelerators by capability (memory, model, features) from `ResourceSlice` objects
+  where a cluster runs a DRA driver. This removes the per-vendor label list and fits the rule
+  that an accelerator is described by capability, never by vendor.
+- Model servers that Kubemoot places request a device by capability through a `ResourceClaim`.
+- DRA preemption (alpha in Kubernetes 1.38) as a possible basis for priority between Moots,
+  once it is beyond alpha.
+
+Partitioning (Kubernetes 1.38 made device partitioning stable) pays off on datacenter
+accelerators with partition support such as MIG, not on consumer cards without it. Agent
+Substrate plans GPU checkpoint and restore on DRA; that applies to agents that hold a device,
+and Kubemoot's agents call model servers instead.
+
 ## MCP sources from public and private registries
 
 **Today:** an `MCPCatalog` resource ([reference](../../reference/mcpgateway-guide/#mcpcatalog))
