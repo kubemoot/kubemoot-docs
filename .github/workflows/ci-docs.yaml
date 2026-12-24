@@ -117,7 +117,7 @@ jobs:
       # The Markdown checks (markdownlint-cli2, cspell) are npm packages that need the Node
       # version in .nvmrc; the build-site action sets up the same Node again for the build.
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: site/.nvmrc
           package-manager-cache: false
