@@ -42,6 +42,11 @@ expect_status "an unclosed tag ends the text without losing what came before" 0 
 printf '<html><main><p>No closing main.</p>' >"$preview/markup/unclosed-main.html"
 expect_status "an unclosed main element reads to the end" 0 test "$("$here/page-text.sh" "$preview/markup/unclosed-main.html")" = "No closing main."
 expect_status "a page of only code has no text" 0 test -z "$("$here/page-text.sh" "$preview/code/index.html")"
+mkdir -p "$preview/table" "$preview/entities"
+printf '<main><table>\n<tr>\n<th>Field</th>\n<th>Type</th>\n</tr>\n<tr><td>relayContext</td><td>bool</td><td></td><td>Keep</td></tr>\n</table></main>' >"$preview/table/index.html"
+expect_status "the cells of a table row are separated and rows stay apart" 0 test "$("$here/page-text.sh" "$preview/table/index.html")" = "$(printf 'Field | Type\n\nrelayContext | bool | | Keep')"
+printf '<main><p>It&rsquo;s &lsquo;a&rsquo; &ldquo;b&rdquo;&hellip; 1&ndash;2&mdash;3 &#43;&#x2B; &#8217; &amp;rsquo; &unknown; &#0;</p></main>' >"$preview/entities/index.html"
+expect_status "named and numeric entities are decoded once, and unknown ones are kept" 0 test "$("$here/page-text.sh" "$preview/entities/index.html")" = "$(printf 'It\xe2\x80\x99s \xe2\x80\x98a\xe2\x80\x99 \xe2\x80\x9cb\xe2\x80\x9d\xe2\x80\xa6 1\xe2\x80\x932\xe2\x80\x943 ++ \xe2\x80\x99 &rsquo; &unknown; &#0;')"
 expect_status "page text without a file is a usage error" 2 "$here/page-text.sh" "$work/none.html"
 
 # row KIND PATH SOURCE: one line of a selection.
