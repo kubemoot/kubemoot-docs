@@ -29,7 +29,8 @@ must be audited by name, or when it changes something. See
 ## Example
 
 The `cluster-shell` agent of
-[`homelab-shell-crew`](https://github.com/kubemoot/crews/tree/main/homelab-shell-crew):
+[`homelab-shell-crew`](https://github.com/kubemoot/crews/tree/main/homelab-shell-crew),
+abridged, with `triageSummary` cut short:
 
 ```yaml
 apiVersion: kubemoot.ai/v1alpha1
@@ -57,7 +58,15 @@ spec:
 
 The chart also renders the `shell-reader-mcp` server, its ServiceAccount and RBAC, the
 egress policy, the gateway, and the coordinator that briefs this agent. Install it under a
-sandboxed runtime:
+sandboxed runtime.
+
+`kubernetesAccess.clusterWide=true` lets everyone the Moot's door admits read, through the
+agent, every ConfigMap and pod log in the cluster. The Moot in the chart's README admits
+administrators only. To narrow the reads, list namespaces in `kubernetesAccess.namespaces`
+instead.
+
+On Cilium, the default (`shellReader.apiServer.cilium=true`) renders a CiliumNetworkPolicy
+for the API server:
 
 ```bash
 kubectl create namespace shell
@@ -68,6 +77,14 @@ helm upgrade --install shell \
   --set 'kubernetesAccess.clusterWide=true' \
   --set shellReader.runtimeClassName=gvisor \
   --set shellReader.prometheusUrl=http://<service>.<namespace>:9090
+```
+
+On another CNI, turn that off and give the API server's address ranges. Add these to the same
+command:
+
+```bash
+  --set shellReader.apiServer.cilium=false \
+  --set 'shellReader.apiServer.cidrs={<api-server-address>/32}'
 ```
 
 The crew also needs a [Moot](../../reference/moot/) in its namespace and the rest listed in
@@ -88,6 +105,9 @@ may ask the crew.
 - The shell has one identity for everyone who asks the crew. Each person reads what the
   account reads.
 - RBAC and the egress policy are the controls. The set of installed programs is not one.
+- The chart's policy lets the sandbox reach DNS, the API server, and Prometheus, and nothing
+  else. It holds only where the CNI enforces network policy.
+- A program can read the account's token.
 - A program is stopped at its time limit and its output is capped.
 
 The [failure signals table](../../concepts/terminal-agent/#requirements-limits-and-failure-signals)

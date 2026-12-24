@@ -25,7 +25,7 @@ system the crew is about.
 
 ## Example
 
-`internet-search` from [`homelab-pilot-crew`](https://github.com/kubemoot/crews/tree/main/homelab-pilot-crew):
+`internet-search` from [`homelab-pilot-crew`](https://github.com/kubemoot/crews/tree/main/homelab-pilot-crew), abridged:
 
 ```yaml
 apiVersion: kubemoot.ai/v1alpha1

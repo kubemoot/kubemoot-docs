@@ -33,7 +33,7 @@ An advisor that declares no `domains` reviews every discussion, unless the
 ## Example
 
 `curator` from [`oguide-crew`](https://github.com/kubemoot/crews/tree/main/oguide-crew) ranks
-what the search agents found. It has no search tool:
+what the search agents found. It has no search tool. Abridged, with the triage prompt variable left out:
 
 ```yaml
 apiVersion: kubemoot.ai/v1alpha1
@@ -63,7 +63,7 @@ spec:
 ```
 
 The `k8s-advisor` of `homelab-pilot-crew` adds documentation, and also holds a few read tools
-and the compute sandbox so it can check a reported fact:
+and the compute sandbox so it can check a reported fact. Only the fields that differ are shown:
 
 ```yaml
 spec:
@@ -73,6 +73,10 @@ spec:
   domains: [kubernetes, k8s, helm]
   ragSources:
     - name: kubectl-reference
+      topK: 2
+    - name: helm-reference
+      topK: 2
+    - name: talos-reference
       topK: 2
     - name: kubernetes-concepts
       topK: 3
