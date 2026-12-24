@@ -36,7 +36,8 @@ A Tooler's finding states what its calls found, followed by the stored results. 
 
 ## Example
 
-`k8s-nodes` from [`homelab-pilot-crew`](https://github.com/kubemoot/crews/tree/main/homelab-pilot-crew):
+`k8s-nodes` from [`homelab-pilot-crew`](https://github.com/kubemoot/crews/tree/main/homelab-pilot-crew), abridged, with
+`triageSummary` cut short:
 
 ```yaml
 apiVersion: kubemoot.ai/v1alpha1

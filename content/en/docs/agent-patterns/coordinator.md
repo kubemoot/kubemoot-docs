@@ -29,7 +29,9 @@ also set `KUBEMOOT_GATEWAY_ENABLED=false`, so the coordinator's model calls carr
 
 ## Example
 
-From [`homelab-shell-crew`](https://github.com/kubemoot/crews/tree/main/homelab-shell-crew):
+From [`homelab-shell-crew`](https://github.com/kubemoot/crews/tree/main/homelab-shell-crew), abridged. The
+chart also sets `KUBEMOOT_DISCUSS_TOOLER=false`, which the operator already sets from the
+role:
 
 ```yaml
 apiVersion: kubemoot.ai/v1alpha1

@@ -1,17 +1,18 @@
 ---
 title: "Onboarding agent"
 weight: 8
-description: "An agent that reacts to a capability gap by proposing an MCP server, which you review and apply."
+description: "An agent that only proposes: it reacts to a capability gap with an MCP server you review and apply."
 ---
-An **onboarding agent** listens for the coordinator's capability gap message and proposes an
-MCP server that could fill it. When the person replies `onboard <domain>`, it posts a
-proposed `MCPServer` manifest in the thread. It creates no resource.
+An **onboarding agent** only proposes. It creates nothing and searches no documentation.
+When the coordinator reports a capability gap, the agent posts a suggested MCP server in the
+thread, after the answer. When the person replies `onboard <domain>`, it posts an
+`MCPServer` manifest, which may name a different server from the one it suggested first.
 
 ## When to choose it
 
-Choose it for a crew whose questions outgrow its tools and whose operator will review a
-proposed manifest. The [Onboarding Guide](../../operating/onboarding-guide/) has the whole
-flow and the parts that stay manual.
+Choose it for a crew whose questions outgrow its tools and whose operator will check a
+proposal before applying it. The [Onboarding Guide](../../operating/onboarding-guide/) has
+the flow, the consent forms, and the manual steps.
 
 ## Configuration
 
@@ -48,16 +49,14 @@ spec:
 
 ## What Kubemoot does, and what you decide
 
-The coordinator publishes the gap, and, when the crew has an onboarding agent, ends the
-answer with the `onboard` reply hint. You review the proposal, apply the manifest, and create
-the Tooler that uses the new tools.
+Kubemoot reports the gap and gives the agent its instructions. You decide whether to apply
+the manifest, and you create the Tooler that uses the new tools.
 
 ## Limits and failure signals
 
-- A proposal comes from what the model knows, with no registry search. Check that the image
-  exists and that you trust it.
-- The agent's acknowledgement says it is setting up a Tooler. Nothing is created until you
-  apply a manifest.
-- It skips a gap where the agents reached their tools and got no usable answer. A gap caused
-  by a failing tool or backend still draws a proposal, so check the failing server first.
+- The agent's reply to `onboard` says it is setting up a Tooler and looking for
+  documentation. Neither happens.
+- A proposal is model text. Check that the image exists and that you trust it.
+- A gap caused by a failing tool or backend also draws a proposal, so check the failing
+  server first.
 - With `discussRole` unset, the agent is also a general member the coordinator can select.

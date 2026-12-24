@@ -20,8 +20,9 @@ roles.
 | [Onboarding agent](onboarding-agent/) | unset | none | no shipped crew |
 
 The example crews are charts in the [crews repository](https://github.com/kubemoot/crews).
-The YAML on these pages is taken from what those charts render, with Helm labels,
-annotations, keywords, and comments left out.
+The YAML on these pages is abridged from what those charts render. Helm labels, annotations,
+keywords, comments, and replica and port settings are left out, and each page says where it
+cuts more, such as a long `triageSummary`.
 
 Every agent declares what it can do in `spec.capabilities` and never names a model. Kubemoot
 [picks a model and an accelerator](../concepts/models-and-scheduling/) for each call.

@@ -21,12 +21,13 @@ When the other crew already stands and you know which one to ask, see
 | Agent | `discussRole: tooler`, `work: gather`, `enabledTools: [request_help, ask_crew]` |
 | MCPServer | the crew liaison as an `externalEndpoint`, with a projected token |
 | MCPGateway | a gateway that selects that server |
-| Moot | in the crew's namespace: peer calls allowed, `crews.formation.enabled`, and a [pool](../../reference/moot/#pool-limits-and-the-budget) of templates or definitions with a fitness baseline |
+| Moot | in the crew's namespace: peer calls allowed, `crews.formation.enabled`, and a [pool](../../reference/moot/#pool-limits-and-the-budget) of template agents, or of crew definitions, each definition with a fitness baseline |
 
 ## Example
 
 [`chat-crew`](https://github.com/kubemoot/crews/tree/main/chat-crew) adds the specialist when
-you set the chart value `recruitment.enabled` to `true`:
+you set the chart value `recruitment.enabled` to `true`. Abridged, with the model timeout
+variable left out:
 
 ```yaml
 apiVersion: kubemoot.ai/v1alpha1

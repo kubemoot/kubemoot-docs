@@ -30,7 +30,8 @@ settings.
 
 ## Example
 
-`compute` from [`homelab-pilot-crew`](https://github.com/kubemoot/crews/tree/main/homelab-pilot-crew):
+`compute` from [`homelab-pilot-crew`](https://github.com/kubemoot/crews/tree/main/homelab-pilot-crew), abridged, with
+`triageSummary` cut short:
 
 ```yaml
 apiVersion: kubemoot.ai/v1alpha1
