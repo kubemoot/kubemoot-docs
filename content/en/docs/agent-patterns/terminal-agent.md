@@ -65,14 +65,13 @@ agent, every ConfigMap and pod log in the cluster. The Moot in the chart's READM
 administrators only. To narrow the reads, list namespaces in `kubernetesAccess.namespaces`
 instead.
 
-On Cilium, the default (`shellReader.apiServer.cilium=true`) renders a CiliumNetworkPolicy
-for the API server:
+The crew is an experiment and has no published chart: install it from a checkout of the
+[crews repository](https://github.com/kubemoot/crews). On Cilium, the default
+(`shellReader.apiServer.cilium=true`) renders a CiliumNetworkPolicy for the API server:
 
 ```bash
 kubectl create namespace shell
-helm upgrade --install shell \
-  oci://ghcr.io/kubemoot/charts/homelab-shell-crew \
-  --version <version> \
+helm upgrade --install shell ./homelab-shell-crew \
   -n shell \
   --set 'kubernetesAccess.clusterWide=true' \
   --set shellReader.runtimeClassName=gvisor \
