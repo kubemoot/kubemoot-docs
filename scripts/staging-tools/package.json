@@ -5,9 +5,9 @@
   "description": "Tools of the Staging checks on the docs preview (accessibility, Lighthouse, HTML validation); pinned by package-lock.json and installed only by the Staging jobs",
   "type": "module",
   "devDependencies": {
-    "@lhci/cli": "0.17.0",
+    "@lhci/cli": "0.18.0",
     "axe-core": "4.14.1",
-    "html-validate": "11.28.0",
-    "puppeteer-core": "26.1.0"
+    "html-validate": "11.30.0",
+    "puppeteer-core": "26.3.0"
   }
 }
