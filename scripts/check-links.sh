@@ -24,6 +24,9 @@
 #   scripts/check-links.sh --live-urls FILE
 #     A list of URLs against the live site: every URL must answer.
 #
+# The offline modes take the addresses that the site's Worker (worker/index.js) redirects as
+# present: the build holds no file for them. They need node to read those paths.
+#
 # Environment: CHECK_LINKS_INSECURE=1 skips TLS verification (the LAN preview's certificate ends
 # at the Gateway); CHECK_LINKS_DEADLINE (seconds) bounds a crawl; SITE_LABEL names the site in
 # messages (the Staging jobs set "the preview", so the address never reaches a log).
@@ -42,11 +45,25 @@ say() { echo "check-links: $*" >&2; }
 # The statuses that mean a page is gone for good, not flaky.
 permanent='[404, 410]'
 
+# worker_paths: prints the paths the site's Worker answers with a redirect on the apex host.
+# worker/index.js is the only place they are written.
+worker_paths() {
+  node --input-type=module -e 'const { GET_KMOOT_PATH } = await import(process.argv[1]); console.log(GET_KMOOT_PATH);' \
+    "$here/../worker/index.js"
+}
+
 # offline_args PUBLIC_DIR: sets offline_args, the lychee options of every offline check.
 offline_args_for() {
-  local public="$1"
-  offline_args=(--offline --include-fragments --no-progress --root-dir "$public"
-    --remap "^https://kubemoot\\.org\$ file://${public}/"
+  local public="$1" paths path query='/?([?][^#]*)?$'
+  paths="$(worker_paths)" || { say "cannot read the redirected paths from worker/index.js (is node installed?)"; return 2; }
+  offline_args=(--offline --include-fragments --no-progress --root-dir "$public")
+  # A redirected address, absolute or root-relative, with or without a trailing slash or a
+  # query, stands for a page that exists (the home page).
+  while IFS= read -r path; do
+    offline_args+=(--remap "^https://kubemoot[.]org${path}${query} file://${public}/index.html"
+      --remap "^file://${public}${path}${query} file://${public}/index.html")
+  done <<<"$paths"
+  offline_args+=(--remap "^https://kubemoot\\.org\$ file://${public}/"
     --remap "^https://kubemoot\\.org([?#].*)\$ file://${public}/\${1}"
     --remap "^https://kubemoot.org/([^#]*/)#(.+)\$ file://${public}/\${1}index.html#\${2}"
     --remap "^https://kubemoot.org/([^#]*/[^/#.]+)#(.+)\$ file://${public}/\${1}/index.html#\${2}"
@@ -63,7 +80,7 @@ offline_args_for() {
 offline() {
   local public="$1" rc=0
   shift
-  offline_args_for "$public"
+  offline_args_for "$public" || return 2
   "$lychee" "${offline_args[@]}" --format compact "$@" || rc=$?
   case "$rc" in
     0) ;;
@@ -138,7 +155,7 @@ offline_urls() {
   local public="$1" urlfile="$2" json n rc=0
   n="$(wc -l <"$urlfile")"
   command -v jq >/dev/null || { say "jq is required"; return 2; }
-  offline_args_for "$public"
+  offline_args_for "$public" || return 2
   json="$("$lychee" "${offline_args[@]}" --format json "$urlfile")" || rc=$?
   case "$rc" in 0|2) ;; *) say "lychee failed with exit status $rc"; return 2 ;; esac
   if [[ "$(jq -r '.total' <<<"$json")" != "$n" ]]; then

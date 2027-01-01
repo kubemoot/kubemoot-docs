@@ -41,6 +41,9 @@ expect_status "a missing lychee binary fails" 2 env LYCHEE_BIN=/nonexistent "$he
 llms="$(site llms /docs/install/)"
 printf -- '- [gone](https://kubemoot.org/docs/gone/)\n' >"$llms/llms.txt"
 expect_status "a broken link in llms.txt fails" 1 "$here/check-links.sh" "$llms"
+# /get-kmoot has no file in the build: the site's Worker (worker/index.js) redirects it.
+expect_status "links to a path the Worker redirects pass" 0 "$here/check-links.sh" "$(site redirected \
+  /get-kmoot /get-kmoot/ https://kubemoot.org/get-kmoot https://kubemoot.org/get-kmoot/)"
 mkdir -p "$work/empty"
 expect_status "a directory without index.html fails" 2 "$here/check-links.sh" "$work/empty"
 
@@ -113,6 +116,12 @@ expect_status "urls: a line outside the site fails" 1 "$here/check-links.sh" --u
 expect_status "urls: a look-alike host fails" 1 "$here/check-links.sh" --urls "$(urls alike https://kubemoot.org.example/docs/install/)" "$work/good"
 expect_status "urls: duplicate lines are counted once" 0 "$here/check-links.sh" --urls "$(urls dup https://kubemoot.org/docs/install/ https://kubemoot.org/docs/install/)" "$work/good"
 expect_status "urls: an empty list is a run error" 2 "$here/check-links.sh" --urls "$work/blank.txt" "$work/good"
+expect_status "urls: a path the Worker redirects passes without a file in the build" 0 "$here/check-links.sh" --urls "$(urls redirect \
+  https://kubemoot.org/get-kmoot https://kubemoot.org/get-kmoot/ 'https://kubemoot.org/get-kmoot?a=1')" "$work/good"
+for unknown in get-kmoot-x docs/get-kmoot get-kmoot/x; do
+  expect_status "urls: /$unknown only resembles a redirected path and fails" 1 "$here/check-links.sh" --urls \
+    "$(urls resembles "https://kubemoot.org/$unknown")" "$work/good"
+done
 expect_status "live-urls: URLs the site serves pass" 0 env CHECK_LINKS_LIVE="$preview_url" CHECK_LINKS_DEADLINE=60 "$here/check-links.sh" --live-urls "$(urls liveok https://kubemoot.org/docs/a/)" 
 expect_status "live-urls: a bare host goes to the site given, not to kubemoot.org" 0 env HTTPS_PROXY=http://127.0.0.1:9 CHECK_LINKS_LIVE="$preview_url" CHECK_LINKS_DEADLINE=60 "$here/check-links.sh" --live-urls "$(urls livebare https://kubemoot.org)"
 expect_status "live-urls: a line outside the site fails" 1 env CHECK_LINKS_LIVE="$preview_url" "$here/check-links.sh" --live-urls "$(urls liveforeign https://example.com/x)"
