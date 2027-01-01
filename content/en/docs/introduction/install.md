@@ -30,7 +30,7 @@ download against a checksum built into kmoot. A dry run (`--dry-run`) downloads 
 
 **Ollama.** Start it before you install (`ollama serve`, or the desktop app) so the install uses your machine's
 accelerator. On Linux, install it with `curl -fsSL https://ollama.com/install.sh | sh`. With no Ollama server
-answering, `--yes` picks the CPU model: it runs in the cluster, downloads about 6 GB the first time and needs 10 GB of
+answering, `--yes` picks the <a id="the-cpu-model"></a>CPU model: it runs in the cluster, downloads about 6 GB the first time and needs 10 GB of
 free memory (see [The CPU model](../install-reference/#the-cpu-model)).
 
 ## Install
